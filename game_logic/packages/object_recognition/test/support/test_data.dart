@@ -22,12 +22,14 @@ CatalogObject catalogObject({
   String modelId = 'coco',
   List<String> labels = const ['fork'],
   double minConfidence = 0.5,
+  bool isEnabled = false,
 }) => CatalogObject(
   id: id,
   displayName: id,
   modelId: modelId,
   labels: labels,
   minConfidence: minConfidence,
+  isEnabled: isEnabled,
 );
 
 /// Catalogue minimal : une fourchette (COCO) et des lunettes (ImageNet).

@@ -113,6 +113,22 @@ void main() {
       expect(hub.isStreaming, isFalse);
     });
 
+    test('ignore les images de la caméra tant qu’il est suspendu', () async {
+      final consumer = RecordingConsumer();
+      hub.addConsumer(consumer);
+      await hub.start(await initializedController(FrameHub.recommendedImageFormatGroup));
+
+      hub.isSuspended = true;
+      platform.emitFrame(0);
+      await Future<void>.delayed(Duration.zero);
+      expect(consumer.frames, isEmpty);
+
+      hub.isSuspended = false;
+      platform.emitFrame(0);
+      await Future<void>.delayed(Duration.zero);
+      expect(consumer.frames, hasLength(1));
+    });
+
     test('refuse un contrôleur qui n’est pas au format recommandé', () async {
       final controller = await initializedController(ImageFormatGroup.yuv420);
 

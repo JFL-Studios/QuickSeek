@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 /// - **iOS** : `camera_avfoundation` oriente déjà la connexion vidéo selon
 ///   l'orientation de l'appareil, les images arrivent donc droites → 0.
 /// - **Android** : CameraX livre les images dans l'orientation du capteur ; on
-///   compense avec l'orientation du capteur et celle de l'appareil.
+///   compense avec l'orientation du capteur et celle de l'appareil. Le plugin
+///   fournit l'orientation *de l'interface* : si l'app est verrouillée en
+///   portrait et que le téléphone est tourné, les images arrivent couchées.
 ///
 /// À valider sur appareil physique pour chaque plateforme.
 int frameRotationDegrees({

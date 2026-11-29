@@ -36,6 +36,21 @@ void main() {
       expect(object.note, 'à calibrer');
     });
 
+    test('un objet est désactivé par défaut', () {
+      expect(CatalogObject.fromJson(validJson()).isEnabled, isFalse);
+    });
+
+    test('lit « enabled »', () {
+      expect(CatalogObject.fromJson({...validJson(), 'enabled': true}).isEnabled, isTrue);
+    });
+
+    test('refuse un « enabled » qui n’est pas un booléen', () {
+      expect(
+        () => CatalogObject.fromJson({...validJson(), 'enabled': 'oui'}),
+        throwsFormatException,
+      );
+    });
+
     test('accepte un seuil entier', () {
       expect(CatalogObject.fromJson({...validJson(), 'minConfidence': 1}).minConfidence, 1.0);
     });
@@ -86,12 +101,13 @@ void main() {
   });
 
   test('withMinConfidence ne change que le seuil', () {
-    final original = catalogObject(minConfidence: 0.5);
+    final original = catalogObject(minConfidence: 0.5, isEnabled: true);
 
     final adjusted = original.withMinConfidence(0.8);
 
     expect(adjusted.minConfidence, 0.8);
     expect(adjusted.id, original.id);
     expect(adjusted.labels, original.labels);
+    expect(adjusted.isEnabled, isTrue);
   });
 }

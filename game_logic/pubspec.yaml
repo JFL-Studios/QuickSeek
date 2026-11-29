@@ -14,7 +14,9 @@ environment:
 workspace:
   - packages/camera_frames
   - packages/object_recognition
+  - packages/motion_recognition
   - apps/object_recognition_lab
+  - apps/motion_recognition_lab
 
 dev_dependencies:
   # Requis à la racine pour résoudre l'include de analysis_options.yaml.
@@ -25,6 +27,5 @@ dev_dependencies:
 hooks:
   user_defines:
     mediapipe_vision:
-      # Tâches MediaPipe utilisées par les modules du repo. Ajouter ici celles
-      # du module de mouvements (pose_landmarker, hand_landmarker…).
-      tasks: [object_detector, image_classifier]
+      # Tâches MediaPipe utilisées par les modules du repo.
+      tasks: [object_detector, image_classifier, pose_landmarker]

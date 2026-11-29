@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'lab_controller.dart';
 import 'lab_page.dart';
 
 /// Laboratoire de test de la reconnaissance d'objets.
@@ -10,7 +11,8 @@ import 'lab_page.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Portrait uniquement : l'interface du labo n'est pas pensée pour le paysage.
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // La caméra est verrouillée sur la même orientation (voir LabController).
+  await SystemChrome.setPreferredOrientations([LabController.orientation]);
   runApp(const ObjectRecognitionLabApp());
 }
 

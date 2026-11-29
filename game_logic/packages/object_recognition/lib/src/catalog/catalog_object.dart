@@ -12,6 +12,7 @@ final class CatalogObject {
     required this.modelId,
     required Iterable<String> labels,
     required this.minConfidence,
+    this.isEnabled = false,
     this.note,
   }) : labels = Set.unmodifiable(labels) {
     if (id.trim().isEmpty) throw ArgumentError('Un objet du catalogue doit avoir un id.');
@@ -48,11 +49,20 @@ final class CatalogObject {
       modelId: read<String>('model'),
       labels: labels.cast<String>(),
       minConfidence: read<num>('minConfidence').toDouble(),
+      isEnabled: json['enabled'] == null ? false : read<bool>('enabled'),
       note: json['note'] == null ? null : read<String>('note'),
     );
   }
 
-  static const _jsonKeys = {'id', 'displayName', 'model', 'labels', 'minConfidence', 'note'};
+  static const _jsonKeys = {
+    'id',
+    'displayName',
+    'model',
+    'labels',
+    'minConfidence',
+    'enabled',
+    'note',
+  };
 
   /// Identifiant stable utilisé par le jeu (ex. `fork`).
   final String id;
@@ -69,6 +79,11 @@ final class CatalogObject {
 
   /// Score minimal pour considérer l'objet présent dans une image.
   final double minConfidence;
+
+  /// `true` si l'objet fait partie de la banque d'objets proposés dans les
+  /// défis du jeu (clé `enabled` du catalogue, `false` par défaut). Les autres
+  /// objets restent disponibles dans le labo pour être essayés.
+  final bool isEnabled;
 
   /// Remarque libre (limites connues, calibrage…), sans effet sur la logique.
   final String? note;
@@ -89,9 +104,11 @@ final class CatalogObject {
     modelId: modelId,
     labels: labels,
     minConfidence: value,
+    isEnabled: isEnabled,
     note: note,
   );
 
   @override
-  String toString() => 'CatalogObject($id, $modelId: $labels ≥ $minConfidence)';
+  String toString() =>
+      'CatalogObject($id, $modelId: $labels ≥ $minConfidence${isEnabled ? ', activé' : ''})';
 }
