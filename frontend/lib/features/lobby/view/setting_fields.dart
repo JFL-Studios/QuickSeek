@@ -7,6 +7,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/format.dart';
 import '../../../data/models/settings.dart';
+import '../../../l10n/strings.dart';
 
 /// One editable setting, generated from its definition.
 class SettingField extends StatelessWidget {
