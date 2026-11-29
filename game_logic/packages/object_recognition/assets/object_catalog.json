@@ -1,0 +1,611 @@
+{
+  "objects": [
+    {
+      "id": "cup",
+      "displayName": "Tasse",
+      "model": "imagenet",
+      "labels": [
+        "cup",
+        "coffee mug"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "bottle",
+      "displayName": "Bouteille",
+      "model": "imagenet",
+      "labels": [
+        "pop bottle",
+        "beer bottle",
+        "wine bottle"
+      ],
+      "minConfidence": 0.35,
+      "note": "Les bouteilles d'eau réutilisables sont dans « Gourde » (water bottle)."
+    },
+    {
+      "id": "wine_glass",
+      "displayName": "Verre à vin",
+      "model": "imagenet",
+      "labels": [
+        "goblet",
+        "beer glass"
+      ],
+      "minConfidence": 0.35,
+      "note": "ImageNet n'a pas de « verre à vin » : « goblet » (verre à pied) est le plus proche."
+    },
+    {
+      "id": "bowl",
+      "displayName": "Bol",
+      "model": "imagenet",
+      "labels": [
+        "mixing bowl",
+        "soup bowl"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "phone",
+      "displayName": "Téléphone",
+      "model": "imagenet",
+      "labels": [
+        "cellular telephone"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "laptop",
+      "displayName": "Ordinateur portable",
+      "model": "imagenet",
+      "labels": [
+        "laptop",
+        "notebook"
+      ],
+      "minConfidence": 0.35,
+      "note": "Dans ImageNet, « notebook » désigne un ordinateur portable."
+    },
+    {
+      "id": "computer_mouse",
+      "displayName": "Souris d'ordinateur",
+      "model": "imagenet",
+      "labels": [
+        "mouse"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "remote",
+      "displayName": "Télécommande",
+      "model": "imagenet",
+      "labels": [
+        "remote control"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "keyboard",
+      "displayName": "Clavier",
+      "model": "imagenet",
+      "labels": [
+        "computer keyboard"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "book",
+      "displayName": "Livre",
+      "model": "imagenet",
+      "labels": [
+        "book jacket",
+        "comic book"
+      ],
+      "minConfidence": 0.35,
+      "note": "« book jacket » = couverture de livre : montrer la couverture."
+    },
+    {
+      "id": "backpack",
+      "displayName": "Sac à dos",
+      "model": "imagenet",
+      "labels": [
+        "backpack"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "handbag",
+      "displayName": "Sac à main",
+      "model": "imagenet",
+      "labels": [
+        "purse"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "umbrella",
+      "displayName": "Parapluie",
+      "model": "imagenet",
+      "labels": [
+        "umbrella"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "tie",
+      "displayName": "Cravate",
+      "model": "imagenet",
+      "labels": [
+        "Windsor tie",
+        "bow tie",
+        "bolo tie"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "banana",
+      "displayName": "Banane",
+      "model": "imagenet",
+      "labels": [
+        "banana"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "apple",
+      "displayName": "Pomme",
+      "model": "imagenet",
+      "labels": [
+        "Granny Smith"
+      ],
+      "minConfidence": 0.35,
+      "note": "ImageNet ne connaît que la pomme verte (Granny Smith). À valider avec une pomme rouge."
+    },
+    {
+      "id": "orange",
+      "displayName": "Orange",
+      "model": "imagenet",
+      "labels": [
+        "orange"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "teddy_bear",
+      "displayName": "Ours en peluche",
+      "model": "imagenet",
+      "labels": [
+        "teddy"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "clock",
+      "displayName": "Horloge",
+      "model": "imagenet",
+      "labels": [
+        "analog clock",
+        "wall clock",
+        "digital clock"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "potted_plant",
+      "displayName": "Plante en pot",
+      "model": "imagenet",
+      "labels": [
+        "pot"
+      ],
+      "minConfidence": 0.35,
+      "note": "Dans ImageNet, « pot » désigne un pot de fleurs."
+    },
+    {
+      "id": "chair",
+      "displayName": "Chaise",
+      "model": "imagenet",
+      "labels": [
+        "folding chair",
+        "rocking chair",
+        "barber chair"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "vase",
+      "displayName": "Vase",
+      "model": "imagenet",
+      "labels": [
+        "vase"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "tv",
+      "displayName": "Télévision",
+      "model": "imagenet",
+      "labels": [
+        "television",
+        "monitor",
+        "screen"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "sunglasses",
+      "displayName": "Lunettes de soleil",
+      "model": "imagenet",
+      "labels": [
+        "sunglasses",
+        "sunglass"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "wallet",
+      "displayName": "Portefeuille",
+      "model": "imagenet",
+      "labels": [
+        "wallet"
+      ],
+      "minConfidence": 0.35,
+      "note": "« purse » est réservé à « Sac à main » pour éviter qu'un sac valide le portefeuille."
+    },
+    {
+      "id": "game_controller",
+      "displayName": "Manette de jeu",
+      "model": "imagenet",
+      "labels": [
+        "joystick"
+      ],
+      "minConfidence": 0.35,
+      "note": "ImageNet n'a pas de classe « manette de console » : « joystick » est la plus proche. À valider sur appareil."
+    },
+    {
+      "id": "shoe",
+      "displayName": "Chaussure",
+      "model": "imagenet",
+      "labels": [
+        "running shoe",
+        "Loafer",
+        "sandal",
+        "clog",
+        "cowboy boot"
+      ],
+      "minConfidence": 0.35,
+      "note": "Regroupe les types de chaussures connus d'ImageNet."
+    },
+    {
+      "id": "sock",
+      "displayName": "Chaussette",
+      "model": "imagenet",
+      "labels": [
+        "sock"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "water_bottle",
+      "displayName": "Gourde",
+      "model": "imagenet",
+      "labels": [
+        "water bottle"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "pen",
+      "displayName": "Stylo",
+      "model": "imagenet",
+      "labels": [
+        "ballpoint",
+        "fountain pen"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "padlock",
+      "displayName": "Cadenas",
+      "model": "imagenet",
+      "labels": [
+        "padlock"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "lighter",
+      "displayName": "Briquet",
+      "model": "imagenet",
+      "labels": [
+        "lighter"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "candle",
+      "displayName": "Chandelle",
+      "model": "imagenet",
+      "labels": [
+        "candle"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "tennis_ball",
+      "displayName": "Balle de tennis",
+      "model": "imagenet",
+      "labels": [
+        "tennis ball"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "soccer_ball",
+      "displayName": "Ballon de soccer",
+      "model": "imagenet",
+      "labels": [
+        "soccer ball"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "basketball",
+      "displayName": "Ballon de basketball",
+      "model": "imagenet",
+      "labels": [
+        "basketball"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "toilet_paper",
+      "displayName": "Papier de toilette",
+      "model": "imagenet",
+      "labels": [
+        "toilet tissue"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "pillow",
+      "displayName": "Oreiller",
+      "model": "imagenet",
+      "labels": [
+        "pillow"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "lamp",
+      "displayName": "Lampe",
+      "model": "imagenet",
+      "labels": [
+        "table lamp",
+        "lampshade"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "screwdriver",
+      "displayName": "Tournevis",
+      "model": "imagenet",
+      "labels": [
+        "screwdriver"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "hammer",
+      "displayName": "Marteau",
+      "model": "imagenet",
+      "labels": [
+        "hammer"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "frying_pan",
+      "displayName": "Poêle",
+      "model": "imagenet",
+      "labels": [
+        "frying pan"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "teapot",
+      "displayName": "Théière",
+      "model": "imagenet",
+      "labels": [
+        "teapot"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "watch",
+      "displayName": "Montre",
+      "model": "imagenet",
+      "labels": [
+        "digital watch"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "lipstick",
+      "displayName": "Rouge à lèvres",
+      "model": "imagenet",
+      "labels": [
+        "lipstick"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "sunscreen",
+      "displayName": "Crème solaire",
+      "model": "imagenet",
+      "labels": [
+        "sunscreen",
+        "lotion"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "bath_towel",
+      "displayName": "Serviette de bain",
+      "model": "imagenet",
+      "labels": [
+        "bath towel"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "spatula",
+      "displayName": "Spatule",
+      "model": "imagenet",
+      "labels": [
+        "spatula"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "whistle",
+      "displayName": "Sifflet",
+      "model": "imagenet",
+      "labels": [
+        "whistle"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "guitar",
+      "displayName": "Guitare",
+      "model": "imagenet",
+      "labels": [
+        "acoustic guitar",
+        "electric guitar"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "dumbbell",
+      "displayName": "Haltère",
+      "model": "imagenet",
+      "labels": [
+        "dumbbell"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "piggy_bank",
+      "displayName": "Tirelire",
+      "model": "imagenet",
+      "labels": [
+        "piggy bank"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "envelope",
+      "displayName": "Enveloppe",
+      "model": "imagenet",
+      "labels": [
+        "envelope"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "eraser",
+      "displayName": "Gomme à effacer",
+      "model": "imagenet",
+      "labels": [
+        "rubber eraser"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "pencil_sharpener",
+      "displayName": "Taille-crayon",
+      "model": "imagenet",
+      "labels": [
+        "pencil sharpener"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "binder",
+      "displayName": "Classeur à anneaux",
+      "model": "imagenet",
+      "labels": [
+        "binder"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "plate",
+      "displayName": "Assiette",
+      "model": "imagenet",
+      "labels": [
+        "plate"
+      ],
+      "minConfidence": 0.35,
+      "note": "Dans ImageNet, « plate » désigne souvent une assiette garnie. À valider avec une assiette vide."
+    },
+    {
+      "id": "fork",
+      "displayName": "Fourchette",
+      "model": "coco",
+      "labels": [
+        "fork"
+      ],
+      "minConfidence": 0.5,
+      "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
+    },
+    {
+      "id": "knife",
+      "displayName": "Couteau",
+      "model": "coco",
+      "labels": [
+        "knife"
+      ],
+      "minConfidence": 0.5,
+      "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
+    },
+    {
+      "id": "spoon",
+      "displayName": "Cuillère",
+      "model": "coco",
+      "labels": [
+        "spoon"
+      ],
+      "minConfidence": 0.5,
+      "note": "ImageNet n'a que « wooden spoon » (cuillère en bois) : la cuillère reste sur le détecteur COCO."
+    },
+    {
+      "id": "scissors",
+      "displayName": "Ciseaux",
+      "model": "coco",
+      "labels": [
+        "scissors"
+      ],
+      "minConfidence": 0.5,
+      "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
+    },
+    {
+      "id": "toothbrush",
+      "displayName": "Brosse à dents",
+      "model": "coco",
+      "labels": [
+        "toothbrush"
+      ],
+      "minConfidence": 0.5,
+      "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
+    },
+    {
+      "id": "stop_sign",
+      "displayName": "Panneau STOP",
+      "model": "coco",
+      "labels": [
+        "stop sign"
+      ],
+      "minConfidence": 0.5,
+      "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
+    }
+  ]
+}

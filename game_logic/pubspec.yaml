@@ -13,7 +13,18 @@ environment:
 
 workspace:
   - packages/camera_frames
+  - packages/object_recognition
+  - apps/object_recognition_lab
 
 dev_dependencies:
   # Requis à la racine pour résoudre l'include de analysis_options.yaml.
   flutter_lints: ^6.0.0
+
+# Réglages des hooks natifs. Dans un workspace, Flutter ne lit ces réglages
+# que dans ce pubspec racine (pas dans celui de l'application).
+hooks:
+  user_defines:
+    mediapipe_vision:
+      # Tâches MediaPipe utilisées par les modules du repo. Ajouter ici celles
+      # du module de mouvements (pose_landmarker, hand_landmarker…).
+      tasks: [object_detector, image_classifier]

@@ -1,0 +1,30 @@
+name: object_recognition
+description: >-
+  Reconnaissance d'objets pour les défis QuickSeek : catalogue d'objets,
+  modèles MediaPipe (COCO et ImageNet) et validation stable de la présence
+  d'un objet devant la caméra.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.44.0"
+
+# Résolu avec le workspace de la racine (voir /pubspec.yaml).
+resolution: workspace
+
+dependencies:
+  camera_frames:
+    path: ../camera_frames
+  flutter:
+    sdk: flutter
+  mediapipe_vision: ^0.5.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/object_catalog.json
