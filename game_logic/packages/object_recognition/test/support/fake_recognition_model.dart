@@ -29,10 +29,15 @@ class FakeRecognitionModel implements RecognitionModel {
 }
 
 /// Un [RecognitionResult] contenant les [scores] donnés (label → score).
-RecognitionResult resultOf(Map<String, double> scores) => RecognitionResult(
-  recognitions: [for (final MapEntry(:key, :value) in scores.entries) Recognition(key, value)],
-  analysisTime: const Duration(milliseconds: 20),
-);
+///
+/// Par défaut, comme un détecteur ; [fromClassifier] simule un classifieur
+/// (scores qui se partagent une probabilité).
+RecognitionResult resultOf(Map<String, double> scores, {bool fromClassifier = false}) =>
+    RecognitionResult(
+      recognitions: [for (final MapEntry(:key, :value) in scores.entries) Recognition(key, value)],
+      analysisTime: const Duration(milliseconds: 20),
+      scoresShareProbability: fromClassifier,
+    );
 
 /// Fabrique de modèles simulés qui garde une trace de chaque modèle créé.
 class FakeModelFactory {
