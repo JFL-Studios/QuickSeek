@@ -9,6 +9,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"slices"
 	"strings"
 )
 
@@ -198,7 +199,8 @@ func (c *Catalog) All() []Mission {
 }
 
 // Filter returns a defensive copy of missions matching any pool in pools and with Difficulty <= maxDifficulty.
-func (c *Catalog) Filter(pools []string, maxDifficulty int) []Mission {
+// When onlyTargets is given, missions whose TargetID is not listed are excluded.
+func (c *Catalog) Filter(pools []string, maxDifficulty int, onlyTargets ...string) []Mission {
 	if c == nil || len(pools) == 0 || maxDifficulty < 1 {
 		return nil
 	}
@@ -209,15 +211,15 @@ func (c *Catalog) Filter(pools []string, maxDifficulty int) []Mission {
 
 	var out []Mission
 	for _, m := range c.missions {
-		if poolSet[m.Pool] && m.Difficulty <= maxDifficulty {
+		if isEligible(m, poolSet, maxDifficulty, onlyTargets) {
 			out = append(out, cloneMission(m))
 		}
 	}
 	return out
 }
 
-// CountEligible returns the count of missions matching pools and maxDifficulty without cloning slices.
-func (c *Catalog) CountEligible(pools []string, maxDifficulty int) int {
+// CountEligible returns the count of missions Filter would return, without cloning slices.
+func (c *Catalog) CountEligible(pools []string, maxDifficulty int, onlyTargets ...string) int {
 	if c == nil || len(pools) == 0 || maxDifficulty < 1 {
 		return 0
 	}
@@ -228,11 +230,16 @@ func (c *Catalog) CountEligible(pools []string, maxDifficulty int) int {
 
 	count := 0
 	for _, m := range c.missions {
-		if poolSet[m.Pool] && m.Difficulty <= maxDifficulty {
+		if isEligible(m, poolSet, maxDifficulty, onlyTargets) {
 			count++
 		}
 	}
 	return count
+}
+
+func isEligible(m Mission, poolSet map[string]bool, maxDifficulty int, onlyTargets []string) bool {
+	return poolSet[m.Pool] && m.Difficulty <= maxDifficulty &&
+		(len(onlyTargets) == 0 || slices.Contains(onlyTargets, m.TargetID))
 }
 
 func makePoolSet(pools []string) map[string]bool {

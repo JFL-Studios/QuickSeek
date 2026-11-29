@@ -220,8 +220,108 @@ class _ResumeCard extends StatelessWidget {
   );
 }
 
-class _HowToPlay extends StatelessWidget {
+/// A button that unfolds the steps. Folded by default.
+class _HowToPlay extends StatefulWidget {
   const _HowToPlay();
+
+  @override
+  State<_HowToPlay> createState() => _HowToPlayState();
+}
+
+class _HowToPlayState extends State<_HowToPlay> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..addStatusListener(_onStatus);
+  late final _animation = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
+  bool _expanded = false;
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    QsHaptics.light();
+    setState(() => _expanded = !_expanded);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = _expanded ? 1 : 0;
+    } else if (_expanded) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+  }
+
+  void _onStatus(AnimationStatus status) {
+    // Once folded, the steps leave the tree (screen readers included).
+    if (status.isDismissed) setState(() {});
+    if (status.isCompleted) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+  }
+
+  /// The card is at the bottom of the screen: scrolls just enough to show the
+  /// steps, or from the top of the card when they are taller than the screen.
+  void _reveal() {
+    if (!mounted || !_expanded) return;
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position == null) return;
+    final fits = (context.size?.height ?? 0) <= position.viewportDimension;
+    Scrollable.ensureVisible(
+      context,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeInOut,
+      alignmentPolicy: fits
+          ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
+          : ScrollPositionAlignmentPolicy.explicit,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => QsCard(
+    padding: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Its own node: otherwise the steps would be read as its label.
+        Semantics(
+          container: true,
+          button: true,
+          expanded: _expanded,
+          child: InkWell(
+            key: const ValueKey('how-to-play'),
+            onTap: _toggle,
+            child: Padding(
+              padding: const EdgeInsets.all(QsSpace.l),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l10n.howToPlay,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  RotationTransition(
+                    turns: Tween<double>(begin: 0, end: 0.5).animate(_animation),
+                    child: Icon(LucideIcons.chevronDown, size: 24, color: context.qs.forest),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_expanded || !_controller.isDismissed)
+          SizeTransition(sizeFactor: _animation, axisAlignment: -1, child: const _HowToPlaySteps()),
+      ],
+    ),
+  );
+}
+
+class _HowToPlaySteps extends StatelessWidget {
+  const _HowToPlaySteps();
 
   @override
   Widget build(BuildContext context) {
@@ -234,13 +334,13 @@ class _HowToPlay extends StatelessWidget {
       (l10n.step3Title, l10n.step3Text, false),
       (l10n.step4Title, l10n.step4Text, false),
     ];
-    return QsCard(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(QsSpace.l, 0, QsSpace.l, QsSpace.l),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.howToPlay, style: text.titleLarge),
           for (final (index, (title, detail, showKinds)) in steps.indexed) ...[
-            const SizedBox(height: QsSpace.m),
+            if (index > 0) const SizedBox(height: QsSpace.m),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

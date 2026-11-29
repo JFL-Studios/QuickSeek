@@ -8,6 +8,8 @@ part 'settings.g.dart';
 @freezed
 abstract class Settings with _$Settings {
   const factory Settings({
+    // Last preset applied (`classic`, `quick`, `demo`); empty from an older server.
+    @Default('') String preset,
     @Default(5) int roundCount,
     @Default(120) int roundDurationSec,
     @Default(5) int intermissionSec,

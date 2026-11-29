@@ -22,8 +22,14 @@ const (
 	PresetClassic PresetID = "classic"
 	PresetQuick   PresetID = "quick"
 	PresetDemo    PresetID = "demo"
-	PresetMotion  PresetID = "motion"
 )
+
+// demoTargets are the only objectives (targetId) possible in demo mode:
+// 8 everyday objects and 4 movements, played once each.
+var demoTargets = []string{
+	"clock", "wallet", "phone", "book", "water_bottle", "keyboard", "watch", "backpack",
+	"push_ups", "jumps", "six_seven", "jumping_jacks",
+}
 
 const (
 	minRoundCount       = 1
@@ -48,6 +54,9 @@ const (
 
 // Settings configures the gameplay parameters of a session.
 type Settings struct {
+	// Preset is the last preset applied. It stays when single settings change
+	// and decides which objectives are possible (see missionTargets).
+	Preset               PresetID    `json:"preset"`
 	RoundCount           int         `json:"roundCount"`
 	RoundDurationSec     int         `json:"roundDurationSec"`
 	IntermissionSec      int         `json:"intermissionSec"`
@@ -67,6 +76,7 @@ type Settings struct {
 // DefaultSettings returns the classic preset defaults.
 func DefaultSettings() Settings {
 	return Settings{
+		Preset:               PresetClassic,
 		RoundCount:           5,
 		RoundDurationSec:     120,
 		IntermissionSec:      5,
@@ -91,24 +101,17 @@ func SettingsForPreset(id PresetID) (Settings, bool) {
 		return DefaultSettings(), true
 	case PresetQuick:
 		s := DefaultSettings()
+		s.Preset = PresetQuick
 		s.RoundCount = 3
 		s.RoundDurationSec = 60
 		s.IntermissionSec = 5
 		return s, true
 	case PresetDemo:
 		s := DefaultSettings()
-		s.MissionPools = []string{mission.PoolIndoor}
-		s.RoundCount = 3
+		s.Preset = PresetDemo
+		s.MissionPools = []string{mission.PoolIndoor, mission.PoolMotion}
+		s.RoundCount = len(demoTargets)
 		s.RoundDurationSec = 45
-		s.MaxDifficulty = 1
-		return s, true
-	case PresetMotion:
-		s := DefaultSettings()
-		s.MissionPools = []string{mission.PoolMotion}
-		s.RoundCount = 4
-		s.RoundDurationSec = 60
-		s.IntermissionSec = 5
-		s.MaxDifficulty = 3
 		return s, true
 	default:
 		return Settings{}, false
@@ -131,6 +134,11 @@ func (s Settings) Clone() Settings {
 
 // Validate verifies all single-field bounds and structural cross-field constraints.
 func (s Settings) Validate() error {
+	switch s.Preset {
+	case PresetClassic, PresetQuick, PresetDemo:
+	default:
+		return validationErr("preset", "unknown preset")
+	}
 	if s.RoundCount < minRoundCount || s.RoundCount > maxRoundCount {
 		return validationErr("roundCount", "roundCount must be between 1 and 20")
 	}
@@ -190,12 +198,21 @@ func (s Settings) Validate() error {
 	return nil
 }
 
+// missionTargets returns the only targetIds the active preset allows, or nil
+// when every mission of the selected pools is possible.
+func (s Settings) missionTargets() []string {
+	if s.Preset == PresetDemo {
+		return demoTargets
+	}
+	return nil
+}
+
 // ValidateCatalog verifies that cat has enough eligible missions for s.
 func (s Settings) ValidateCatalog(cat *mission.Catalog) error {
 	if cat == nil {
 		return ErrNotEnoughMissions
 	}
-	eligible := cat.CountEligible(s.MissionPools, s.MaxDifficulty)
+	eligible := cat.CountEligible(s.MissionPools, s.MaxDifficulty, s.missionTargets()...)
 	if eligible == 0 {
 		return ErrNotEnoughMissions
 	}
@@ -207,21 +224,24 @@ func (s Settings) ValidateCatalog(cat *mission.Catalog) error {
 
 // SettingsPatch carries optional partial updates to Settings.
 type SettingsPatch struct {
-	Preset               *string      `json:"preset,omitempty"`
-	RoundCount           *int         `json:"roundCount,omitempty"`
-	RoundDurationSec     *int         `json:"roundDurationSec,omitempty"`
-	IntermissionSec      *int         `json:"intermissionSec,omitempty"`
-	CountdownSec         *int         `json:"countdownSec,omitempty"`
-	MinPlayers           *int         `json:"minPlayers,omitempty"`
-	MaxPlayers           *int         `json:"maxPlayers,omitempty"`
-	AllowLateJoin        *bool        `json:"allowLateJoin,omitempty"`
-	ScoringMode          *ScoringMode `json:"scoringMode,omitempty"`
-	PointsByRank         *[]int       `json:"pointsByRank,omitempty"`
-	FindPoints           *int         `json:"findPoints,omitempty"`
-	EndRoundWhenAllFound *bool        `json:"endRoundWhenAllFound,omitempty"`
-	MissionPools         *[]string    `json:"missionPools,omitempty"`
-	MaxDifficulty        *int         `json:"maxDifficulty,omitempty"`
-	AllowRepeatMissions  *bool        `json:"allowRepeatMissions,omitempty"`
+	Preset              *string      `json:"preset,omitempty"`
+	RoundCount          *int         `json:"roundCount,omitempty"`
+	RoundDurationSec    *int         `json:"roundDurationSec,omitempty"`
+	IntermissionSec     *int         `json:"intermissionSec,omitempty"`
+	CountdownSec        *int         `json:"countdownSec,omitempty"`
+	MinPlayers          *int         `json:"minPlayers,omitempty"`
+	MaxPlayers          *int         `json:"maxPlayers,omitempty"`
+	AllowLateJoin       *bool        `json:"allowLateJoin,omitempty"`
+	ScoringMode         *ScoringMode `json:"scoringMode,omitempty"`
+	MissionPools        *[]string    `json:"missionPools,omitempty"`
+	AllowRepeatMissions *bool        `json:"allowRepeatMissions,omitempty"`
+
+	// Fixed at their defaults for players: absent from the schema and refused
+	// as unknown fields by the API. Only Go code (tests) can change them.
+	PointsByRank         *[]int `json:"-"`
+	FindPoints           *int   `json:"-"`
+	EndRoundWhenAllFound *bool  `json:"-"`
+	MaxDifficulty        *int   `json:"-"`
 }
 
 // ApplyPatch applies patch atomically onto a copy of current and validates all rules.
@@ -347,7 +367,6 @@ func SettingsSchemaFunc() SettingsSchema {
 	classic, _ := SettingsForPreset(PresetClassic)
 	quick, _ := SettingsForPreset(PresetQuick)
 	demo, _ := SettingsForPreset(PresetDemo)
-	motion, _ := SettingsForPreset(PresetMotion)
 
 	return SettingsSchema{
 		Version: 1,
@@ -414,33 +433,6 @@ func SettingsSchemaFunc() SettingsSchema {
 				Default:     defaults.AllowLateJoin,
 			},
 			{
-				Key:         "pointsByRank",
-				Type:        "int_list",
-				Label:       mission.LocalizedText{FR: "Points par rang", EN: "Points by rank"},
-				Description: mission.LocalizedText{FR: "Points attribués aux premiers joueurs qui réussissent l'objectif.", EN: "Points awarded to the first players to complete the objective."},
-				Default:     slices.Clone(defaults.PointsByRank),
-				Min:         intPtr(minRankPoints),
-				Max:         intPtr(maxRankPoints),
-				MinItems:    intPtr(minPointsByRankLen),
-				MaxItems:    intPtr(maxPointsByRankLen),
-			},
-			{
-				Key:         "findPoints",
-				Type:        "int",
-				Label:       mission.LocalizedText{FR: "Points de participation", EN: "Find points"},
-				Description: mission.LocalizedText{FR: "Points attribués au-delà des rangs configurés.", EN: "Fallback points awarded beyond configured rank slots."},
-				Default:     defaults.FindPoints,
-				Min:         intPtr(minFindPoints),
-				Max:         intPtr(maxFindPoints),
-			},
-			{
-				Key:         "endRoundWhenAllFound",
-				Type:        "bool",
-				Label:       mission.LocalizedText{FR: "Finir quand tous ont réussi", EN: "End when everyone is done"},
-				Description: mission.LocalizedText{FR: "Termine l'objectif dès que tous les joueurs connectés l'ont réussi.", EN: "Ends the objective once every connected player has completed it."},
-				Default:     defaults.EndRoundWhenAllFound,
-			},
-			{
 				Key:         "missionPools",
 				Type:        "enum_list",
 				Label:       mission.LocalizedText{FR: "Types d'objectifs", EN: "Objective types"},
@@ -453,15 +445,6 @@ func SettingsSchemaFunc() SettingsSchema {
 					{Value: mission.PoolIndoor, Label: mission.LocalizedText{FR: "Intérieur", EN: "Indoor"}},
 					{Value: mission.PoolMotion, Label: mission.LocalizedText{FR: "Mouvements", EN: "Motion"}},
 				},
-			},
-			{
-				Key:         "maxDifficulty",
-				Type:        "int",
-				Label:       mission.LocalizedText{FR: "Difficulté maximale", EN: "Max difficulty"},
-				Description: mission.LocalizedText{FR: "Niveau de difficulté maximal des objectifs tirés.", EN: "Maximum difficulty of the objectives picked."},
-				Default:     defaults.MaxDifficulty,
-				Min:         intPtr(minDifficulty),
-				Max:         intPtr(maxDifficultyLimit),
 			},
 			{
 				Key:         "allowRepeatMissions",
@@ -487,14 +470,8 @@ func SettingsSchemaFunc() SettingsSchema {
 			{
 				ID:          PresetDemo,
 				Label:       mission.LocalizedText{FR: "Démo", EN: "Demo"},
-				Description: mission.LocalizedText{FR: "3 objectifs faciles en intérieur de 45 secondes.", EN: "3 easy indoor objectives of 45 seconds."},
+				Description: mission.LocalizedText{FR: "12 objectifs de 45 secondes : 8 objets d'intérieur et 4 mouvements.", EN: "12 objectives of 45 seconds: 8 indoor objects and 4 movements."},
 				Settings:    demo,
-			},
-			{
-				ID:          PresetMotion,
-				Label:       mission.LocalizedText{FR: "Mouvements", EN: "Motion"},
-				Description: mission.LocalizedText{FR: "4 défis sportifs et gestuels (6-7, jumping jacks, sauts, push-ups) de 60 secondes.", EN: "4 movement challenges (6-7, jumping jacks, jumps, push-ups) of 60 seconds."},
-				Settings:    motion,
 			},
 		},
 	}

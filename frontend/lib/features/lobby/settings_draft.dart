@@ -3,6 +3,33 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/settings.dart';
 import '../../l10n/strings.dart';
 
+/// Settings an older server may still describe but that players can no longer
+/// change: the server keeps their default values.
+const hiddenSettingKeys = {
+  'scoringMode',
+  'maxPoints',
+  'pointsByRank',
+  'findPoints',
+  'endRoundWhenAllFound',
+  'maxDifficulty',
+};
+
+/// Presets an older server may still offer: movements are only one of the
+/// objective types now.
+const hiddenPresetIds = {'motion'};
+
+/// The part of [schema] the guide can edit.
+SettingsSchema editableSchema(SettingsSchema schema) => schema.copyWith(
+  settings: [
+    for (final def in schema.settings)
+      if (!hiddenSettingKeys.contains(def.key)) def,
+  ],
+  presets: [
+    for (final preset in schema.presets)
+      if (!hiddenPresetIds.contains(preset.id)) preset,
+  ],
+);
+
 /// Edited copy of the settings. Pure logic behind the settings sheet.
 class SettingsDraft {
   SettingsDraft(this.schema, Settings current) : _current = current.toJson() {
@@ -14,7 +41,9 @@ class SettingsDraft {
   late Map<String, dynamic> _values;
   Preset? _preset;
 
-  Preset? get preset => _preset;
+  /// The preset picked here, else the one the session already plays with.
+  /// Empty when unknown (older server).
+  String get presetId => _preset?.id ?? '${_current['preset']}';
 
   Object? value(SettingDef def) => _read(_values, def);
 

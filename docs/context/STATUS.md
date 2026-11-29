@@ -7,15 +7,15 @@
 
 | Partie | État | Prochaine action |
 | --- | --- | --- |
-| Backend Go | Implémenté : sessions, lobby, WebSocket, moteur de jeu, scores, reconnexion, limites de débit, catalogue unifié de 29 missions (`outdoor` 9, `indoor` 16, `motion` 4) et 4 presets (`classic`, `quick`, `demo`, `motion`). Tests mis à jour (`catalog_test.go`, `generator_test.go`, `settings_test.go`, revue statique). | Exécuter `go vet ./... && go test ./...` avec Go 1.27.4 (Go absent localement ; ou via CI `backend-ci.yml`) puis redéployer sur `prod` |
+| Backend Go | Implémenté : sessions, lobby, WebSocket, moteur de jeu, scores, reconnexion, limites de débit, catalogue unifié de 37 missions (`outdoor` 9, `indoor` 24, `motion` 4), 9 réglages et 3 modes (`classic`, `quick`, `demo` limité à 12 objectifs). `go vet` et `go test ./...` verts avec Go 1.27.4. | Redéployer sur `prod` pour activer les nouveaux réglages et le mode démo |
 | Déploiement | `fly.toml`, `Dockerfile` et workflows en place. App Fly `quickseek` créée. Le premier déploiement par GitHub Actions a échoué : `FLY_API_TOKEN` contenait un retour à la ligne. | Recréer le secret (`fly tokens create deploy -x 999999h -a quickseek \| gh secret set FLY_API_TOKEN`), relancer le workflow, puis vérifier `/healthz` et qu'il n'y a qu'**une** machine |
 | Reconnaissance (`game_logic/`) | `camera_frames` (correctif NV21 Android inclus), `object_recognition` (63 objets ImageNet/COCO) et `motion_recognition` (Pose Landmarker : jumping jacks, sauts, push-ups, geste 6-7, détection réaliste + pop-up « Tu es bien détecté ! ») validés sur Pixel 9 Pro. | Valider sur iPhone (miroir caméra avant) |
-| App Flutter du jeu | **Phase 2 intégrée et vérifiée** (`frontend/` relié à `game_logic/` dans le workspace racine `QuickSeek/pubspec.yaml`) : caméra réelle dans `MissionScreen`, détection objets + mouvements, auto-validation, mode Extérieur corrigé (8 objets COCO fusionnés), sélecteur de preset (`Mouvements` inclus). Les 29 missions de `catalog.json` résolvent toutes (test automatique). APK release construit. | Tester l'APK sur téléphone (Extérieur, Intérieur/Démo, Mouvements) ; redéployer le backend pour activer le preset `Mouvements` en production |
+| App Flutter du jeu | **Phase 2 intégrée et vérifiée** (`frontend/` relié à `game_logic/` dans le workspace racine `QuickSeek/pubspec.yaml`) : caméra réelle dans `MissionScreen`, détection objets + mouvements, auto-validation, mode Extérieur corrigé (8 objets COCO fusionnés). Les 37 missions de `catalog.json` résolvent toutes (test automatique). Paramètres allégés (modes Classique, Rapide, Démo) et « Comment jouer » replié par défaut. `dart analyze` sans problème, 56 tests verts. | Reconstruire l'APK et tester le mode démo sur téléphone ; redéployer le backend |
 | Design | Thème « Exploration » choisi ; jetons dans `DESIGN.md`. | Choisir le logo final (la Rose des vents est provisoire) |
 
 ## Changements en attente
 
-Aucun. Les retours sur le design (`docs/changes/2026-11-29-retours-design.md`) sont implémentés ; reste à lancer `flutter analyze && flutter test` dans `frontend/` (non exécuté, pas de Flutter dans l'environnement de l'agent).
+Aucun. Les retours sur le design (`docs/changes/2026-11-29-retours-design.md`) sont implémentés et vérifiés.
 
 ## Questions ouvertes
 
@@ -28,6 +28,15 @@ Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md
 5. **Logo final** : à choisir sur le canvas de design.
 
 ## Journal
+
+### 2026-11-29 — Réglages allégés, mode démo à 12 objectifs, « Comment jouer » repliable (Claude Code)
+
+- **Réglages** : points par rang, points de participation, « finir quand tous ont réussi » et difficulté retirés du schéma et refusés par `PATCH` ; valeurs inchangées. Preset `motion` retiré : restent Classique, Rapide et Démo, et « Mouvements » parmi les types d'objectifs.
+- **Mode démo** : 12 manches de 45 s, intérieur + mouvements, limité par le serveur à 12 objectifs (`demoTargets` dans `settings.go`). Nouveau champ `settings.preset`, en lecture, qui permet à l'app de montrer le mode actif. Le squat demandé n'a pas de détecteur : jumping jacks le remplace.
+- **App** : `editableSchema` masque aussi ces réglages et le preset `motion` face à un ancien serveur. « Comment jouer » replié par défaut (annoncé comme bouton déplié ou replié aux lecteurs d'écran, défile pour montrer les étapes).
+- **Vérification** : `go vet`, `go test ./...` ; `dart analyze` sans problème ; tests Flutter 56/56 (25 nouveaux), `camera_frames` 58, `object_recognition` 68, `motion_recognition` 53. Partie démo complète jouée avec la vraie logique de l'app et un vrai WebSocket contre le serveur local : 12 manches, les 12 objectifs une fois chacun. Nouvelle app testée aussi contre le serveur de `prod`. **Pas testé sur téléphone.**
+- **Constaté, non corrigé** : la version Web de l'app reste en « Reconnexion… », parce que `game_socket.dart` n'utilise que `IOWebSocketChannel` (il faudrait `?token=` dans un navigateur). Android et iOS ne sont pas concernés.
+- `.claude/launch.json` : chemin de l'app corrigé (`frontend`).
 
 ### 2026-11-29 — Retours sur le design implémentés (session claude.ai)
 

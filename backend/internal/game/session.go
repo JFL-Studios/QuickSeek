@@ -1189,7 +1189,13 @@ func (s *Session) onPhaseTimeoutLocked() {
 
 func (s *Session) startNextRoundLocked(now time.Time) {
 	roundNumber := len(s.history) + 1
-	m, err := s.gen.Next(s.settings.MissionPools, s.settings.MaxDifficulty, s.usedTargets, s.settings.AllowRepeatMissions)
+	m, err := s.gen.Next(
+		s.settings.MissionPools,
+		s.settings.MaxDifficulty,
+		s.usedTargets,
+		s.settings.AllowRepeatMissions,
+		s.settings.missionTargets()...,
+	)
 	if err != nil {
 		// Defensive fallback if catalog was somehow exhausted unexpectedly.
 		s.finishGameLocked(now, GameEndCompleted, nil)

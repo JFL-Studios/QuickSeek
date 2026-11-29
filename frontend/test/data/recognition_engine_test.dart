@@ -180,12 +180,19 @@ void main() {
       objects = LiveRecognitionEngine.mergeOutdoorCocoCatalog(await ObjectCatalog.loadBundled());
     });
 
-    test('contains 29 missions: 9 outdoor, 16 indoor, 4 motion', () {
+    test('contains 37 missions: 9 outdoor, 24 indoor, 4 motion', () {
       int count(String pool) => missions.where((m) => m.pool == pool).length;
-      expect(missions, hasLength(29));
+      expect(missions, hasLength(37));
       expect(count('outdoor'), 9);
-      expect(count('indoor'), 16);
+      expect(count('indoor'), 24);
       expect(count('motion'), 4);
+    });
+
+    test('every enabled object of the catalog has a mission', () {
+      final targets = {for (final m in missions) m.targetId};
+      for (final object in objects.enabledObjects) {
+        expect(targets, contains(object.id), reason: '${object.id} would never be asked in game');
+      }
     });
 
     test('every object mission resolves to its targetId in the merged catalog', () {

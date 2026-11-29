@@ -76,7 +76,7 @@ Les routes authentifiées attendent `Authorization: Bearer <playerToken>`.
 | --- | --- | --- | --- |
 | `GET` | `/healthz` | — | État du serveur (`sessions`, `connections`, `uptimeSec`) |
 | `GET` | `/debug/sessions` | `ADMIN_TOKEN` (sinon `404`) | Diagnostic des sessions actives |
-| `GET` | `/v1/settings/schema` | — | Schéma des 15 paramètres + presets (`classic`, `quick`, `demo`) |
+| `GET` | `/v1/settings/schema` | — | Schéma des 9 paramètres + presets (`classic`, `quick`, `demo`) |
 | `GET` | `/v1/missions/catalog` | — | Catalogue des missions (`label`/`hint` en `{fr, en}`) |
 | `POST` | `/v1/sessions` | — | Créer une session (le créateur devient hôte) |
 | `GET` | `/v1/sessions/{code}/preview` | — | Vérifier un code avant de rejoindre |

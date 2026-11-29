@@ -169,23 +169,6 @@
       "minConfidence": 0.35
     },
     {
-      "id": "m_L2W8Y4Z2",
-      "targetId": "bottle",
-      "pool": "indoor",
-      "difficulty": 1,
-      "label": {
-        "fr": "Bouteille",
-        "en": "Bottle"
-      },
-      "hint": {
-        "fr": "Cadrez une bouteille au centre du carré.",
-        "en": "Frame a bottle in the center square."
-      },
-      "modelClass": "pop bottle",
-      "acceptedClasses": ["bottle", "beer bottle", "wine bottle", "water bottle"],
-      "minConfidence": 0.35
-    },
-    {
       "id": "m_W5X8C2V7",
       "targetId": "phone",
       "pool": "indoor",
@@ -234,23 +217,6 @@
       },
       "modelClass": "computer keyboard",
       "acceptedClasses": ["keyboard"],
-      "minConfidence": 0.35
-    },
-    {
-      "id": "m_H9C5V3B3",
-      "targetId": "computer_mouse",
-      "pool": "indoor",
-      "difficulty": 1,
-      "label": {
-        "fr": "Souris d'ordinateur",
-        "en": "Computer mouse"
-      },
-      "hint": {
-        "fr": "Cadrez une souris d'ordinateur au centre du carré.",
-        "en": "Frame a computer mouse in the center square."
-      },
-      "modelClass": "mouse",
-      "acceptedClasses": ["computer_mouse", "computer mouse"],
       "minConfidence": 0.35
     },
     {
@@ -305,6 +271,107 @@
       "minConfidence": 0.35
     },
     {
+      "id": "m_R3M0T3C1",
+      "targetId": "remote",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Télécommande",
+        "en": "Remote control"
+      },
+      "hint": {
+        "fr": "Cherchez près du sofa ou de la télévision.",
+        "en": "Check near the couch or the TV."
+      },
+      "modelClass": "remote control",
+      "acceptedClasses": ["remote"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_TV8S3R4N",
+      "targetId": "tv",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Télévision",
+        "en": "Television"
+      },
+      "hint": {
+        "fr": "Filmez l'écran en entier.",
+        "en": "Capture the whole screen."
+      },
+      "modelClass": "television",
+      "acceptedClasses": ["tv", "monitor", "screen"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_CH41R7X2",
+      "targetId": "chair",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaise",
+        "en": "Chair"
+      },
+      "hint": {
+        "fr": "Filmez la chaise en entier, dossier compris.",
+        "en": "Capture the whole chair, backrest included."
+      },
+      "modelClass": "folding chair",
+      "acceptedClasses": ["chair", "rocking chair", "barber chair"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_SH03K9L4",
+      "targetId": "shoe",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaussure",
+        "en": "Shoe"
+      },
+      "hint": {
+        "fr": "Regardez près de l'entrée.",
+        "en": "Look near the entrance."
+      },
+      "modelClass": "running shoe",
+      "acceptedClasses": ["shoe", "Loafer", "sandal", "clog", "cowboy boot"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_S0CK5V8B",
+      "targetId": "sock",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaussette",
+        "en": "Sock"
+      },
+      "hint": {
+        "fr": "Une chaussette seule, bien à plat devant la caméra.",
+        "en": "A single sock, held flat in front of the camera."
+      },
+      "modelClass": "sock",
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_GDR4W6T1",
+      "targetId": "water_bottle",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Gourde",
+        "en": "Water bottle"
+      },
+      "hint": {
+        "fr": "Une bouteille d'eau réutilisable.",
+        "en": "A reusable water bottle."
+      },
+      "modelClass": "water bottle",
+      "acceptedClasses": ["water_bottle"],
+      "minConfidence": 0.35
+    },
+    {
       "id": "m_W4LL3T01",
       "targetId": "wallet",
       "pool": "indoor",
@@ -318,22 +385,6 @@
         "en": "Frame a wallet in the center square."
       },
       "modelClass": "wallet",
-      "minConfidence": 0.35
-    },
-    {
-      "id": "m_Z9D4F8G3",
-      "targetId": "banana",
-      "pool": "indoor",
-      "difficulty": 2,
-      "label": {
-        "fr": "Banane",
-        "en": "Banana"
-      },
-      "hint": {
-        "fr": "Trouvez une banane et remplissez le carré central.",
-        "en": "Find a banana and fill the center square."
-      },
-      "modelClass": "banana",
       "minConfidence": 0.35
     },
     {
@@ -369,6 +420,90 @@
       "minConfidence": 0.5
     },
     {
+      "id": "m_SUN6L4S2",
+      "targetId": "sunglasses",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Lunettes de soleil",
+        "en": "Sunglasses"
+      },
+      "hint": {
+        "fr": "Montrez-les de face, branches ouvertes.",
+        "en": "Show them from the front, arms open."
+      },
+      "modelClass": "sunglasses",
+      "acceptedClasses": ["sunglass"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_W4TCH3M7",
+      "targetId": "watch",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Montre",
+        "en": "Watch"
+      },
+      "hint": {
+        "fr": "Montrez le cadran de près.",
+        "en": "Show the watch face up close."
+      },
+      "modelClass": "digital watch",
+      "acceptedClasses": ["watch"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_UMB8R3L5",
+      "targetId": "umbrella",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Parapluie",
+        "en": "Umbrella"
+      },
+      "hint": {
+        "fr": "Ouvert, il est plus facile à reconnaître.",
+        "en": "It is easier to recognize when open."
+      },
+      "modelClass": "umbrella",
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_T01L3T9P",
+      "targetId": "toilet_paper",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Papier de toilette",
+        "en": "Toilet paper"
+      },
+      "hint": {
+        "fr": "Un rouleau, filmé de côté.",
+        "en": "A roll, seen from the side."
+      },
+      "modelClass": "toilet tissue",
+      "acceptedClasses": ["toilet_paper", "toilet paper"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_GMP4D2C6",
+      "targetId": "game_controller",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Manette de jeu",
+        "en": "Game controller"
+      },
+      "hint": {
+        "fr": "Une manette de console, tenue à plat.",
+        "en": "A console controller, held flat."
+      },
+      "modelClass": "joystick",
+      "acceptedClasses": ["game_controller", "controller"],
+      "minConfidence": 0.35
+    },
+    {
       "id": "m_V3S7X4Y2",
       "targetId": "scissors",
       "pool": "indoor",
@@ -402,20 +537,19 @@
       "minConfidence": 0.35
     },
     {
-      "id": "m_G2N5F7H9",
-      "targetId": "potted_plant",
+      "id": "m_H4MM3R8Q",
+      "targetId": "hammer",
       "pool": "indoor",
       "difficulty": 3,
       "label": {
-        "fr": "Plante en pot",
-        "en": "Potted plant"
+        "fr": "Marteau",
+        "en": "Hammer"
       },
       "hint": {
-        "fr": "Repérez une plante en pot dans la pièce.",
-        "en": "Spot a potted plant in the room."
+        "fr": "Montrez le marteau en entier, tête et manche.",
+        "en": "Show the whole hammer, head and handle."
       },
-      "modelClass": "pot",
-      "acceptedClasses": ["potted plant", "potted_plant", "houseplant"],
+      "modelClass": "hammer",
       "minConfidence": 0.35
     },
     {

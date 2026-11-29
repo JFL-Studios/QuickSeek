@@ -18,8 +18,8 @@ func TestLoadEmbeddedCatalog(t *testing.T) {
 	}
 
 	all := cat.All()
-	if len(all) != 29 {
-		t.Fatalf("len(All()) = %d, want 29", len(all))
+	if len(all) != 37 {
+		t.Fatalf("len(All()) = %d, want 37", len(all))
 	}
 
 	idRe := regexp.MustCompile(`^m_[A-Z0-9]{8}$`)
@@ -68,7 +68,7 @@ func TestLoadEmbeddedCatalog(t *testing.T) {
 			t.Errorf("outdoor difficulty %d count = %d, want %d", diff, got, want)
 		}
 	}
-	wantIndoor := map[int]int{1: 9, 2: 4, 3: 3}
+	wantIndoor := map[int]int{1: 13, 2: 8, 3: 3}
 	for diff, want := range wantIndoor {
 		if got := poolDiffCounts[mission.PoolIndoor][diff]; got != want {
 			t.Errorf("indoor difficulty %d count = %d, want %d", diff, got, want)
@@ -84,9 +84,11 @@ func TestLoadEmbeddedCatalog(t *testing.T) {
 	expectedTargets := []string{
 		// outdoor (9)
 		"bicycle", "car", "stop_sign", "traffic_light", "bench", "bus", "dog", "fire_hydrant", "parking_meter",
-		// indoor (16)
-		"cup", "bottle", "phone", "laptop", "keyboard", "computer_mouse", "book", "backpack", "pen",
-		"wallet", "banana", "fork", "spoon", "scissors", "clock", "potted_plant",
+		// indoor (24) : la banque d'objets vérifiés du module object_recognition
+		"cup", "phone", "laptop", "keyboard", "book", "backpack", "pen",
+		"remote", "tv", "chair", "shoe", "sock", "water_bottle",
+		"wallet", "fork", "spoon", "sunglasses", "watch", "umbrella", "toilet_paper", "game_controller",
+		"scissors", "clock", "hammer",
 		// motion (4)
 		"six_seven", "jumping_jacks", "jumps", "push_ups",
 	}
@@ -222,8 +224,8 @@ func TestFilterCountEligibleAndDefensiveCopies(t *testing.T) {
 	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 3); got != 9 {
 		t.Errorf("classic outdoor diff<=3 count = %d, want 9", got)
 	}
-	if got := cat.CountEligible([]string{mission.PoolIndoor}, 1); got != 9 {
-		t.Errorf("demo indoor diff<=1 count = %d, want 9", got)
+	if got := cat.CountEligible([]string{mission.PoolIndoor}, 1); got != 13 {
+		t.Errorf("indoor diff<=1 count = %d, want 13", got)
 	}
 	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 1); got != 2 {
 		t.Errorf("outdoor diff<=1 count = %d, want 2", got)
@@ -234,23 +236,43 @@ func TestFilterCountEligibleAndDefensiveCopies(t *testing.T) {
 	if got := cat.CountEligible([]string{mission.PoolMotion}, 1); got != 2 {
 		t.Errorf("motion diff<=1 count = %d, want 2", got)
 	}
-	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor}, 3); got != 25 {
-		t.Errorf("outdoor+indoor count = %d, want 25", got)
+	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor}, 3); got != 33 {
+		t.Errorf("outdoor+indoor count = %d, want 33", got)
 	}
-	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor, mission.PoolMotion}, 3); got != 29 {
-		t.Errorf("all pools count = %d, want 29", got)
+	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor, mission.PoolMotion}, 3); got != 37 {
+		t.Errorf("all pools count = %d, want 37", got)
 	}
 	if got := cat.CountEligible([]string{}, 3); got != 0 {
 		t.Errorf("empty pools count = %d, want 0", got)
 	}
 
 	filtered := cat.Filter([]string{"  INDOOR "}, 1)
-	if len(filtered) != 9 {
-		t.Fatalf("Filter(indoor, 1) len = %d, want 9", len(filtered))
+	if len(filtered) != 13 {
+		t.Fatalf("Filter(indoor, 1) len = %d, want 13", len(filtered))
 	}
 	motionFiltered := cat.Filter([]string{"  MOTION "}, 3)
 	if len(motionFiltered) != 4 {
 		t.Fatalf("Filter(motion, 3) len = %d, want 4", len(motionFiltered))
+	}
+
+	// onlyTargets narrows the selection but never widens pools or difficulty.
+	only := []string{"cup", "jumps", "car", "clock", "unknown"}
+	all := []string{mission.PoolIndoor, mission.PoolMotion}
+	var picked []string
+	for _, m := range cat.Filter(all, 3, only...) {
+		picked = append(picked, m.TargetID)
+	}
+	if len(picked) != 3 || picked[0] != "cup" || picked[1] != "clock" || picked[2] != "jumps" {
+		t.Errorf("Filter(onlyTargets) = %v, want [cup clock jumps]", picked)
+	}
+	if got := cat.CountEligible(all, 3, only...); got != 3 {
+		t.Errorf("CountEligible(onlyTargets) = %d, want 3", got)
+	}
+	if got := cat.CountEligible(all, 1, only...); got != 1 {
+		t.Errorf("CountEligible(onlyTargets, diff<=1) = %d, want 1", got)
+	}
+	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 3, "cup"); got != 0 {
+		t.Errorf("CountEligible(onlyTargets out of pool) = %d, want 0", got)
 	}
 
 	// Mutating returned slice or AcceptedClasses must not affect catalog.

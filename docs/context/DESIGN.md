@@ -46,11 +46,11 @@ QsLogo (Rose des vents, provisoire) · QsPrimaryButton (hauteur 60, forêt) · Q
 1. **Accueil**
    - En-tête avec logo, titre « Où part-on explorer aujourd'hui ? » et bandeau d'objets.
    - Tuiles « Lancer une expédition » et « Rejoindre une équipe ».
-   - Encart « Comment jouer » ; carte « Reprendre l'expédition » si une session est enregistrée.
+   - « Comment jouer » : bouton avec chevron, **replié par défaut**, qui déplie les quatre étapes ; carte « Reprendre l'expédition » si une session est enregistrée.
 2. **Camp de base (lobby)**
    - Code en grand, QR (affichage seulement) et partage.
    - Liste de l'équipe : badge GUIDE, joueurs déconnectés en gris.
-   - Paramètres générés depuis `/v1/settings/schema`, bouton « Partir en expédition » (hôte).
+   - Paramètres générés depuis `/v1/settings/schema` : trois modes en haut (Classique, Rapide, Démo), puis les réglages ; bouton « Partir en expédition » (hôte).
 3. **Compte à rebours** : 3, 2, 1 en plein écran.
 4. **Balise**
    - Phase 1 : sans caméra, fond sable et viseur kraft.

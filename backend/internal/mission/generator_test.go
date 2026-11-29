@@ -209,3 +209,34 @@ func TestGeneratorMotionPool(t *testing.T) {
 		t.Fatalf("5th pick error = %v, want ErrNoMissionsAvailable", err)
 	}
 }
+
+func TestGeneratorOnlyTargets(t *testing.T) {
+	t.Parallel()
+
+	cat, err := mission.Load("")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+
+	gen := mission.NewGenerator(cat, 12)
+	pools := []string{mission.PoolIndoor, mission.PoolMotion}
+	only := []string{"clock", "jumps", "watch"}
+	used := make(map[string]bool)
+	for i := range only {
+		m, err := gen.Next(pools, 3, used, false, only...)
+		if err != nil {
+			t.Fatalf("step %d Next error = %v", i, err)
+		}
+		if used[m.TargetID] || (m.TargetID != "clock" && m.TargetID != "jumps" && m.TargetID != "watch") {
+			t.Fatalf("step %d picked %q (used=%v)", i, m.TargetID, used)
+		}
+		used[m.TargetID] = true
+	}
+	if _, err := gen.Next(pools, 3, used, false, only...); !errors.Is(err, mission.ErrNoMissionsAvailable) {
+		t.Fatalf("4th pick error = %v, want ErrNoMissionsAvailable", err)
+	}
+	m, err := gen.Next(pools, 3, used, true, only...)
+	if err != nil || !used[m.TargetID] {
+		t.Fatalf("repeat pick = (%q, %v), want one of %v", m.TargetID, err, only)
+	}
+}

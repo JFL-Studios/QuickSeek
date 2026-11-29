@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Settings {
 
- int get roundCount; int get roundDurationSec; int get intermissionSec; int get countdownSec; int get minPlayers; int get maxPlayers; bool get allowLateJoin; String get scoringMode; List<int> get pointsByRank; int get findPoints; int get maxPoints; bool get endRoundWhenAllFound; List<String> get missionPools; int get maxDifficulty; bool get allowRepeatMissions;
+// Last preset applied (`classic`, `quick`, `demo`); empty from an older server.
+ String get preset; int get roundCount; int get roundDurationSec; int get intermissionSec; int get countdownSec; int get minPlayers; int get maxPlayers; bool get allowLateJoin;// Always 'ranked' now; kept so the server's JSON still decodes.
+ String get scoringMode; List<int> get pointsByRank; int get findPoints;// No longer sent by the server (only for the removed scoring modes).
+ int get maxPoints; bool get endRoundWhenAllFound; List<String> get missionPools; int get maxDifficulty; bool get allowRepeatMissions;
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +31,16 @@ $SettingsCopyWith<Settings> get copyWith => _$SettingsCopyWithImpl<Settings>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Settings&&(identical(other.roundCount, roundCount) || other.roundCount == roundCount)&&(identical(other.roundDurationSec, roundDurationSec) || other.roundDurationSec == roundDurationSec)&&(identical(other.intermissionSec, intermissionSec) || other.intermissionSec == intermissionSec)&&(identical(other.countdownSec, countdownSec) || other.countdownSec == countdownSec)&&(identical(other.minPlayers, minPlayers) || other.minPlayers == minPlayers)&&(identical(other.maxPlayers, maxPlayers) || other.maxPlayers == maxPlayers)&&(identical(other.allowLateJoin, allowLateJoin) || other.allowLateJoin == allowLateJoin)&&(identical(other.scoringMode, scoringMode) || other.scoringMode == scoringMode)&&const DeepCollectionEquality().equals(other.pointsByRank, pointsByRank)&&(identical(other.findPoints, findPoints) || other.findPoints == findPoints)&&(identical(other.maxPoints, maxPoints) || other.maxPoints == maxPoints)&&(identical(other.endRoundWhenAllFound, endRoundWhenAllFound) || other.endRoundWhenAllFound == endRoundWhenAllFound)&&const DeepCollectionEquality().equals(other.missionPools, missionPools)&&(identical(other.maxDifficulty, maxDifficulty) || other.maxDifficulty == maxDifficulty)&&(identical(other.allowRepeatMissions, allowRepeatMissions) || other.allowRepeatMissions == allowRepeatMissions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Settings&&(identical(other.preset, preset) || other.preset == preset)&&(identical(other.roundCount, roundCount) || other.roundCount == roundCount)&&(identical(other.roundDurationSec, roundDurationSec) || other.roundDurationSec == roundDurationSec)&&(identical(other.intermissionSec, intermissionSec) || other.intermissionSec == intermissionSec)&&(identical(other.countdownSec, countdownSec) || other.countdownSec == countdownSec)&&(identical(other.minPlayers, minPlayers) || other.minPlayers == minPlayers)&&(identical(other.maxPlayers, maxPlayers) || other.maxPlayers == maxPlayers)&&(identical(other.allowLateJoin, allowLateJoin) || other.allowLateJoin == allowLateJoin)&&(identical(other.scoringMode, scoringMode) || other.scoringMode == scoringMode)&&const DeepCollectionEquality().equals(other.pointsByRank, pointsByRank)&&(identical(other.findPoints, findPoints) || other.findPoints == findPoints)&&(identical(other.maxPoints, maxPoints) || other.maxPoints == maxPoints)&&(identical(other.endRoundWhenAllFound, endRoundWhenAllFound) || other.endRoundWhenAllFound == endRoundWhenAllFound)&&const DeepCollectionEquality().equals(other.missionPools, missionPools)&&(identical(other.maxDifficulty, maxDifficulty) || other.maxDifficulty == maxDifficulty)&&(identical(other.allowRepeatMissions, allowRepeatMissions) || other.allowRepeatMissions == allowRepeatMissions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roundCount,roundDurationSec,intermissionSec,countdownSec,minPlayers,maxPlayers,allowLateJoin,scoringMode,const DeepCollectionEquality().hash(pointsByRank),findPoints,maxPoints,endRoundWhenAllFound,const DeepCollectionEquality().hash(missionPools),maxDifficulty,allowRepeatMissions);
+int get hashCode => Object.hash(runtimeType,preset,roundCount,roundDurationSec,intermissionSec,countdownSec,minPlayers,maxPlayers,allowLateJoin,scoringMode,const DeepCollectionEquality().hash(pointsByRank),findPoints,maxPoints,endRoundWhenAllFound,const DeepCollectionEquality().hash(missionPools),maxDifficulty,allowRepeatMissions);
 
 @override
 String toString() {
-  return 'Settings(roundCount: $roundCount, roundDurationSec: $roundDurationSec, intermissionSec: $intermissionSec, countdownSec: $countdownSec, minPlayers: $minPlayers, maxPlayers: $maxPlayers, allowLateJoin: $allowLateJoin, scoringMode: $scoringMode, pointsByRank: $pointsByRank, findPoints: $findPoints, maxPoints: $maxPoints, endRoundWhenAllFound: $endRoundWhenAllFound, missionPools: $missionPools, maxDifficulty: $maxDifficulty, allowRepeatMissions: $allowRepeatMissions)';
+  return 'Settings(preset: $preset, roundCount: $roundCount, roundDurationSec: $roundDurationSec, intermissionSec: $intermissionSec, countdownSec: $countdownSec, minPlayers: $minPlayers, maxPlayers: $maxPlayers, allowLateJoin: $allowLateJoin, scoringMode: $scoringMode, pointsByRank: $pointsByRank, findPoints: $findPoints, maxPoints: $maxPoints, endRoundWhenAllFound: $endRoundWhenAllFound, missionPools: $missionPools, maxDifficulty: $maxDifficulty, allowRepeatMissions: $allowRepeatMissions)';
 }
 
 
@@ -48,7 +51,7 @@ abstract mixin class $SettingsCopyWith<$Res>  {
   factory $SettingsCopyWith(Settings value, $Res Function(Settings) _then) = _$SettingsCopyWithImpl;
 @useResult
 $Res call({
- int roundCount, int roundDurationSec, int intermissionSec, int countdownSec, int minPlayers, int maxPlayers, bool allowLateJoin, String scoringMode, List<int> pointsByRank, int findPoints, int maxPoints, bool endRoundWhenAllFound, List<String> missionPools, int maxDifficulty, bool allowRepeatMissions
+ String preset, int roundCount, int roundDurationSec, int intermissionSec, int countdownSec, int minPlayers, int maxPlayers, bool allowLateJoin, String scoringMode, List<int> pointsByRank, int findPoints, int maxPoints, bool endRoundWhenAllFound, List<String> missionPools, int maxDifficulty, bool allowRepeatMissions
 });
 
 
@@ -65,9 +68,10 @@ class _$SettingsCopyWithImpl<$Res>
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? roundCount = null,Object? roundDurationSec = null,Object? intermissionSec = null,Object? countdownSec = null,Object? minPlayers = null,Object? maxPlayers = null,Object? allowLateJoin = null,Object? scoringMode = null,Object? pointsByRank = null,Object? findPoints = null,Object? maxPoints = null,Object? endRoundWhenAllFound = null,Object? missionPools = null,Object? maxDifficulty = null,Object? allowRepeatMissions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? preset = null,Object? roundCount = null,Object? roundDurationSec = null,Object? intermissionSec = null,Object? countdownSec = null,Object? minPlayers = null,Object? maxPlayers = null,Object? allowLateJoin = null,Object? scoringMode = null,Object? pointsByRank = null,Object? findPoints = null,Object? maxPoints = null,Object? endRoundWhenAllFound = null,Object? missionPools = null,Object? maxDifficulty = null,Object? allowRepeatMissions = null,}) {
   return _then(_self.copyWith(
-roundCount: null == roundCount ? _self.roundCount : roundCount // ignore: cast_nullable_to_non_nullable
+preset: null == preset ? _self.preset : preset // ignore: cast_nullable_to_non_nullable
+as String,roundCount: null == roundCount ? _self.roundCount : roundCount // ignore: cast_nullable_to_non_nullable
 as int,roundDurationSec: null == roundDurationSec ? _self.roundDurationSec : roundDurationSec // ignore: cast_nullable_to_non_nullable
 as int,intermissionSec: null == intermissionSec ? _self.intermissionSec : intermissionSec // ignore: cast_nullable_to_non_nullable
 as int,countdownSec: null == countdownSec ? _self.countdownSec : countdownSec // ignore: cast_nullable_to_non_nullable
@@ -167,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int roundCount,  int roundDurationSec,  int intermissionSec,  int countdownSec,  int minPlayers,  int maxPlayers,  bool allowLateJoin,  String scoringMode,  List<int> pointsByRank,  int findPoints,  int maxPoints,  bool endRoundWhenAllFound,  List<String> missionPools,  int maxDifficulty,  bool allowRepeatMissions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String preset,  int roundCount,  int roundDurationSec,  int intermissionSec,  int countdownSec,  int minPlayers,  int maxPlayers,  bool allowLateJoin,  String scoringMode,  List<int> pointsByRank,  int findPoints,  int maxPoints,  bool endRoundWhenAllFound,  List<String> missionPools,  int maxDifficulty,  bool allowRepeatMissions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Settings() when $default != null:
-return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_that.countdownSec,_that.minPlayers,_that.maxPlayers,_that.allowLateJoin,_that.scoringMode,_that.pointsByRank,_that.findPoints,_that.maxPoints,_that.endRoundWhenAllFound,_that.missionPools,_that.maxDifficulty,_that.allowRepeatMissions);case _:
+return $default(_that.preset,_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_that.countdownSec,_that.minPlayers,_that.maxPlayers,_that.allowLateJoin,_that.scoringMode,_that.pointsByRank,_that.findPoints,_that.maxPoints,_that.endRoundWhenAllFound,_that.missionPools,_that.maxDifficulty,_that.allowRepeatMissions);case _:
   return orElse();
 
 }
@@ -188,10 +192,10 @@ return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int roundCount,  int roundDurationSec,  int intermissionSec,  int countdownSec,  int minPlayers,  int maxPlayers,  bool allowLateJoin,  String scoringMode,  List<int> pointsByRank,  int findPoints,  int maxPoints,  bool endRoundWhenAllFound,  List<String> missionPools,  int maxDifficulty,  bool allowRepeatMissions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String preset,  int roundCount,  int roundDurationSec,  int intermissionSec,  int countdownSec,  int minPlayers,  int maxPlayers,  bool allowLateJoin,  String scoringMode,  List<int> pointsByRank,  int findPoints,  int maxPoints,  bool endRoundWhenAllFound,  List<String> missionPools,  int maxDifficulty,  bool allowRepeatMissions)  $default,) {final _that = this;
 switch (_that) {
 case _Settings():
-return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_that.countdownSec,_that.minPlayers,_that.maxPlayers,_that.allowLateJoin,_that.scoringMode,_that.pointsByRank,_that.findPoints,_that.maxPoints,_that.endRoundWhenAllFound,_that.missionPools,_that.maxDifficulty,_that.allowRepeatMissions);case _:
+return $default(_that.preset,_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_that.countdownSec,_that.minPlayers,_that.maxPlayers,_that.allowLateJoin,_that.scoringMode,_that.pointsByRank,_that.findPoints,_that.maxPoints,_that.endRoundWhenAllFound,_that.missionPools,_that.maxDifficulty,_that.allowRepeatMissions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +212,10 @@ return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int roundCount,  int roundDurationSec,  int intermissionSec,  int countdownSec,  int minPlayers,  int maxPlayers,  bool allowLateJoin,  String scoringMode,  List<int> pointsByRank,  int findPoints,  int maxPoints,  bool endRoundWhenAllFound,  List<String> missionPools,  int maxDifficulty,  bool allowRepeatMissions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String preset,  int roundCount,  int roundDurationSec,  int intermissionSec,  int countdownSec,  int minPlayers,  int maxPlayers,  bool allowLateJoin,  String scoringMode,  List<int> pointsByRank,  int findPoints,  int maxPoints,  bool endRoundWhenAllFound,  List<String> missionPools,  int maxDifficulty,  bool allowRepeatMissions)?  $default,) {final _that = this;
 switch (_that) {
 case _Settings() when $default != null:
-return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_that.countdownSec,_that.minPlayers,_that.maxPlayers,_that.allowLateJoin,_that.scoringMode,_that.pointsByRank,_that.findPoints,_that.maxPoints,_that.endRoundWhenAllFound,_that.missionPools,_that.maxDifficulty,_that.allowRepeatMissions);case _:
+return $default(_that.preset,_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_that.countdownSec,_that.minPlayers,_that.maxPlayers,_that.allowLateJoin,_that.scoringMode,_that.pointsByRank,_that.findPoints,_that.maxPoints,_that.endRoundWhenAllFound,_that.missionPools,_that.maxDifficulty,_that.allowRepeatMissions);case _:
   return null;
 
 }
@@ -223,9 +227,11 @@ return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_t
 @JsonSerializable()
 
 class _Settings implements Settings {
-  const _Settings({this.roundCount = 5, this.roundDurationSec = 120, this.intermissionSec = 5, this.countdownSec = 3, this.minPlayers = 1, this.maxPlayers = 12, this.allowLateJoin = true, this.scoringMode = 'ranked', final  List<int> pointsByRank = const <int>[100, 75, 50], this.findPoints = 25, this.maxPoints = 100, this.endRoundWhenAllFound = true, final  List<String> missionPools = const <String>['outdoor'], this.maxDifficulty = 3, this.allowRepeatMissions = false}): _pointsByRank = pointsByRank,_missionPools = missionPools;
+  const _Settings({this.preset = '', this.roundCount = 5, this.roundDurationSec = 120, this.intermissionSec = 5, this.countdownSec = 3, this.minPlayers = 1, this.maxPlayers = 12, this.allowLateJoin = true, this.scoringMode = 'ranked', final  List<int> pointsByRank = const <int>[100, 75, 50], this.findPoints = 25, this.maxPoints = 100, this.endRoundWhenAllFound = true, final  List<String> missionPools = const <String>['outdoor'], this.maxDifficulty = 3, this.allowRepeatMissions = false}): _pointsByRank = pointsByRank,_missionPools = missionPools;
   factory _Settings.fromJson(Map<String, dynamic> json) => _$SettingsFromJson(json);
 
+// Last preset applied (`classic`, `quick`, `demo`); empty from an older server.
+@override@JsonKey() final  String preset;
 @override@JsonKey() final  int roundCount;
 @override@JsonKey() final  int roundDurationSec;
 @override@JsonKey() final  int intermissionSec;
@@ -233,6 +239,7 @@ class _Settings implements Settings {
 @override@JsonKey() final  int minPlayers;
 @override@JsonKey() final  int maxPlayers;
 @override@JsonKey() final  bool allowLateJoin;
+// Always 'ranked' now; kept so the server's JSON still decodes.
 @override@JsonKey() final  String scoringMode;
  final  List<int> _pointsByRank;
 @override@JsonKey() List<int> get pointsByRank {
@@ -242,6 +249,7 @@ class _Settings implements Settings {
 }
 
 @override@JsonKey() final  int findPoints;
+// No longer sent by the server (only for the removed scoring modes).
 @override@JsonKey() final  int maxPoints;
 @override@JsonKey() final  bool endRoundWhenAllFound;
  final  List<String> _missionPools;
@@ -267,16 +275,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Settings&&(identical(other.roundCount, roundCount) || other.roundCount == roundCount)&&(identical(other.roundDurationSec, roundDurationSec) || other.roundDurationSec == roundDurationSec)&&(identical(other.intermissionSec, intermissionSec) || other.intermissionSec == intermissionSec)&&(identical(other.countdownSec, countdownSec) || other.countdownSec == countdownSec)&&(identical(other.minPlayers, minPlayers) || other.minPlayers == minPlayers)&&(identical(other.maxPlayers, maxPlayers) || other.maxPlayers == maxPlayers)&&(identical(other.allowLateJoin, allowLateJoin) || other.allowLateJoin == allowLateJoin)&&(identical(other.scoringMode, scoringMode) || other.scoringMode == scoringMode)&&const DeepCollectionEquality().equals(other._pointsByRank, _pointsByRank)&&(identical(other.findPoints, findPoints) || other.findPoints == findPoints)&&(identical(other.maxPoints, maxPoints) || other.maxPoints == maxPoints)&&(identical(other.endRoundWhenAllFound, endRoundWhenAllFound) || other.endRoundWhenAllFound == endRoundWhenAllFound)&&const DeepCollectionEquality().equals(other._missionPools, _missionPools)&&(identical(other.maxDifficulty, maxDifficulty) || other.maxDifficulty == maxDifficulty)&&(identical(other.allowRepeatMissions, allowRepeatMissions) || other.allowRepeatMissions == allowRepeatMissions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Settings&&(identical(other.preset, preset) || other.preset == preset)&&(identical(other.roundCount, roundCount) || other.roundCount == roundCount)&&(identical(other.roundDurationSec, roundDurationSec) || other.roundDurationSec == roundDurationSec)&&(identical(other.intermissionSec, intermissionSec) || other.intermissionSec == intermissionSec)&&(identical(other.countdownSec, countdownSec) || other.countdownSec == countdownSec)&&(identical(other.minPlayers, minPlayers) || other.minPlayers == minPlayers)&&(identical(other.maxPlayers, maxPlayers) || other.maxPlayers == maxPlayers)&&(identical(other.allowLateJoin, allowLateJoin) || other.allowLateJoin == allowLateJoin)&&(identical(other.scoringMode, scoringMode) || other.scoringMode == scoringMode)&&const DeepCollectionEquality().equals(other._pointsByRank, _pointsByRank)&&(identical(other.findPoints, findPoints) || other.findPoints == findPoints)&&(identical(other.maxPoints, maxPoints) || other.maxPoints == maxPoints)&&(identical(other.endRoundWhenAllFound, endRoundWhenAllFound) || other.endRoundWhenAllFound == endRoundWhenAllFound)&&const DeepCollectionEquality().equals(other._missionPools, _missionPools)&&(identical(other.maxDifficulty, maxDifficulty) || other.maxDifficulty == maxDifficulty)&&(identical(other.allowRepeatMissions, allowRepeatMissions) || other.allowRepeatMissions == allowRepeatMissions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roundCount,roundDurationSec,intermissionSec,countdownSec,minPlayers,maxPlayers,allowLateJoin,scoringMode,const DeepCollectionEquality().hash(_pointsByRank),findPoints,maxPoints,endRoundWhenAllFound,const DeepCollectionEquality().hash(_missionPools),maxDifficulty,allowRepeatMissions);
+int get hashCode => Object.hash(runtimeType,preset,roundCount,roundDurationSec,intermissionSec,countdownSec,minPlayers,maxPlayers,allowLateJoin,scoringMode,const DeepCollectionEquality().hash(_pointsByRank),findPoints,maxPoints,endRoundWhenAllFound,const DeepCollectionEquality().hash(_missionPools),maxDifficulty,allowRepeatMissions);
 
 @override
 String toString() {
-  return 'Settings(roundCount: $roundCount, roundDurationSec: $roundDurationSec, intermissionSec: $intermissionSec, countdownSec: $countdownSec, minPlayers: $minPlayers, maxPlayers: $maxPlayers, allowLateJoin: $allowLateJoin, scoringMode: $scoringMode, pointsByRank: $pointsByRank, findPoints: $findPoints, maxPoints: $maxPoints, endRoundWhenAllFound: $endRoundWhenAllFound, missionPools: $missionPools, maxDifficulty: $maxDifficulty, allowRepeatMissions: $allowRepeatMissions)';
+  return 'Settings(preset: $preset, roundCount: $roundCount, roundDurationSec: $roundDurationSec, intermissionSec: $intermissionSec, countdownSec: $countdownSec, minPlayers: $minPlayers, maxPlayers: $maxPlayers, allowLateJoin: $allowLateJoin, scoringMode: $scoringMode, pointsByRank: $pointsByRank, findPoints: $findPoints, maxPoints: $maxPoints, endRoundWhenAllFound: $endRoundWhenAllFound, missionPools: $missionPools, maxDifficulty: $maxDifficulty, allowRepeatMissions: $allowRepeatMissions)';
 }
 
 
@@ -287,7 +295,7 @@ abstract mixin class _$SettingsCopyWith<$Res> implements $SettingsCopyWith<$Res>
   factory _$SettingsCopyWith(_Settings value, $Res Function(_Settings) _then) = __$SettingsCopyWithImpl;
 @override @useResult
 $Res call({
- int roundCount, int roundDurationSec, int intermissionSec, int countdownSec, int minPlayers, int maxPlayers, bool allowLateJoin, String scoringMode, List<int> pointsByRank, int findPoints, int maxPoints, bool endRoundWhenAllFound, List<String> missionPools, int maxDifficulty, bool allowRepeatMissions
+ String preset, int roundCount, int roundDurationSec, int intermissionSec, int countdownSec, int minPlayers, int maxPlayers, bool allowLateJoin, String scoringMode, List<int> pointsByRank, int findPoints, int maxPoints, bool endRoundWhenAllFound, List<String> missionPools, int maxDifficulty, bool allowRepeatMissions
 });
 
 
@@ -304,9 +312,10 @@ class __$SettingsCopyWithImpl<$Res>
 
 /// Create a copy of Settings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? roundCount = null,Object? roundDurationSec = null,Object? intermissionSec = null,Object? countdownSec = null,Object? minPlayers = null,Object? maxPlayers = null,Object? allowLateJoin = null,Object? scoringMode = null,Object? pointsByRank = null,Object? findPoints = null,Object? maxPoints = null,Object? endRoundWhenAllFound = null,Object? missionPools = null,Object? maxDifficulty = null,Object? allowRepeatMissions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? preset = null,Object? roundCount = null,Object? roundDurationSec = null,Object? intermissionSec = null,Object? countdownSec = null,Object? minPlayers = null,Object? maxPlayers = null,Object? allowLateJoin = null,Object? scoringMode = null,Object? pointsByRank = null,Object? findPoints = null,Object? maxPoints = null,Object? endRoundWhenAllFound = null,Object? missionPools = null,Object? maxDifficulty = null,Object? allowRepeatMissions = null,}) {
   return _then(_Settings(
-roundCount: null == roundCount ? _self.roundCount : roundCount // ignore: cast_nullable_to_non_nullable
+preset: null == preset ? _self.preset : preset // ignore: cast_nullable_to_non_nullable
+as String,roundCount: null == roundCount ? _self.roundCount : roundCount // ignore: cast_nullable_to_non_nullable
 as int,roundDurationSec: null == roundDurationSec ? _self.roundDurationSec : roundDurationSec // ignore: cast_nullable_to_non_nullable
 as int,intermissionSec: null == intermissionSec ? _self.intermissionSec : intermissionSec // ignore: cast_nullable_to_non_nullable
 as int,countdownSec: null == countdownSec ? _self.countdownSec : countdownSec // ignore: cast_nullable_to_non_nullable
