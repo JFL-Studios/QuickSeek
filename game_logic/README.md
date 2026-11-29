@@ -4,7 +4,9 @@
 |---|---|
 | [`camera_frames`](#camera_frames) | Caméra partagée : ouverture, cycle de vie, diffusion des images aux modules |
 | [`object_recognition`](#object_recognition) | Défis « trouve l'objet » : catalogue, modèles COCO et ImageNet, validation |
-| [`apps/object_recognition_lab`](#laboratoire-de-reconnaissance-dobjets) | App de test sur téléphone (outil de développement, pas le jeu) |
+| [`motion_recognition`](#motion_recognition) | Défis de mouvements (Pose) : squelette 33 points, détecteurs sportifs/gestuels, overlay |
+| [`apps/object_recognition_lab`](#laboratoire-de-reconnaissance-dobjets) | App de test objets sur téléphone (outil de développement, pas le jeu) |
+| [`apps/motion_recognition_lab`](#laboratoire-de-reconnaissance-de-mouvements) | App de test et calibration mouvements sur téléphone (outil de développement) |
 
 # camera_frames
 
@@ -229,6 +231,7 @@ packages/camera_frames/
 dart analyze                                          # tout le repo, depuis la racine
 (cd packages/camera_frames && flutter test)           # tests de chaque package
 (cd packages/object_recognition && flutter test)
+(cd packages/motion_recognition && flutter test)
 ```
 
 # object_recognition
@@ -476,4 +479,134 @@ Il faut un téléphone sous **Android 9 ou plus** : `minSdk` est fixé à 28, ca
 | Caméra avant | Bouton *Changer de caméra*, puis un objet. | — |
 | Cycle de vie | Mettre l'app en arrière-plan, puis revenir : l'aperçu et les résultats doivent reprendre. | — |
 | Objets COCO | Fourchette ou Cuillère, n'importe où dans l'image. | — |
+
+# motion_recognition
+
+Le module des défis de mouvements (sportifs et gestuels), basé sur **MediaPipe Pose Landmarker** (33 points). Il reçoit les images de `camera_frames`, transforme les landmarks dans le repère de l'aperçu, compte les répétitions via un détecteur de mouvement et signale au jeu quand le défi est accompli (avec `completedReps`, `basePoints` et `elapsed`).
+
+```
+MotionRecognizer ── startChallenge('jumping_jacks') ──► MotionChallenge (FrameConsumer)
+   │ charge PoseLandmarker une fois                        │ images ──► PoseModel (MediaPipePoseModel)
+   │                                                       │ landmarks ──► PoseTransform (repère aperçu)
+   └ MotionCatalog (4 mouvements + extensible)             │ poses ──► MotionDetector (répétitions)
+                                                           └ events : MotionChallengeProgress…, puis MotionCompleted
+```
+
+| Classe | Rôle |
+|---|---|
+| `MotionRecognizer` | Point d'entrée. Expose `catalog`, démarre un défi à la fois et réutilise la tâche `PoseLandmarker`. |
+| `MotionChallenge` | Un défi en cours (`FrameConsumer`). S'inscrit sur `camera.hub` et publie des `events`. |
+| `MotionCatalog`, `MotionDefinition` | Catalogue des mouvements : `id`, `displayName`, `defaultReps`, `basePoints`, fabrique de détecteur. |
+| `MotionDetector`, `MotionStep` | Interface pure Dart pour détecter un mouvement (sans caméra ni MediaPipe). |
+| `PoseTransform`, `PoseTransformConfig` | Transformation unique des coordonnées (quarts de tour + miroir), calibrable à chaud. |
+| `PoseOverlay` | Widget / `CustomPainter` qui superpose les 35 os et 33 points dans le `Stack` de l'aperçu. |
+
+## Utilisation côté application
+
+```dart
+final recognizer = await MotionRecognizer.create(
+  transformConfig: const PoseTransformConfig(lensDirection: CameraLensDirection.front),
+);
+
+// Pendant le décompte de la manche (facultatif : évite le délai ~0,4 s de chargement).
+await recognizer.prepare();
+
+final challenge = await recognizer.startChallenge(
+  DefaultMotionIds.jumpingJacks,
+  targetReps: 5, // facultatif : remplace defaultReps
+);
+camera.hub.addConsumer(challenge);
+
+challenge.events.listen((event) {
+  switch (event) {
+    case MotionChallengeProgress(:final completedReps, :final targetReps, :final pose):
+      // compteur, jauge (event.progress) et squelette (PoseOverlay(pose: pose))
+    case MotionCompleted(:final target, :final completedReps, :final basePoints, :final elapsed):
+      // défi réussi : le jeu attribue les points (basePoints + bonus de rapidité selon elapsed)
+  }
+});
+
+// Fin de manche
+camera.hub.removeConsumer(challenge);
+await recognizer.stopChallenge();
+
+// Fin de partie
+await recognizer.dispose();
+```
+
+## Mouvements inclus et ajout d'un nouveau mouvement
+
+Catalogue par défaut (`MotionCatalog.defaults()`) :
+
+| Id | Mouvement | Répétitions par défaut | Points de base | Critère principal |
+|---|---|---|---|---|
+| `jumping_jacks` | Jumping jacks | 5 | 100 | Bras levés + jambes écartées ↔ bras bas + jambes rapprochées |
+| `jumps` | Sauts | 5 | 100 | Élévation verticale du torse au-dessus d'une ligne de base calibrée |
+| `push_ups` | Push-ups | 5 | 150 | Angle des coudes (bras tendus → fléchis → tendus), profil ou 3/4 |
+| `six_seven` | Mouvement 6-7 | 6 | 80 | Alternance haut/bas des poignets gauche et droit devant le torse |
+
+**Ajouter un nouveau mouvement** ne demande aucune modification du service ni de MediaPipe :
+
+1. Implémenter `MotionDetector` (logique pure sur les 33 points orientés « tête en haut » de `PoseFrame.landmarks`).
+2. Ajouter une `MotionDefinition` via `MotionCatalog.defaults().withAdded([...])` et passer ce catalogue à `MotionRecognizer.create(catalog: ...)`.
+
+## Configuration dans l'application
+
+- **Racine du workspace** (`pubspec.yaml`) : `pose_landmarker` dans `hooks.user_defines.mediapipe_vision.tasks` (déjà ajouté).
+- **Application** (`pubspec.yaml`) : `models: [pose_landmarker]` et `flutter.assets: [assets/mediapipe/]`, puis `dart run mediapipe_core:bundle_models` depuis le dossier de l'app.
+- **Délégué Android** : CPU uniquement (Pose Landmarker n'a pas de support GPU sur Android avec MediaPipe 1.2.3).
+
+> **Note sur le miroir (`camera_frames`, règle 4)** : sur Android caméra avant, `frame.isMirrored` vaut `false` (le flux capteur n'est pas inversé) alors que `CameraPreview` est affiché en miroir. `PoseTransform.forFrame` applique donc `mirror = (lensDirection == front) XOR frame.isMirrored` (vrai sur Android avant, faux sur iOS avant). À confirmer sur iPhone, et le repère exact quand `rotationDegrees != 0` est envoyé à MediaPipe reste à trancher sur appareil via le labo.
+
+## État de validation
+
+| Élément | État |
+|---|---|
+| Transformation 4 rotations × miroir, détecteurs, catalogue, défi, service, overlay | 46 tests unitaires sans caméra (`flutter test`) |
+| Pose Landmarker sur Pixel 9 Pro (`apps/motion_recognition_lab`, mode `auto`, NV21) | Validé (correctif de troncature NV21 dans `camera_frames` inclus) |
+| Exécution réelle et miroir sur iPhone | **À valider** |
+
+## Organisation du code
+
+```
+packages/motion_recognition/
+  lib/
+    motion_recognition.dart             API publique (seuls exports)
+    src/
+      motion_recognizer.dart            service principal (opérations sérialisées)
+      catalog/
+        motion_definition.dart          métadonnées et fabrique d'un mouvement
+        motion_catalog.dart             registre extensible (4 mouvements par défaut)
+      challenge/
+        motion_challenge.dart           défi en cours (FrameConsumer)
+        motion_challenge_event.dart     MotionChallengeProgress, MotionCompleted
+      detectors/
+        motion_detector.dart            interface pure MotionDetector et MotionStep
+        pose_geometry.dart              indices MediaPipe, angles, échelle du torse
+        jumping_jacks_detector.dart     détecteur jumping jacks
+        jumps_detector.dart             détecteur sauts
+        push_ups_detector.dart          détecteur push-ups
+        six_seven_detector.dart         détecteur geste 6-7
+      models/
+        pose_model.dart                 interface commune des modèles de pose
+        pose_frame.dart                 points aperçu + bruts + métadonnées
+        pose_transform.dart             rotation par quarts de tour + miroir
+        pose_analysis_timer.dart        mesure du temps d'analyse
+        mediapipe_pose_model.dart       adaptateur PoseLandmarker liveStream
+      widgets/
+        pose_overlay.dart               superposition du squelette (35 os, 33 points)
+  test/
+    src/                                tests unitaires miroir de lib/src
+    support/                            faux modèle et générateurs de poses de test
+```
+
+# Laboratoire de reconnaissance de mouvements
+
+`apps/motion_recognition_lab` permet de tester les défis de mouvements et de **calibrer en direct** l'orientation et le miroir sur chaque téléphone.
+
+```bash
+cd game_logic && flutter pub get
+cd apps/motion_recognition_lab && dart run mediapipe_core:bundle_models
+flutter run --release -d <android>
+```
 

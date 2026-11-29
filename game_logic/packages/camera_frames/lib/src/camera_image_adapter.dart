@@ -36,10 +36,16 @@ CameraFrame cameraFrameFromCameraImage(
   );
 }
 
-/// MediaPipe exige un tampon BGRA d'exactement `height * bytesPerRow` octets ;
-/// certaines caméras livrent quelques octets de plus en fin de tampon.
+/// Certaines caméras livrent des octets superflus en fin de tampon :
+/// - BGRA sur iOS (quelques octets en fin de tampon) ;
+/// - NV21 sur Android via `camera_android_camerax` (`ImageProxyUtils.planesToNV21`
+///   alloue selon la taille brute du plan Y avec padding, puis copie les pixels
+///   sans padding et laisse des zéros en fin de tableau).
+/// On tronque à la taille exacte attendue par `CameraFrame` et MediaPipe.
 Uint8List _trimmed(Uint8List bytes, FramePixelFormat format, int bytesPerRow, int height) {
-  if (format != FramePixelFormat.bgra8888) return bytes;
-  final expected = bytesPerRow * height;
+  final expected = switch (format) {
+    FramePixelFormat.bgra8888 => bytesPerRow * height,
+    FramePixelFormat.nv21 => bytesPerRow * height + bytesPerRow * (height ~/ 2),
+  };
   return bytes.length > expected ? Uint8List.sublistView(bytes, 0, expected) : bytes;
 }

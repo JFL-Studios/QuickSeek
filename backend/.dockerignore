@@ -1,0 +1,5 @@
+.git
+*.md
+!docs/api.md
+bin/
+*.exe

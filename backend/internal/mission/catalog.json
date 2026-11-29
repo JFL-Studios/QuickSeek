@@ -1,0 +1,372 @@
+{
+  "missions": [
+    {
+      "id": "m_B7K2Q9M1",
+      "targetId": "bicycle",
+      "pool": "outdoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Vélo",
+        "en": "Bicycle"
+      },
+      "hint": {
+        "fr": "Cherchez un deux-roues garé ou sur la piste cyclable.",
+        "en": "Look for a two-wheeled bike parked nearby or on a bike lane."
+      },
+      "modelClass": "bicycle",
+      "acceptedClasses": ["bike"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_C4N8R3P2",
+      "targetId": "car",
+      "pool": "outdoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Voiture",
+        "en": "Car"
+      },
+      "hint": {
+        "fr": "Repérez une automobile stationnée ou en circulation.",
+        "en": "Spot a parked or passing passenger car."
+      },
+      "modelClass": "car",
+      "acceptedClasses": ["automobile"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_S9T5V2W3",
+      "targetId": "stop_sign",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Panneau stop",
+        "en": "Stop sign"
+      },
+      "hint": {
+        "fr": "Trouvez le panneau octogonal rouge à une intersection.",
+        "en": "Find the red octagonal sign at a street intersection."
+      },
+      "modelClass": "stop sign",
+      "acceptedClasses": ["stop_sign"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_T6L4X8Y4",
+      "targetId": "traffic_light",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Feu de circulation",
+        "en": "Traffic light"
+      },
+      "hint": {
+        "fr": "Levez les yeux vers un feu tricolore au carrefour.",
+        "en": "Look up for a signal light controlling traffic at a crossing."
+      },
+      "modelClass": "traffic light",
+      "acceptedClasses": ["traffic_light"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_N2B7Z5D5",
+      "targetId": "bench",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Banc",
+        "en": "Bench"
+      },
+      "hint": {
+        "fr": "Cherchez un banc public dans un parc ou sur un trottoir.",
+        "en": "Look for a public bench along a sidewalk or in a park."
+      },
+      "modelClass": "bench",
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_U8S3F6G6",
+      "targetId": "bus",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Autobus",
+        "en": "Bus"
+      },
+      "hint": {
+        "fr": "Cadrez un autobus de transport en commun sur la rue.",
+        "en": "Frame a city transit bus or coach on the road."
+      },
+      "modelClass": "bus",
+      "acceptedClasses": ["autobus"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_D3G9H4J7",
+      "targetId": "dog",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Chien",
+        "en": "Dog"
+      },
+      "hint": {
+        "fr": "Repérez un chien en promenade avec son maître.",
+        "en": "Spot a dog out for a walk."
+      },
+      "modelClass": "dog",
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_F5H2J9K8",
+      "targetId": "fire_hydrant",
+      "pool": "outdoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Borne d'incendie",
+        "en": "Fire hydrant"
+      },
+      "hint": {
+        "fr": "Cherchez une borne-fontaine près du bord du trottoir.",
+        "en": "Look near the street curb for a fire hydrant."
+      },
+      "modelClass": "fire hydrant",
+      "acceptedClasses": ["fire_hydrant", "hydrant"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_P4M6N8Q9",
+      "targetId": "parking_meter",
+      "pool": "outdoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Parcmètre",
+        "en": "Parking meter"
+      },
+      "hint": {
+        "fr": "Trouvez une borne de stationnement sur le trottoir.",
+        "en": "Find a street-side parking meter along parked cars."
+      },
+      "modelClass": "parking meter",
+      "acceptedClasses": ["parking_meter"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_K7P3R5T1",
+      "targetId": "cup",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Tasse",
+        "en": "Cup"
+      },
+      "hint": {
+        "fr": "Trouvez une tasse ou un verre sur une table ou un bureau.",
+        "en": "Find a mug or cup resting on a desk or table."
+      },
+      "modelClass": "cup",
+      "acceptedClasses": ["mug"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_L2W8Y4Z2",
+      "targetId": "bottle",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Bouteille",
+        "en": "Bottle"
+      },
+      "hint": {
+        "fr": "Cadrez une bouteille d'eau ou une gourde.",
+        "en": "Frame a water bottle or beverage bottle."
+      },
+      "modelClass": "bottle",
+      "acceptedClasses": ["water bottle"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_H9C5V3B3",
+      "targetId": "chair",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaise",
+        "en": "Chair"
+      },
+      "hint": {
+        "fr": "Visez une chaise de bureau ou de salle.",
+        "en": "Point at an office or dining chair."
+      },
+      "modelClass": "chair",
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_A6Q4M7N4",
+      "targetId": "laptop",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Ordinateur portable",
+        "en": "Laptop"
+      },
+      "hint": {
+        "fr": "Repérez un ordinateur portable ouvert sur une surface.",
+        "en": "Spot an open laptop computer on a desk or table."
+      },
+      "modelClass": "laptop",
+      "acceptedClasses": ["laptop computer"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_R8K2P6S5",
+      "targetId": "backpack",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Sac à dos",
+        "en": "Backpack"
+      },
+      "hint": {
+        "fr": "Cherchez un sac à dos posé par terre ou sur une chaise.",
+        "en": "Look for a backpack on the floor or hanging on a chair."
+      },
+      "modelClass": "backpack",
+      "acceptedClasses": ["rucksack"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_E3J7T9U6",
+      "targetId": "book",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Livre",
+        "en": "Book"
+      },
+      "hint": {
+        "fr": "Trouvez un livre ou un manuel posé bien en vue.",
+        "en": "Find a book or textbook lying in plain sight."
+      },
+      "modelClass": "book",
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_W5X8C2V7",
+      "targetId": "cell_phone",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Téléphone cellulaire",
+        "en": "Cell phone"
+      },
+      "hint": {
+        "fr": "Cadrez un téléphone intelligent sur la table.",
+        "en": "Frame a smartphone resting on a nearby surface."
+      },
+      "modelClass": "cell phone",
+      "acceptedClasses": ["cell_phone", "mobile phone", "smartphone"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_Y4Z6B9D8",
+      "targetId": "keyboard",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Clavier",
+        "en": "Keyboard"
+      },
+      "hint": {
+        "fr": "Cherchez un clavier d'ordinateur sur un poste de travail.",
+        "en": "Look for a computer keyboard on a workstation."
+      },
+      "modelClass": "keyboard",
+      "acceptedClasses": ["computer keyboard"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_G2N5F7H9",
+      "targetId": "potted_plant",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Plante en pot",
+        "en": "Potted plant"
+      },
+      "hint": {
+        "fr": "Repérez une plante verte en pot dans la pièce.",
+        "en": "Spot an indoor potted plant near a window or corner."
+      },
+      "modelClass": "potted plant",
+      "acceptedClasses": ["potted_plant", "houseplant"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_J8M3K5L0",
+      "targetId": "clock",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Horloge",
+        "en": "Clock"
+      },
+      "hint": {
+        "fr": "Regardez sur les murs pour trouver une horloge.",
+        "en": "Check the walls for a hanging or desk clock."
+      },
+      "modelClass": "clock",
+      "acceptedClasses": ["wall clock"],
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_Q6P9R2W1",
+      "targetId": "umbrella",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Parapluie",
+        "en": "Umbrella"
+      },
+      "hint": {
+        "fr": "Cherchez un parapluie près de l'entrée ou d'un sac.",
+        "en": "Look near the entrance or a bag for an umbrella."
+      },
+      "modelClass": "umbrella",
+      "minConfidence": 0.55
+    },
+    {
+      "id": "m_V3S7X4Y2",
+      "targetId": "scissors",
+      "pool": "indoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Ciseaux",
+        "en": "Scissors"
+      },
+      "hint": {
+        "fr": "Trouvez une paire de ciseaux sur un bureau ou dans un atelier.",
+        "en": "Find a pair of scissors on a desk or craft table."
+      },
+      "modelClass": "scissors",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_Z9D4F8G3",
+      "targetId": "teddy_bear",
+      "pool": "indoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Ourson en peluche",
+        "en": "Teddy bear"
+      },
+      "hint": {
+        "fr": "Repérez un ourson en peluche sur une étagère ou un fauteuil.",
+        "en": "Spot a plush teddy bear on a shelf or seat."
+      },
+      "modelClass": "teddy bear",
+      "acceptedClasses": ["teddy_bear"],
+      "minConfidence": 0.5
+    }
+  ]
+}
