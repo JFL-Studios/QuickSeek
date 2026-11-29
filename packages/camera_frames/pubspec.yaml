@@ -1,0 +1,27 @@
+name: camera_frames
+description: >-
+  Source d'images caméra partagée entre les modules de reconnaissance
+  (objets, mouvements). Convertit les images du plugin camera en un format
+  neutre et en VisionImage MediaPipe.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.44.0"
+
+# Résolu avec le workspace de la racine (voir /pubspec.yaml).
+resolution: workspace
+
+dependencies:
+  camera: ^0.12.2
+  flutter:
+    sdk: flutter
+  mediapipe_vision: ^0.5.0
+
+dev_dependencies:
+  camera_platform_interface: ^2.15.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  plugin_platform_interface: ^2.1.7

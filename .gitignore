@@ -1,0 +1,26 @@
+# Système et éditeurs
+.DS_Store
+*.swp
+*.log
+.idea/
+*.iml
+*.ipr
+*.iws
+.history/
+# .vscode/ est volontairement versionné (configurations de lancement partagées).
+
+# Flutter / Dart (s'applique à tous les dossiers du repo)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+**/doc/api/
+
+# Workspace pub : seul le pubspec.lock de la racine est versionné ; un
+# pubspec.lock dans un package signifie qu'il a été résolu hors workspace.
+packages/**/pubspec.lock
+
+# Modèles MediaPipe téléchargés par `dart run mediapipe_core:bundle_models`
+# (régénérables, vérifiés par SHA-256).
+**/assets/mediapipe/

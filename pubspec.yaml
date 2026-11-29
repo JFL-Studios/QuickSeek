@@ -1,0 +1,19 @@
+# Racine du workspace QuickSeek.
+#
+# Tous les packages du repo sont résolus ensemble (un seul pubspec.lock à la
+# racine) : ils partagent donc les mêmes versions de camera, mediapipe_vision…
+# Lancer `flutter pub get` depuis la racine. Pour ajouter un package ou
+# l'application, l'ajouter à `workspace:` et mettre `resolution: workspace`
+# dans son pubspec.
+name: quickseek_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/camera_frames
+
+dev_dependencies:
+  # Requis à la racine pour résoudre l'include de analysis_options.yaml.
+  flutter_lints: ^6.0.0
