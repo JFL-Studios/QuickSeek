@@ -108,7 +108,7 @@ En partie, il reste au classement (statut `left`/`kicked`) et son pseudo reste r
 
 ### Paramètres (`PATCH /settings`)
 
-Mise à jour partielle, tout ou rien. Option `"preset": "classic" | "quick" | "demo" | "motion"` appliquée en premier, puis les autres champs.
+Mise à jour partielle, tout ou rien. Option `"preset": "classic" | "quick" | "demo"` appliquée en premier, puis les autres champs.
 Réponse : `{ "settings": Settings }` + événement `settings_updated`.
 
 | Clé | Type | Défaut | Bornes |
@@ -121,14 +121,28 @@ Réponse : `{ "settings": Settings }` + événement `settings_updated`.
 | `maxPlayers` | int | 12 | 1–50, ≥ joueurs actifs |
 | `allowLateJoin` | bool | true | |
 | `scoringMode` | enum | `ranked` | `ranked` seulement (toujours présent dans la réponse ; absent du schéma) |
-| `pointsByRank` | int[] | [100, 75, 50] | 1–5 valeurs, 0–1000, décroissantes |
-| `findPoints` | int | 25 | 0–1000 |
-| `endRoundWhenAllFound` | bool | true | |
 | `missionPools` | enum[] | [`outdoor`] | 1–3 valeurs sans doublon : `outdoor`, `indoor`, `motion` |
-| `maxDifficulty` | int | 3 | 1–3 |
 | `allowRepeatMissions` | bool | false | |
 
-Presets : `classic` (défauts), `quick` (3 manches de 60 s), `demo` (`indoor`, 3 manches de 45 s, `maxDifficulty` 1), `motion` (`motion`, 4 manches de 60 s, entracte 5 s, `maxDifficulty` 3).
+`Settings` contient aussi `preset` (le dernier preset appliqué, `classic` par défaut ; il reste quand on change un réglage isolé) et quatre valeurs **fixes**, en lecture seule :
+
+| Clé | Valeur | Effet |
+| --- | --- | --- |
+| `pointsByRank` | [100, 75, 50] | Points des premiers rangs |
+| `findPoints` | 25 | Points des rangs suivants |
+| `endRoundWhenAllFound` | true | La manche finit quand tous les joueurs connectés ont réussi |
+| `maxDifficulty` | 3 | Toutes les difficultés sont tirées |
+
+Elles sont absentes du schéma, et un `PATCH` (ou une création) qui les envoie répond `VALIDATION_ERROR` (champ inconnu).
+
+Presets : `classic` (défauts), `quick` (3 manches de 60 s), `demo` (`indoor` + `motion`, 12 manches de 45 s). Il n'y a plus de preset `motion` : les mouvements sont seulement un type d'objectif (`missionPools`).
+
+**Mode démo** (`settings.preset = "demo"`) : seuls 12 objectifs (`targetId`) sont possibles, une fois chacun avec les réglages par défaut du preset :
+
+- objets : `clock`, `wallet`, `phone`, `book`, `water_bottle`, `keyboard`, `watch`, `backpack` ;
+- mouvements : `push_ups`, `jumps`, `six_seven`, `jumping_jacks`.
+
+La restriction s'ajoute à `missionPools` et tient jusqu'au choix d'un autre preset (elle survit à `restart`). Plus de 12 manches sans répétition, ou `outdoor` seul, donnent donc `NOT_ENOUGH_MISSIONS`.
 
 `GET /v1/settings/schema` permet de générer l'écran de configuration :
 
@@ -136,8 +150,8 @@ Presets : `classic` (défauts), `quick` (3 manches de 60 s), `demo` (`indoor`, 3
 {
   "version": 1,
   "settings": [
-    { "key": "pointsByRank", "type": "int_list", "label": {"fr":"…","en":"…"}, "description": {"fr":"…","en":"…"},
-      "default": [100,75,50], "min": 0, "max": 1000, "minItems": 1, "maxItems": 5 },
+    { "key": "roundCount", "type": "int", "label": {"fr":"…","en":"…"}, "description": {"fr":"…","en":"…"},
+      "default": 5, "min": 1, "max": 20 },
     { "key": "missionPools", "type": "enum_list", "default": ["outdoor"],
       "options": [ { "value": "outdoor", "label": {"fr":"…","en":"…"} } ] }
   ],
@@ -145,7 +159,9 @@ Presets : `classic` (défauts), `quick` (3 manches de 60 s), `demo` (`indoor`, 3
 }
 ```
 
-Types : `int`, `bool`, `enum`, `int_list`, `enum_list`. Un champ avec `visibleWhen` n'est affiché que si les autres champs ont l'une des valeurs listées (aucun réglage actuel n'en a besoin, le client doit quand même le gérer).
+Le schéma décrit 9 réglages : `roundCount`, `roundDurationSec`, `intermissionSec`, `countdownSec`, `minPlayers`, `maxPlayers`, `allowLateJoin`, `missionPools`, `allowRepeatMissions`.
+
+Types : `int`, `bool`, `enum`, `int_list`, `enum_list`. Un champ avec `visibleWhen` n'est affiché que si les autres champs ont l'une des valeurs listées (aucun réglage actuel n'a besoin de `visibleWhen`, `enum` ni `int_list`, le client doit quand même les gérer).
 
 ### Valider une mission (`POST /completions`)
 

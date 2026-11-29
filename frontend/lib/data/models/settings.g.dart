@@ -7,6 +7,7 @@ part of 'settings.dart';
 // **************************************************************************
 
 _Settings _$SettingsFromJson(Map<String, dynamic> json) => _Settings(
+  preset: json['preset'] as String? ?? '',
   roundCount: (json['roundCount'] as num?)?.toInt() ?? 5,
   roundDurationSec: (json['roundDurationSec'] as num?)?.toInt() ?? 120,
   intermissionSec: (json['intermissionSec'] as num?)?.toInt() ?? 5,
@@ -29,6 +30,7 @@ _Settings _$SettingsFromJson(Map<String, dynamic> json) => _Settings(
 );
 
 Map<String, dynamic> _$SettingsToJson(_Settings instance) => <String, dynamic>{
+  'preset': instance.preset,
   'roundCount': instance.roundCount,
   'roundDurationSec': instance.roundDurationSec,
   'intermissionSec': instance.intermissionSec,

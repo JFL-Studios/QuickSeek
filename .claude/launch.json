@@ -2,6 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "backend", "runtimeExecutable": "go", "runtimeArgs": ["-C", "backend", "run", "./cmd/server"], "port": 8080 },
-    { "name": "app-web", "runtimeExecutable": "cmd", "runtimeArgs": ["/c", "cd app\\frontend && flutter run -d web-server --web-port 5173 --dart-define=API_URL=http://localhost:8080"], "port": 5173 }
+    { "name": "app-web", "runtimeExecutable": "cmd", "runtimeArgs": ["/c", "cd frontend && flutter run -d web-server --web-port 5173 --dart-define=API_URL=http://localhost:8080"], "port": 5173 }
   ]
 }

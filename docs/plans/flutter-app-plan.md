@@ -211,7 +211,7 @@ C'est l'accueil B dans le thème Exploration.
 - `QsMarquee` d'objets, alimenté par `GET /v1/missions/catalog` (avec une liste de secours livrée dans l'app).
 - Tuile « Lancer une expédition » : demande un pseudonyme choisi sur le moment (1 à 24 caractères après suppression des espaces autour, sans caractère de contrôle), puis `POST /v1/sessions` avec le preset `classic`.
 - Tuile « Rejoindre une équipe » : ouvre une feuille avec `QsCodeInput`, et le champ du pseudonyme (le bouton « Scanner un QR code » viendra avec la caméra). Dès que les 6 caractères sont saisis, l'app appelle GET …/preview : la feuille affiche « Expédition de {hostNickname} · {playerCount}/{maxPlayers} ». Si joinable vaut false (pleine, terminée, ou partie lancée avec allowLateJoin à false), le message s'affiche avant même la saisie du pseudonyme.
-- Encart « Comment jouer » à la place de l'historique : trois étapes d'une ligne (Repère, Scanne, Gagne).
+- Encart « Comment jouer » à la place de l'historique : un bouton **replié par défaut** qui déplie quatre étapes (former l'équipe, découvrir l'objectif, le réussir, grimper au classement) et les fait défiler à l'écran.
 - Pas de barre d'onglets : sans comptes, il n'y a ni classement général ni carnet à afficher.
 - Au lancement, s'il reste une session enregistrée : `GET /v1/sessions/{code}`, puis carte « Reprendre l'expédition K7QF3X » si la réponse est 200.
 
@@ -220,7 +220,7 @@ C'est l'accueil B dans le thème Exploration.
 - Carte du code (Big Shoulders 54, couleur forêt) ; bouton QR qui affiche un QR de `quickseek://join/K7QF3X` (qr\_flutter, sans caméra) ; bouton partager.
 - Liste de l'équipe (`QsPlayerRow`) avec l'entrée animée des nouveaux, le badge GUIDE pour l'hôte et un point de connexion. Un joueur dont `connected` vaut false (téléphone verrouillé, réseau coupé) s'affiche en gris : « déconnecté ». Le serveur lui garde sa place 10 min et il revient seul en rouvrant l'app ; au-delà, `player_left` arrive avec `reason: timeout`.
 - **Exclure un joueur** (hôte seulement) : un appui long sur sa ligne ouvre « Exclure Sam ? », puis `DELETE …/players/{id}`.
-- Trois tuiles de résumé : balises, durée, terrain. Pour l'hôte, un appui ouvre une feuille de paramètres générée depuis `GET /v1/settings/schema` (int → curseur, bool → interrupteur, enum → boutons segmentés).
+- Trois tuiles de résumé : balises, durée, terrain. Pour l'hôte, un appui ouvre une feuille de paramètres générée depuis `GET /v1/settings/schema` (int → curseur, bool → interrupteur, enum → boutons segmentés). En haut, trois modes seulement : Classique, Rapide et Démo, avec celui de la partie (`settings.preset`) sélectionné. « Mouvements » n'est qu'un type d'objectif. Les points, « finir quand tous ont réussi » et la difficulté sont fixes : l'app les masque même si un ancien serveur les décrit encore (`editableSchema`).
 - Bouton « Partir en expédition » : actif pour l'hôte seulement, et désactivé avec la raison affichée s'il manque des joueurs (seuls les joueurs actifs comptent pour `minPlayers`). Les autres voient « En attente du guide… ». Si le guide reste déconnecté plus de 3 min, `host_changed` désigne le joueur connecté arrivé le plus tôt ; le badge et les contrôles suivent `hostId`.
 - Retour : confirmation, puis `DELETE /players/me`.
 
@@ -312,7 +312,7 @@ Pas d'endpoint `/v1/meta` : les règles sont codées en dur dans `core/rules.dar
 - `Completion` : playerId, nickname, receivedAt, elapsedMs, rank, points, confidence.
 - `ScoreEntry` : rank, playerId, nickname, score, missionsFound, connected, status.
 - `GameSummary` (reason, finishedAt, podium, stats) et `GameStats` (totalRoundsPlayed, totalCompletions, averageFindMs, fastestFind, players : `PlayerGameStats` avec missionsFound, bestRank et averageFindMs, ces deux derniers pouvant être null).
-- `Settings`, `SettingDef`, `Preset`, `CompletionRequest`, `CompletionResult`.
+- `Settings` (avec `preset`, le dernier preset appliqué, vide si le serveur est plus ancien), `SettingDef`, `Preset`, `CompletionRequest`, `CompletionResult`.
 
 Les dates sont lues en DateTime UTC, et les clés inconnues sont ignorées pour suivre les évolutions de l'API.
 
@@ -543,8 +543,8 @@ Terminé quand : une partie de 3 balises se joue de bout en bout à deux télép
 
 - [ ] Animations (entrées, feuilles, sommets), vibrations, sons facultatifs.
 - [ ] Messages d'erreur et bandeau de reconnexion peaufinés sur de vrais téléphones.
-- [ ] Preset `demo` (objets d'intérieur) accessible depuis l'accueil en debug.
-- [ ] Encart « Comment jouer » sur l'accueil.
+- [x] Preset `demo` (12 manches, 8 objets d'intérieur et 4 mouvements) accessible depuis les paramètres du camp de base.
+- [x] Encart « Comment jouer » sur l'accueil, replié par défaut.
 - [ ] Vidéo de secours d'une partie complète.
 
 ### Étape 5 — Caméra et détection (phase ultérieure)

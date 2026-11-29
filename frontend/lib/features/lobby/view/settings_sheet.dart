@@ -11,10 +11,6 @@ import '../settings_draft.dart';
 import 'setting_fields.dart';
 import 'sheet_utils.dart';
 
-/// Settings an older server may still describe but that the app no longer
-/// offers: there is only one scoring mode ("Classement").
-const hiddenSettingKeys = {'scoringMode', 'maxPoints'};
-
 Future<void> showSettingsSheet(BuildContext context) =>
     showQsSheet<void>(context, builder: (_) => const SettingsSheet());
 
@@ -35,7 +31,7 @@ class SettingsSheet extends ConsumerWidget {
     if (data == null || schema.hasError) {
       return _Placeholder(onRetry: () => ref.invalidate(settingsSchemaProvider));
     }
-    return _SettingsForm(schema: data, settings: settings);
+    return _SettingsForm(schema: editableSchema(data), settings: settings);
   }
 }
 
@@ -188,7 +184,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                                     ? preset.id
                                     : preset.label.of(language),
                               ),
-                              selected: _draft.preset?.id == preset.id,
+                              selected: _draft.presetId == preset.id,
                               showCheckmark: false,
                               selectedColor: c.forest,
                               backgroundColor: c.linen,
@@ -196,7 +192,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                               labelStyle: QsType.body(
                                 14,
                                 weight: 600,
-                                color: _draft.preset?.id == preset.id ? c.linen : c.bark,
+                                color: _draft.presetId == preset.id ? c.linen : c.bark,
                               ),
                               tooltip: preset.description.of(language),
                               onSelected: _saving
@@ -215,7 +211,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (final def in widget.schema.settings)
-                              if (_draft.isVisible(def) && !hiddenSettingKeys.contains(def.key))
+                              if (_draft.isVisible(def))
                                 KeyedSubtree(
                                   key: _keys.putIfAbsent(def.key, GlobalKey.new),
                                   child: SettingField(

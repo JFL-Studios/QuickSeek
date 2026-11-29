@@ -36,11 +36,11 @@ func NewRandomGenerator(cat *Catalog) (*Generator, error) {
 	return NewGenerator(cat, binary.LittleEndian.Uint64(buf[:])), nil
 }
 
-// Next selects an eligible mission matching pools and maxDifficulty.
+// Next selects an eligible mission matching pools, maxDifficulty and, when given, onlyTargets.
 // Unused targets (not present with value true in usedTargets) are preferred first.
 // When all eligible targets have been used, Next returns ErrNoMissionsAvailable unless allowRepeat is true.
 // Next does not mutate usedTargets.
-func (g *Generator) Next(pools []string, maxDifficulty int, usedTargets map[string]bool, allowRepeat bool) (Mission, error) {
+func (g *Generator) Next(pools []string, maxDifficulty int, usedTargets map[string]bool, allowRepeat bool, onlyTargets ...string) (Mission, error) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
@@ -48,7 +48,7 @@ func (g *Generator) Next(pools []string, maxDifficulty int, usedTargets map[stri
 		return Mission{}, ErrNoMissionsAvailable
 	}
 
-	eligible := g.cat.Filter(pools, maxDifficulty)
+	eligible := g.cat.Filter(pools, maxDifficulty, onlyTargets...)
 	if len(eligible) == 0 {
 		return Mission{}, ErrNoMissionsAvailable
 	}

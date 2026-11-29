@@ -225,7 +225,7 @@ func TestFilterCountEligibleAndDefensiveCopies(t *testing.T) {
 		t.Errorf("classic outdoor diff<=3 count = %d, want 9", got)
 	}
 	if got := cat.CountEligible([]string{mission.PoolIndoor}, 1); got != 13 {
-		t.Errorf("demo indoor diff<=1 count = %d, want 13", got)
+		t.Errorf("indoor diff<=1 count = %d, want 13", got)
 	}
 	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 1); got != 2 {
 		t.Errorf("outdoor diff<=1 count = %d, want 2", got)
@@ -253,6 +253,26 @@ func TestFilterCountEligibleAndDefensiveCopies(t *testing.T) {
 	motionFiltered := cat.Filter([]string{"  MOTION "}, 3)
 	if len(motionFiltered) != 4 {
 		t.Fatalf("Filter(motion, 3) len = %d, want 4", len(motionFiltered))
+	}
+
+	// onlyTargets narrows the selection but never widens pools or difficulty.
+	only := []string{"cup", "jumps", "car", "clock", "unknown"}
+	all := []string{mission.PoolIndoor, mission.PoolMotion}
+	var picked []string
+	for _, m := range cat.Filter(all, 3, only...) {
+		picked = append(picked, m.TargetID)
+	}
+	if len(picked) != 3 || picked[0] != "cup" || picked[1] != "clock" || picked[2] != "jumps" {
+		t.Errorf("Filter(onlyTargets) = %v, want [cup clock jumps]", picked)
+	}
+	if got := cat.CountEligible(all, 3, only...); got != 3 {
+		t.Errorf("CountEligible(onlyTargets) = %d, want 3", got)
+	}
+	if got := cat.CountEligible(all, 1, only...); got != 1 {
+		t.Errorf("CountEligible(onlyTargets, diff<=1) = %d, want 1", got)
+	}
+	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 3, "cup"); got != 0 {
+		t.Errorf("CountEligible(onlyTargets out of pool) = %d, want 0", got)
 	}
 
 	// Mutating returned slice or AcceptedClasses must not affect catalog.

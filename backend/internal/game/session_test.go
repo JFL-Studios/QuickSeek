@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -365,6 +366,73 @@ func TestCompleteValidationOrderIdempotencySkipEndAndFirstOnly(t *testing.T) {
 	_ = sess.Leave(context.Background(), p2Res.PlayerToken)
 	if err := sess.Leave(context.Background(), p2Res.PlayerToken); !errors.Is(err, ErrPlayerNotActive) {
 		t.Fatalf("left player Leave err = %v, want ErrPlayerNotActive", err)
+	}
+}
+
+// A whole demo game: 12 rounds, each of the 12 demo objectives exactly once,
+// and again after a restart (the mode is kept).
+func TestDemoGamePlaysEachOfItsTwelveObjectivesOnce(t *testing.T) {
+	cat := loadTestCatalog(t)
+	for _, seed := range []uint64{1, 42, 2026} {
+		clk := clock.NewFake(time.Date(2026, 11, 29, 15, 0, 0, 0, time.UTC))
+		cfg := DefaultManagerConfig()
+		cfg.MissionSeed = &seed
+		mgr := NewManager(clk, cat, cfg)
+
+		preset := string(PresetDemo)
+		sess, host, err := mgr.CreateSession(context.Background(), "Host", &SettingsPatch{Preset: &preset})
+		if err != nil {
+			t.Fatalf("seed %d: CreateSession: %v", seed, err)
+		}
+		sub := &mockSubscriber{}
+		if _, err := sess.Attach(context.Background(), host.PlayerToken, sub); err != nil {
+			t.Fatalf("seed %d: Attach: %v", seed, err)
+		}
+
+		for game := 1; game <= 2; game++ {
+			if err := sess.Start(context.Background(), host.PlayerToken); err != nil {
+				t.Fatalf("seed %d game %d: Start: %v", seed, game, err)
+			}
+			clk.Advance(3 * time.Second)
+
+			var played []string
+			for round := 1; round <= 12; round++ {
+				snap, err := sess.Snapshot(context.Background(), host.PlayerToken)
+				if err != nil || snap.State != StateRoundActive || snap.Round.Number != round || snap.Round.TotalRounds != 12 {
+					t.Fatalf("seed %d game %d round %d: snapshot = %+v (err=%v)", seed, game, round, snap, err)
+				}
+				m := snap.Round.Mission
+				played = append(played, m.TargetID)
+				clk.Advance(2 * time.Second)
+				// The only connected player completes it: the round ends by itself.
+				res, err := sess.Complete(context.Background(), CompleteCommand{
+					PlayerToken: host.PlayerToken, RoundNumber: round, MissionID: m.ID,
+					DetectedClass: m.ModelClass, Confidence: m.MinConfidence,
+				})
+				if err != nil || res.Completion.Points != 100 || res.TotalScore != 100*round {
+					t.Fatalf("seed %d game %d round %d: Complete = (%+v, %v)", seed, game, round, res, err)
+				}
+				clk.Advance(5 * time.Second)
+			}
+
+			slices.Sort(played)
+			want := slices.Sorted(slices.Values(demoTargets))
+			if !slices.Equal(played, want) {
+				t.Fatalf("seed %d game %d: played %v, want %v", seed, game, played, want)
+			}
+			snap, err := sess.Snapshot(context.Background(), host.PlayerToken)
+			if err != nil || snap.State != StateFinished || snap.Summary.Stats.TotalRoundsPlayed != 12 {
+				t.Fatalf("seed %d game %d: expected finished after 12 rounds, got %+v (err=%v)", seed, game, snap, err)
+			}
+			if err := sess.Restart(context.Background(), host.PlayerToken); err != nil {
+				t.Fatalf("seed %d game %d: Restart: %v", seed, game, err)
+			}
+			snap, _ = sess.Snapshot(context.Background(), host.PlayerToken)
+			if snap.Settings.Preset != PresetDemo {
+				t.Fatalf("seed %d game %d: preset after restart = %q, want demo", seed, game, snap.Settings.Preset)
+			}
+		}
+		_ = mgr.Shutdown(context.Background())
 	}
 }
 

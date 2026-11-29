@@ -125,8 +125,8 @@ func TestRESTLifecycleAndCompletionRateLimit(t *testing.T) {
 	var host PlayerCredentials
 	_ = json.NewDecoder(rr.Body).Decode(&host)
 	code := host.Session.Code
-	if host.Session.Settings.MaxDifficulty != 1 || host.Session.Settings.RoundCount != 2 {
-		t.Fatalf("preset demo not applied: %+v", host.Session.Settings)
+	if st := host.Session.Settings; st.Preset != game.PresetDemo || st.RoundDurationSec != 45 || st.RoundCount != 2 {
+		t.Fatalf("preset demo not applied: %+v", st)
 	}
 
 	// Preview & join & duplicate nickname.
@@ -147,6 +147,14 @@ func TestRESTLifecycleAndCompletionRateLimit(t *testing.T) {
 	// PATCH settings: unknown field -> 400; non-host -> 403.
 	if rr := doReq(t, h, http.MethodPatch, "/v1/sessions/"+code+"/settings", host.PlayerToken, map[string]any{"unknownKey": 1}, nil); rr.Code != http.StatusBadRequest {
 		t.Fatalf("unknown field = %d, want 400", rr.Code)
+	}
+	for _, body := range []map[string]any{
+		{"pointsByRank": []int{10}}, {"findPoints": 1}, {"endRoundWhenAllFound": false}, {"maxDifficulty": 1}, {"preset": "motion"},
+	} {
+		rr := doReq(t, h, http.MethodPatch, "/v1/sessions/"+code+"/settings", host.PlayerToken, body, nil)
+		if rr.Code != http.StatusBadRequest || !bytes.Contains(rr.Body.Bytes(), []byte("VALIDATION_ERROR")) {
+			t.Fatalf("removed setting %v = %d: %s", body, rr.Code, rr.Body.String())
+		}
 	}
 	if rr := doReq(t, h, http.MethodPatch, "/v1/sessions/"+code+"/settings", bob.PlayerToken, map[string]any{"roundCount": 3}, nil); rr.Code != http.StatusForbidden {
 		t.Fatalf("non-host patch = %d, want 403", rr.Code)
