@@ -1,5 +1,6 @@
 import '../catalog/motion_definition.dart';
 import '../detectors/motion_detector.dart';
+import '../detectors/pose_quality.dart';
 import '../models/pose_frame.dart';
 
 /// Ce que publie un défi de mouvement pendant qu'il est en cours.
@@ -13,10 +14,16 @@ sealed class MotionChallengeEvent {
 /// Une pose a été analysée.
 ///
 /// Fournit le compteur de répétitions (`completedReps` / `targetReps`), la
-/// jauge `progress` (0 à 1), la [pose] déjà orientée pour afficher le
-/// squelette, et `debugState` pour calibrer dans le labo.
+/// jauge `progress` (0 à 1), l'état de qualité/cadrage ([poseQuality], utile
+/// pour afficher le pop-up « Tu es bien détecté ! »), la [pose] déjà orientée
+/// pour afficher le squelette, et `debugState` pour calibrer dans le labo.
 final class MotionChallengeProgress extends MotionChallengeEvent {
-  const MotionChallengeProgress(super.target, {required this.step, required this.pose});
+  const MotionChallengeProgress(
+    super.target, {
+    required this.step,
+    required this.pose,
+    this.poseQuality,
+  });
 
   /// Avancement calculé par le détecteur.
   final MotionStep step;
@@ -24,10 +31,15 @@ final class MotionChallengeProgress extends MotionChallengeEvent {
   /// Pose détectée (points transformés dans le repère de l'aperçu + bruts).
   final PoseFrame pose;
 
+  /// Qualité et stabilisation de la détection (proportions anatomiques et
+  /// cadrage). Permet de guider le joueur puis d'afficher « Tu es bien détecté ! ».
+  final PoseQualityStatus? poseQuality;
+
   int get completedReps => step.completedReps;
   int get targetReps => step.targetReps;
   double get progress => step.progress;
   bool get isWarmingUp => step.isWarmingUp;
+  bool get isPoseReady => poseQuality?.isReady ?? !step.isWarmingUp;
   String get debugState => step.debugState;
 }
 

@@ -14,6 +14,7 @@ void main() {
       modelFactory: factory.call,
       transformConfig: const PoseTransformConfig(quarterTurnsOverride: 0, mirrorOverride: false),
       warmupDuration: Duration.zero,
+      requireStablePose: false,
     );
   });
 

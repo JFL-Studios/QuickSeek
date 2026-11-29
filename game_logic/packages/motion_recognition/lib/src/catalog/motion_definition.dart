@@ -1,4 +1,5 @@
 import '../detectors/motion_detector.dart';
+import '../detectors/pose_quality.dart';
 
 /// Fabrique d'un [MotionDetector] pour un nombre donné de répétitions.
 typedef MotionDetectorFactory = MotionDetector Function(int targetReps);
@@ -6,7 +7,7 @@ typedef MotionDetectorFactory = MotionDetector Function(int targetReps);
 /// Définition d'un mouvement reconnu dans le catalogue QuickSeek.
 ///
 /// Regroupe les métadonnées affichées par le jeu (nom, répétitions par défaut,
-/// points de base) et la fabrique de son détecteur.
+/// points de base, cadrage attendu) et la fabrique de son détecteur.
 final class MotionDefinition {
   MotionDefinition({
     required this.id,
@@ -14,6 +15,7 @@ final class MotionDefinition {
     required this.defaultReps,
     required this.basePoints,
     required this._detectorFactory,
+    this.framing = PoseFraming.upperBody,
     this.instruction,
   }) {
     if (id.isEmpty) throw ArgumentError.value(id, 'id', 'Ne doit pas être vide.');
@@ -39,6 +41,10 @@ final class MotionDefinition {
 
   /// Points de base suggérés au jeu lorsque le défi est réussi.
   final int basePoints;
+
+  /// Type de cadrage attendu devant la caméra pour confirmer que le joueur est
+  /// bien détecté avant de démarrer le comptage.
+  final PoseFraming framing;
 
   /// Courte consigne facultative pour guider le joueur devant la caméra.
   final String? instruction;

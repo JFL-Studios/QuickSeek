@@ -39,4 +39,19 @@ void main() {
 
     expect(step.completedReps, 0);
   });
+
+  test('la calibration par médiane ignore une pose aberrante au démarrage', () {
+    final detector = JumpsDetector(targetReps: 1, calibrationFrames: 3);
+
+    // 1 pose aberrante au milieu de 2 poses normales : la médiane reste 0.
+    detector.update(shiftedBodyPose(verticalShift: 0, timestampMs: 50));
+    detector.update(shiftedBodyPose(verticalShift: -0.35, timestampMs: 100));
+    detector.update(shiftedBodyPose(verticalShift: 0, timestampMs: 150));
+
+    detector.update(shiftedBodyPose(verticalShift: -0.08, timestampMs: 400));
+    final landed = detector.update(shiftedBodyPose(verticalShift: 0, timestampMs: 700));
+
+    expect(landed.completedReps, 1);
+    expect(landed.isCompleted, isTrue);
+  });
 }

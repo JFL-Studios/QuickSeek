@@ -4,13 +4,15 @@ import 'package:camera_frames/camera_frames.dart';
 
 import '../catalog/motion_definition.dart';
 import '../detectors/motion_detector.dart';
+import '../detectors/pose_quality.dart';
 import '../models/pose_frame.dart';
 import '../models/pose_model.dart';
 import '../models/pose_transform.dart';
 import 'motion_challenge_event.dart';
 
 /// Un défi de mouvement en cours : recevoir les images, extraire la pose,
-/// convertir ses coordonnées dans le repère de l'aperçu et compter les
+/// convertir ses coordonnées dans le repère de l'aperçu, vérifier que le
+/// joueur est bien cadré (proportions réalistes et stabilité) puis compter les
 /// répétitions via le [MotionDetector].
 ///
 /// À inscrire auprès du `FrameHub` (`camera.hub.addConsumer(challenge)`) puis à
@@ -19,10 +21,8 @@ import 'motion_challenge_event.dart';
 /// Le défi se termine de lui-même après [MotionCompleted] ou sur appel à
 /// [stop] : [events] est alors fermé et les images suivantes sont ignorées.
 class MotionChallenge implements FrameConsumer {
-  /// Délai de préparation par défaut avant de commencer à compter les
-  /// répétitions : laisse le temps au joueur de se placer et au squelette de
-  /// se stabiliser, sans accorder de points gratuits.
-  static const Duration defaultWarmupDuration = Duration(seconds: 1);
+  /// Délai de préparation minimal avant de commencer à compter les répétitions.
+  static const Duration defaultWarmupDuration = Duration(milliseconds: 600);
 
   MotionChallenge({
     required this.target,
@@ -30,8 +30,11 @@ class MotionChallenge implements FrameConsumer {
     required this._detector,
     this.transformConfig = const PoseTransformConfig(),
     this.warmupDuration = defaultWarmupDuration,
+    this.requireStablePose = true,
+    PoseReadinessTracker? readinessTracker,
     Duration Function()? elapsed,
   }) : _model = model,
+       _readiness = readinessTracker ?? PoseReadinessTracker(framing: target.framing),
        _elapsed = elapsed ?? _stopwatchSource() {
     if (warmupDuration.isNegative) {
       throw ArgumentError.value(warmupDuration, 'warmupDuration', 'Doit être positif ou nul.');
@@ -43,14 +46,19 @@ class MotionChallenge implements FrameConsumer {
   /// Le mouvement recherché.
   final MotionDefinition target;
 
-  /// Durée initiale pendant laquelle le squelette est affiché mais aucune
-  /// répétition n'est comptée.
+  /// Durée initiale minimale pendant laquelle aucune répétition n'est comptée.
   final Duration warmupDuration;
+
+  /// Si `true` (défaut), attend aussi que le joueur soit détecté avec des
+  /// proportions réalistes et stables avant de compter des répétitions.
+  final bool requireStablePose;
 
   final PoseModel _model;
   final MotionDetector _detector;
+  final PoseReadinessTracker _readiness;
   final Duration Function() _elapsed;
   late final Duration _startedAt;
+  Duration? _activeStartedAt;
   late final StreamSubscription<RawPoseResult> _modelSubscription;
 
   // Un seul abonné ; les événements sont mis en tampon tant qu'il n'écoute pas
@@ -84,33 +92,37 @@ class MotionChallenge implements FrameConsumer {
       frameIsMirrored: raw.frameIsMirrored,
     );
     final pose = PoseFrame.fromRaw(raw, transform);
+    final quality = _readiness.update(pose);
     final now = _elapsed();
     final sinceStart = now - _startedAt;
-    if (sinceStart < warmupDuration) {
-      final remaining = warmupDuration - sinceStart;
-      final remainingSeconds = (remaining.inMilliseconds / 1000).toStringAsFixed(1);
+    final waitingWarmup = sinceStart < warmupDuration;
+    final waitingPose = requireStablePose && !quality.isReady;
+
+    if (waitingWarmup || waitingPose) {
+      final hint = waitingPose
+          ? quality.hint
+          : 'préparation (${((warmupDuration - sinceStart).inMilliseconds / 1000).toStringAsFixed(1)}s)…';
       final warmupStep = MotionStep(
         completedReps: 0,
         targetReps: _detector.targetReps,
         isCompleted: false,
         isWarmingUp: true,
-        debugState: 'préparation (${remainingSeconds}s)…',
+        debugState: hint,
       );
-      _events.add(MotionChallengeProgress(target, step: warmupStep, pose: pose));
+      _events.add(
+        MotionChallengeProgress(target, step: warmupStep, pose: pose, poseQuality: quality),
+      );
       return;
     }
 
+    final activeStart = _activeStartedAt ??= requireStablePose ? now : _startedAt + warmupDuration;
     final step = _detector.update(pose);
 
-    _events.add(MotionChallengeProgress(target, step: step, pose: pose));
+    _events.add(MotionChallengeProgress(target, step: step, pose: pose, poseQuality: quality));
 
     if (step.isCompleted) {
       _events.add(
-        MotionCompleted(
-          target,
-          completedReps: step.completedReps,
-          elapsed: now - (_startedAt + warmupDuration),
-        ),
+        MotionCompleted(target, completedReps: step.completedReps, elapsed: now - activeStart),
       );
       unawaited(_finish());
     }

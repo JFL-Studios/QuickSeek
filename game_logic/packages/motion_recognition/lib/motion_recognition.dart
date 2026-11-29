@@ -20,6 +20,7 @@ export 'src/detectors/jumping_jacks_detector.dart';
 export 'src/detectors/jumps_detector.dart';
 export 'src/detectors/motion_detector.dart';
 export 'src/detectors/pose_geometry.dart';
+export 'src/detectors/pose_quality.dart';
 export 'src/detectors/push_ups_detector.dart';
 export 'src/detectors/six_seven_detector.dart';
 export 'src/models/mediapipe_pose_model.dart';

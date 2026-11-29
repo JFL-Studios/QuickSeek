@@ -38,10 +38,15 @@ class MediaPipePoseModel implements PoseModel {
 
   /// Crée le modèle `PoseLandmarker` officiel (CPU sur Android : le GPU n'est
   /// pas disponible pour Pose avec MediaPipe 1.2.3).
+  ///
+  /// Les seuils `minPosePresenceConfidence` et `minTrackingConfidence` à `0.65`
+  /// permettent au modèle d'abandonner vite un mauvais verrouillage initial
+  /// (pendant que l'exposition auto de la caméra se règle) et de recoller sur
+  /// le vrai corps.
   static Future<PoseModel> createDefault({
     double minPoseDetectionConfidence = 0.5,
-    double minPosePresenceConfidence = 0.5,
-    double minTrackingConfidence = 0.5,
+    double minPosePresenceConfidence = 0.65,
+    double minTrackingConfidence = 0.65,
     bool dropWhileBusy = true,
   }) async {
     final landmarker = await PoseLandmarker.create(

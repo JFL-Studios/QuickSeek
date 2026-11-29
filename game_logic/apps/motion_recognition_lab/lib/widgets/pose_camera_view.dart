@@ -2,8 +2,8 @@ import 'package:camera_frames/camera_frames.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motion_recognition/motion_recognition.dart';
 
-/// Aperçu caméra avec le squelette [PoseOverlay] superposé dans le même
-/// rectangle `AspectRatio(1 / controller.value.aspectRatio)`.
+/// Aperçu caméra avec le squelette [PoseOverlay] passé directement en `child`
+/// de `CameraPreview` pour garantir exactement le même rectangle que la vidéo.
 class PoseCameraView extends StatelessWidget {
   const PoseCameraView({required this.camera, required this.pose, super.key});
 
@@ -20,16 +20,7 @@ class PoseCameraView extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         return Center(
-          child: AspectRatio(
-            aspectRatio: 1 / controller.value.aspectRatio,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                CameraPreview(controller),
-                PoseOverlay(pose: pose),
-              ],
-            ),
-          ),
+          child: CameraPreview(controller, child: PoseOverlay(pose: pose)),
         );
       },
     ),

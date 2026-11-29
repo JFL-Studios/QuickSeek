@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camera_frames/camera_frames.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:motion_recognition/motion_recognition.dart';
 
 import 'lab_metrics.dart';
@@ -51,6 +52,7 @@ class LabController extends ChangeNotifier {
     );
     final controller = LabController._(camera, recognizer, recognizer.catalog.motions.first);
     await camera.open(CameraLensDirection.front);
+    await controller._lockPortraitCapture();
     await controller.restart();
     return controller;
   }
@@ -68,6 +70,9 @@ class LabController extends ChangeNotifier {
   MotionCompleted? _completed;
   Object? _error;
   bool _isStarting = false;
+  bool _wasPoseReady = false;
+  bool _showDetectedPopup = false;
+  Timer? _detectedPopupTimer;
 
   // --- État lu par l'interface ---
 
@@ -81,6 +86,8 @@ class LabController extends ChangeNotifier {
   int? get sentRotationOverride => recognizer.rotationDegreesOverride;
 
   MotionChallengeProgress? get lastProgress => _lastProgress;
+  PoseQualityStatus? get poseQuality => _lastProgress?.poseQuality;
+  bool get showDetectedPopup => _showDetectedPopup;
   PoseFrame? get lastPose => _lastProgress?.pose;
   MotionCompleted? get completed => _completed;
   Object? get error => _error;
@@ -105,7 +112,10 @@ class LabController extends ChangeNotifier {
         ? CameraLensDirection.back
         : CameraLensDirection.front;
     recognizer.setTransformConfig(transformConfig.copyWith(lensDirection: next));
-    await _guard(() => camera.open(next));
+    await _guard(() async {
+      await camera.open(next);
+      await _lockPortraitCapture();
+    });
   }
 
   /// Fait défiler la surcharge de rotation dessin : Auto → 0° → 90° → 180° → 270°.
@@ -175,10 +185,27 @@ class LabController extends ChangeNotifier {
   });
 
   Future<void> pause() => camera.pause();
-  Future<void> resume() => camera.resume();
+
+  Future<void> resume() async {
+    await camera.resume();
+    await _lockPortraitCapture();
+  }
+
+  /// Verrouille l'orientation de capture en portrait pour éviter que
+  /// `frame.rotationDegrees` bascule si le téléphone est légèrement penché.
+  Future<void> _lockPortraitCapture() async {
+    final controller = camera.controller.value;
+    if (controller == null || !controller.value.isInitialized) return;
+    try {
+      await controller.lockCaptureOrientation(DeviceOrientation.portraitUp);
+    } on CameraException {
+      // Certaines plateformes/émulateurs ne supportent pas le verrouillage.
+    }
+  }
 
   @override
   Future<void> dispose() async {
+    _detectedPopupTimer?.cancel();
     await _detachChallenge();
     await recognizer.dispose();
     await camera.dispose();
@@ -192,6 +219,16 @@ class LabController extends ChangeNotifier {
       case MotionChallengeProgress():
         _lastProgress = event;
         metrics.addResult(event.pose.analysisTime);
+        final isReadyNow = event.poseQuality?.isReady ?? false;
+        if (isReadyNow && !_wasPoseReady) {
+          _wasPoseReady = true;
+          _showDetectedPopup = true;
+          _detectedPopupTimer?.cancel();
+          _detectedPopupTimer = Timer(const Duration(seconds: 2), () {
+            _showDetectedPopup = false;
+            notifyListeners();
+          });
+        }
       case MotionCompleted():
         _completed = event;
     }
@@ -213,6 +250,10 @@ class LabController extends ChangeNotifier {
   }
 
   void _resetResults() {
+    _detectedPopupTimer?.cancel();
+    _detectedPopupTimer = null;
+    _wasPoseReady = false;
+    _showDetectedPopup = false;
     _lastProgress = null;
     _completed = null;
     _error = null;

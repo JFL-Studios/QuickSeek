@@ -16,7 +16,7 @@ class PoseOverlay extends StatelessWidget {
     this.pointColor = const Color(0xFFFF5252),
     this.strokeWidth = 3.0,
     this.pointRadius = 4.0,
-    this.minVisibility = 0.3,
+    this.minVisibility = 0.5,
     super.key,
   });
 
@@ -59,7 +59,7 @@ class PosePainter extends CustomPainter {
     this.pointColor = const Color(0xFFFF5252),
     this.strokeWidth = 3.0,
     this.pointRadius = 4.0,
-    this.minVisibility = 0.3,
+    this.minVisibility = 0.5,
   });
 
   final PoseFrame? pose;

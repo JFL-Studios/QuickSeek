@@ -21,6 +21,7 @@ class MotionRecognizer {
     this._modelFactory,
     this._transformConfig,
     this._defaultWarmupDuration,
+    this._defaultRequireStablePose,
     this._elapsed,
   );
 
@@ -31,19 +32,23 @@ class MotionRecognizer {
   ///   [MediaPipePoseModel.createDefault]. Permet d'injecter un faux modèle en test.
   /// - [transformConfig] : règle de transformation appliquée aux landmarks.
   /// - [warmupDuration] : délai de préparation initial avant de compter les
-  ///   répétitions (1 s par défaut, évite les points gratuits à la mise en place).
+  ///   répétitions (évite les points gratuits à la mise en place).
+  /// - [requireStablePose] : si `true` (défaut), attend une pose anatomiquement
+  ///   crédible et stable avant de compter les répétitions.
   /// - [elapsed] : horloge facultative (pour tester la durée des défis).
   static Future<MotionRecognizer> create({
     MotionCatalog? catalog,
     PoseModelFactory? modelFactory,
     PoseTransformConfig transformConfig = const PoseTransformConfig(),
     Duration warmupDuration = MotionChallenge.defaultWarmupDuration,
+    bool requireStablePose = true,
     Duration Function()? elapsed,
   }) async => MotionRecognizer._(
     catalog ?? MotionCatalog.defaults(),
     modelFactory ?? MediaPipePoseModel.createDefault,
     transformConfig,
     warmupDuration,
+    requireStablePose,
     elapsed,
   );
 
@@ -52,6 +57,7 @@ class MotionRecognizer {
 
   final PoseModelFactory _modelFactory;
   final Duration _defaultWarmupDuration;
+  final bool _defaultRequireStablePose;
   final Duration Function()? _elapsed;
 
   PoseTransformConfig _transformConfig;
@@ -103,6 +109,7 @@ class MotionRecognizer {
     int? targetReps,
     PoseTransformConfig? transformConfig,
     Duration? warmupDuration,
+    bool? requireStablePose,
   }) => _serialized(() async {
     final target = catalog.byId(motionId);
     final detector = target.createDetector(targetReps: targetReps);
@@ -111,6 +118,7 @@ class MotionRecognizer {
       detector: detector,
       transformConfig: transformConfig,
       warmupDuration: warmupDuration ?? _defaultWarmupDuration,
+      requireStablePose: requireStablePose ?? _defaultRequireStablePose,
     );
   });
 
@@ -121,12 +129,14 @@ class MotionRecognizer {
     required MotionDetector detector,
     PoseTransformConfig? transformConfig,
     Duration warmupDuration = Duration.zero,
+    bool requireStablePose = false,
   }) => _serialized(
     () => _startWith(
       target: target,
       detector: detector,
       transformConfig: transformConfig,
       warmupDuration: warmupDuration,
+      requireStablePose: requireStablePose,
     ),
   );
 
@@ -150,6 +160,7 @@ class MotionRecognizer {
     required MotionDetector detector,
     PoseTransformConfig? transformConfig,
     required Duration warmupDuration,
+    required bool requireStablePose,
   }) async {
     await _stopCurrentChallenge();
     final model = await _ensureModel();
@@ -159,6 +170,7 @@ class MotionRecognizer {
       detector: detector,
       transformConfig: transformConfig ?? _transformConfig,
       warmupDuration: warmupDuration,
+      requireStablePose: requireStablePose,
       elapsed: _elapsed,
     );
     return _currentChallenge = challenge;

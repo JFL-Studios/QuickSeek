@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'lab_controller.dart';
 import 'widgets/completed_banner.dart';
 import 'widgets/controls_panel.dart';
+import 'widgets/detection_status_popup.dart';
 import 'widgets/live_results_panel.dart';
 import 'widgets/pose_camera_view.dart';
 
@@ -73,6 +74,11 @@ class _LabView extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               PoseCameraView(camera: controller.camera, pose: controller.lastPose),
+              if (controller.completed == null)
+                DetectionStatusPopup(
+                  poseQuality: controller.poseQuality,
+                  showDetectedBanner: controller.showDetectedPopup,
+                ),
               if (controller.completed case final completed?)
                 CompletedBanner(completed: completed, onRestart: controller.restart),
             ],

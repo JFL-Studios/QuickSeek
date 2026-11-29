@@ -16,6 +16,7 @@ void main() {
       detector: SixSevenDetector(targetReps: 2),
       transformConfig: const PoseTransformConfig(quarterTurnsOverride: 0, mirrorOverride: false),
       warmupDuration: Duration.zero,
+      requireStablePose: false,
       elapsed: () => now,
     );
 
@@ -92,6 +93,7 @@ void main() {
       detector: SixSevenDetector(targetReps: 1),
       transformConfig: const PoseTransformConfig(quarterTurnsOverride: 0, mirrorOverride: false),
       warmupDuration: const Duration(seconds: 1),
+      requireStablePose: false,
       elapsed: () => now,
     );
 
@@ -124,4 +126,46 @@ void main() {
 
     await model.dispose();
   });
+
+  test(
+    'attend une pose réaliste et stable avant de compter quand requireStablePose=true',
+    () async {
+      final model = FakePoseModel();
+      final target = MotionCatalog.defaults().byId(DefaultMotionIds.sixSeven);
+      final challenge = MotionChallenge(
+        target: target,
+        model: model,
+        detector: SixSevenDetector(targetReps: 1),
+        transformConfig: const PoseTransformConfig(quarterTurnsOverride: 0, mirrorOverride: false),
+        warmupDuration: Duration.zero,
+        requireStablePose: true,
+        readinessTracker: PoseReadinessTracker(
+          framing: PoseFraming.upperBody,
+          requiredStableFrames: 2,
+        ),
+      );
+
+      final events = <MotionChallengeEvent>[];
+      final done = challenge.events.listen(events.add).asFuture<void>();
+
+      // 1re image valide : pas encore stable (1/2) → ne compte pas encore.
+      model.emitFrame(sixSevenPose(leftUp: true, timestampMs: 100));
+      await Future<void>.delayed(Duration.zero);
+      expect((events.last as MotionChallengeProgress).isPoseReady, isFalse);
+
+      // 2e image valide : stable (2/2) → « Tu es bien détecté ! » et le détecteur démarre.
+      model.emitFrame(sixSevenPose(leftUp: true, timestampMs: 250));
+      await Future<void>.delayed(Duration.zero);
+      final readyProgress = events.last as MotionChallengeProgress;
+      expect(readyProgress.isPoseReady, isTrue);
+      expect(readyProgress.poseQuality?.hint, 'Tu es bien détecté !');
+
+      // Alternance suivante → valide le défi.
+      model.emitFrame(sixSevenPose(leftUp: false, timestampMs: 500));
+      await done;
+
+      expect(events.last, isA<MotionCompleted>());
+      await model.dispose();
+    },
+  );
 }

@@ -6,16 +6,16 @@ enum _JumpPhase { calibrating, grounded, airborne }
 
 /// Détecteur de **sauts verticaux**.
 ///
-/// Calibre automatiquement la hauteur au repos (milieu épaules–hanches) sur les
-/// premières poses, puis compte chaque saut dont l'élévation dépasse
-/// [liftThreshold] fois la hauteur du torse avant le retour au sol sous
-/// [landThreshold].
+/// Calibre automatiquement la hauteur au repos (médiane du milieu
+/// épaules–hanches sur [calibrationFrames] poses pour ignorer une pose
+/// aberrante), puis compte chaque saut dont l'élévation dépasse [liftThreshold]
+/// fois la hauteur du torse avant le retour au sol sous [landThreshold].
 class JumpsDetector implements MotionDetector {
   JumpsDetector({
     this.targetReps = 5,
     this.liftThreshold = 0.20,
     this.landThreshold = 0.08,
-    this.calibrationFrames = 5,
+    this.calibrationFrames = 3,
     this.minVisibility = 0.4,
     this.minRepIntervalMs = 200,
   }) {
@@ -47,8 +47,7 @@ class JumpsDetector implements MotionDetector {
   final int minRepIntervalMs;
 
   _JumpPhase _phase = _JumpPhase.calibrating;
-  int _calibrationCount = 0;
-  double _calibrationSum = 0;
+  final List<double> _calibrationSamples = [];
   double _baselineV = 0;
   int _completedReps = 0;
   int _lastRepTimestampMs = 0;
@@ -56,8 +55,7 @@ class JumpsDetector implements MotionDetector {
   @override
   void reset() {
     _phase = _JumpPhase.calibrating;
-    _calibrationCount = 0;
-    _calibrationSum = 0;
+    _calibrationSamples.clear();
     _baselineV = 0;
     _completedReps = 0;
     _lastRepTimestampMs = 0;
@@ -85,13 +83,13 @@ class JumpsDetector implements MotionDetector {
     final bodyV = (ls.v + rs.v + lh.v + rh.v) / 4;
 
     if (_phase == _JumpPhase.calibrating) {
-      _calibrationSum += bodyV;
-      _calibrationCount++;
-      if (_calibrationCount >= calibrationFrames) {
-        _baselineV = _calibrationSum / _calibrationCount;
+      _calibrationSamples.add(bodyV);
+      if (_calibrationSamples.length >= calibrationFrames) {
+        final sorted = List.of(_calibrationSamples)..sort();
+        _baselineV = sorted[sorted.length ~/ 2];
         _phase = _JumpPhase.grounded;
       }
-      return _step('calibration $_calibrationCount/$calibrationFrames');
+      return _step('calibration ${_calibrationSamples.length}/$calibrationFrames');
     }
 
     // Plus la personne saute haut, plus v diminue → élévation positive.
