@@ -537,6 +537,16 @@ func (s *Session) stopGraceTimerLocked() {
 	}
 }
 
+// hostGraceLocked returns how long a disconnected host keeps the role.
+// The lobby is more lenient (phones are often locked while waiting);
+// during a game the role moves faster so someone can still end or skip.
+func (s *Session) hostGraceLocked() time.Duration {
+	if s.state == StateLobby {
+		return s.cfg.LobbyHostGrace
+	}
+	return s.cfg.HostGrace
+}
+
 func (s *Session) rescheduleGraceTimerLocked(now time.Time) {
 	s.stopGraceTimerLocked()
 	if s.state == StateClosed {
@@ -552,7 +562,7 @@ func (s *Session) rescheduleGraceTimerLocked(now time.Time) {
 	}
 
 	if s.hostDisconnectedAt != nil {
-		deadline := s.hostDisconnectedAt.Add(s.cfg.HostGrace)
+		deadline := s.hostDisconnectedAt.Add(s.hostGraceLocked())
 		// Schedule only if still in the future OR another connected active player exists to receive host transfer.
 		if deadline.After(now) || s.findConnectedNonHostLocked() != nil {
 			consider(deadline)
@@ -1087,7 +1097,7 @@ func (s *Session) attachLocked(rawToken string, sub Subscriber) (string, error) 
 	var hostChangeData HostChangedData
 	if p.ID == s.hostID {
 		s.hostDisconnectedAt = nil
-	} else if s.hostDisconnectedAt != nil && now.Sub(*s.hostDisconnectedAt) >= s.cfg.HostGrace {
+	} else if s.hostDisconnectedAt != nil && now.Sub(*s.hostDisconnectedAt) >= s.hostGraceLocked() {
 		if prevHostID, newHost := s.reassignHostLocked(now); newHost != nil {
 			hostTransferred = true
 			hostChangeData = HostChangedData{
@@ -1335,7 +1345,7 @@ func (s *Session) processGraceDeadlinesLocked(now time.Time) {
 		}
 	}
 
-	if s.hostDisconnectedAt != nil && now.Sub(*s.hostDisconnectedAt) >= s.cfg.HostGrace {
+	if s.hostDisconnectedAt != nil && now.Sub(*s.hostDisconnectedAt) >= s.hostGraceLocked() {
 		if s.findConnectedNonHostLocked() != nil {
 			s.transferHostLocked(now, HostChangeReasonDisconnected)
 		}
@@ -1559,7 +1569,51 @@ func (s *Session) buildGameStatsLocked() GameStats {
 		TotalCompletions:  totalCompletions,
 		FastestFind:       fastest,
 		AverageFindMs:     avg,
+		Players:           s.buildPlayerStatsLocked(),
 	}
+}
+
+// buildPlayerStatsLocked returns per-player results for the finished game,
+// in join order, including players who left or were kicked.
+func (s *Session) buildPlayerStatsLocked() []PlayerGameStats {
+	type acc struct {
+		found    int
+		bestRank int
+		total    int64
+	}
+	byPlayer := make(map[string]*acc, len(s.playerOrder))
+	for _, r := range s.history {
+		for _, c := range r.Completions {
+			a := byPlayer[c.PlayerID]
+			if a == nil {
+				a = &acc{}
+				byPlayer[c.PlayerID] = a
+			}
+			a.found++
+			a.total += c.ElapsedMs
+			if a.bestRank == 0 || c.Rank < a.bestRank {
+				a.bestRank = c.Rank
+			}
+		}
+	}
+
+	out := make([]PlayerGameStats, 0, len(s.playerOrder))
+	for _, pid := range s.playerOrder {
+		p := s.players[pid]
+		if p == nil {
+			continue
+		}
+		ps := PlayerGameStats{PlayerID: p.ID, Nickname: p.Nickname}
+		if a := byPlayer[pid]; a != nil && a.found > 0 {
+			ps.MissionsFound = a.found
+			rank := a.bestRank
+			ps.BestRank = &rank
+			avg := int64(math.Round(float64(a.total) / float64(a.found)))
+			ps.AverageFindMs = &avg
+		}
+		out = append(out, ps)
+	}
+	return out
 }
 
 func (s *Session) buildSnapshotLocked(now time.Time) SessionSnapshot {

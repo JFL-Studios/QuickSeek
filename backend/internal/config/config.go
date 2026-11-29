@@ -29,6 +29,7 @@ type Config struct {
 	AbandonedTTL         time.Duration
 	LobbyDisconnectGrace time.Duration
 	HostGrace            time.Duration
+	LobbyHostGrace       time.Duration
 	CleanupInterval      time.Duration
 
 	// WebSocket & Actor Timing
@@ -71,8 +72,9 @@ func Default() Config {
 		FinishedTTL:          10 * time.Minute,
 		LobbyIdleTTL:         30 * time.Minute,
 		AbandonedTTL:         5 * time.Minute,
-		LobbyDisconnectGrace: 2 * time.Minute,
+		LobbyDisconnectGrace: 10 * time.Minute,
 		HostGrace:            30 * time.Second,
+		LobbyHostGrace:       3 * time.Minute,
 		CleanupInterval:      30 * time.Second,
 
 		WSPingInterval:      15 * time.Second,
@@ -192,6 +194,7 @@ func LoadFromLookup(lookup func(string) (string, bool)) (Config, error) {
 		{"ABANDONED_TTL", &cfg.AbandonedTTL},
 		{"LOBBY_DISCONNECT_GRACE", &cfg.LobbyDisconnectGrace},
 		{"HOST_GRACE", &cfg.HostGrace},
+		{"LOBBY_HOST_GRACE", &cfg.LobbyHostGrace},
 		{"CLEANUP_INTERVAL", &cfg.CleanupInterval},
 		{"SHUTDOWN_TIMEOUT", &cfg.ShutdownTimeout},
 		{"WS_PING_INTERVAL", &cfg.WSPingInterval},
@@ -312,6 +315,7 @@ func (c Config) LogValue() slog.Value {
 		slog.Duration("abandonedTTL", c.AbandonedTTL),
 		slog.Duration("lobbyDisconnectGrace", c.LobbyDisconnectGrace),
 		slog.Duration("hostGrace", c.HostGrace),
+		slog.Duration("lobbyHostGrace", c.LobbyHostGrace),
 		slog.Duration("cleanupInterval", c.CleanupInterval),
 		slog.Bool("rateLimitDisabled", c.RateLimitDisabled),
 		slog.Int("maxWSConnsPerIP", c.MaxWSConnsPerIP),

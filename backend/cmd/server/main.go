@@ -45,6 +45,7 @@ func run() error {
 		AbandonedTTL:         cfg.AbandonedTTL,
 		LobbyDisconnectGrace: cfg.LobbyDisconnectGrace,
 		HostGrace:            cfg.HostGrace,
+		LobbyHostGrace:       cfg.LobbyHostGrace,
 		MinCompletionDelay:   cfg.MinCompletionDelay,
 		ActorCommandTimeout:  cfg.ActorCommandTimeout,
 		MaxGlobalSessions:    cfg.MaxGlobalSessions,

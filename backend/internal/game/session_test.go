@@ -104,6 +104,11 @@ func TestSessionFullLifecycleAndLastRoundDirectToFinished(t *testing.T) {
 	if snap.Summary.Stats.TotalRoundsPlayed != 2 || snap.Summary.Stats.TotalCompletions != 1 || snap.Summary.Stats.FastestFind == nil {
 		t.Fatalf("unexpected finished summary stats: %+v", snap.Summary.Stats)
 	}
+	ps := snap.Summary.Stats.Players
+	if len(ps) != 1 || ps[0].PlayerID != hostRes.PlayerID || ps[0].MissionsFound != 1 ||
+		ps[0].BestRank == nil || *ps[0].BestRank != 1 || ps[0].AverageFindMs == nil || *ps[0].AverageFindMs != 2000 {
+		t.Fatalf("unexpected per-player stats: %+v", ps)
+	}
 
 	// Verify round 2 round_ended had nextRoundAt == nil -> "nextRoundAt": null in JSON, followed immediately by game_ended.
 	evts := sub.Events()

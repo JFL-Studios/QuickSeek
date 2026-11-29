@@ -206,6 +206,8 @@ Auth : en-tête `Authorization: Bearer <playerToken>` (ou `?token=<playerToken>`
 | `CATALOG_PATH` | vide | Chemin d'un `catalog.json` externe surchargeant le catalogue embarqué |
 | `RATE_LIMIT_DISABLED` | `false` | Mettre `true` pour désactiver les limites de débit en tests de charge |
 | `MIN_COMPLETION_DELAY` | `1s` | Délai minimum entre début de manche et validation |
+| `LOBBY_DISCONNECT_GRACE` | `10m` | En lobby, durée pendant laquelle un joueur déconnecté (téléphone verrouillé) garde sa place |
+| `LOBBY_HOST_GRACE` / `HOST_GRACE` | `3m` / `30s` | Délai avant de transférer le rôle d'hôte déconnecté, en lobby / pendant la partie |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 
 La liste exhaustive des variables (TTL, délais de grâce, limites par IP/joueur) est documentée dans [`docs/api.md`](docs/api.md).

@@ -96,7 +96,7 @@ Réponse 201 (création et ajout) :
 ```
 
 Pseudo : 1 à 24 caractères après suppression des espaces autour (sans caractères de contrôle), unique dans la session (insensible à la casse).
-En lobby, un joueur qui part, est exclu ou reste déconnecté plus de 2 min est retiré et son pseudo est libéré.
+En lobby, un joueur qui part ou est exclu est retiré tout de suite ; un joueur déconnecté (téléphone verrouillé, réseau coupé) garde sa place 10 min (`LOBBY_DISCONNECT_GRACE`) et revient avec son jeton sans rien refaire. Au-delà, il est retiré et son pseudo est libéré.
 En partie, il reste au classement (statut `left`/`kicked`) et son pseudo reste réservé jusqu'au `restart`.
 
 ### Aperçu
@@ -205,7 +205,16 @@ Ordre : score ↓, missions trouvées ↓, temps cumulé ↑, arrivée ↑. Les 
 - `countdown` seulement en `countdown`. `round` est `null` en lobby ; en `round_results` il contient `endedAt`, `endReason` et les résultats.
 - `summary` n'est rempli qu'en `finished`.
 
-**GameStats** : `{ "totalRoundsPlayed": 5, "totalCompletions": 12, "fastestFind": { "playerId", "nickname", "roundNumber", "missionLabel": {"fr","en"}, "elapsedMs" } | null, "averageFindMs": 23110 }`
+**GameStats**
+
+```json
+{ "totalRoundsPlayed": 5, "totalCompletions": 12, "averageFindMs": 23110,
+  "fastestFind": { "playerId": "p_…", "nickname": "Léo", "roundNumber": 2, "missionLabel": {"fr":"Tasse","en":"Cup"}, "elapsedMs": 12400 },
+  "players": [ { "playerId": "p_…", "nickname": "Maya", "missionsFound": 4, "bestRank": 1, "averageFindMs": 31250 } ] }
+```
+
+- `fastestFind` vaut `null` si personne n'a rien trouvé.
+- `players` contient tous les joueurs de la partie (y compris `left`/`kicked`) dans l'ordre d'arrivée ; `bestRank` et `averageFindMs` valent `null` pour un joueur qui n'a rien trouvé. Rien n'est conservé après la fermeture de la session.
 
 ## États de session
 
@@ -215,7 +224,7 @@ Ordre : score ↓, missions trouvées ↓, temps cumulé ↑, arrivée ↑. Les 
 - Fin de manche : temps écoulé (`time_up`), `skip` (`host_skipped`), premier trouvé en `first_only` (`first_found`), tous les joueurs actifs **connectés** ont trouvé (`all_found`, réévalué à chaque validation, départ ou exclusion — jamais sur une simple coupure réseau).
 - Dernière manche : `round_ended` (`nextRoundAt: null`) puis immédiatement `game_ended`, sans entracte.
 - `end` (hôte) → `finished` depuis `countdown`, `round_active` ou `round_results`. `restart` → `lobby`.
-- Hôte déconnecté plus de 30 s → l'hôte passe au joueur actif connecté arrivé le plus tôt. Hôte qui quitte → transfert immédiat. Un ancien hôte qui revient reste simple joueur.
+- Hôte déconnecté plus de 3 min en lobby (`LOBBY_HOST_GRACE`) ou plus de 30 s pendant la partie (`HOST_GRACE`) → l'hôte passe au joueur actif connecté arrivé le plus tôt. Hôte qui quitte → transfert immédiat. Un ancien hôte qui revient reste simple joueur.
 
 ## WebSocket
 
@@ -285,7 +294,7 @@ Codes de fermeture :
 | `MISSION_SEED` | aléatoire |
 | `MIN_COMPLETION_DELAY` | `1s` |
 | `FINISHED_TTL` / `LOBBY_IDLE_TTL` / `ABANDONED_TTL` | `10m` / `30m` / `5m` |
-| `LOBBY_DISCONNECT_GRACE` / `HOST_GRACE` / `CLEANUP_INTERVAL` | `2m` / `30s` / `30s` |
+| `LOBBY_DISCONNECT_GRACE` / `LOBBY_HOST_GRACE` / `HOST_GRACE` / `CLEANUP_INTERVAL` | `10m` / `3m` / `30s` / `30s` |
 | `WS_PING_INTERVAL` / `WS_PONG_TIMEOUT` / `WS_WRITE_TIMEOUT` / `WS_SEND_QUEUE_SIZE` | `15s` / `10s` / `5s` / 64 |
 | `SHUTDOWN_TIMEOUT` | `10s` |
 
