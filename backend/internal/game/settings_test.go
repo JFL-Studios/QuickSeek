@@ -1,0 +1,188 @@
+package game
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/jayson-poirier/QuickSeek/backend/internal/mission"
+)
+
+func loadTestCatalog(t *testing.T) *mission.Catalog {
+	t.Helper()
+	cat, err := mission.Load("")
+	if err != nil {
+		t.Fatalf("mission.Load: %v", err)
+	}
+	return cat
+}
+
+func TestDefaultSettingsAndPresets(t *testing.T) {
+	cat := loadTestCatalog(t)
+
+	def := DefaultSettings()
+	if err := def.Validate(); err != nil {
+		t.Fatalf("DefaultSettings().Validate() = %v", err)
+	}
+	if err := def.ValidateCatalog(cat); err != nil {
+		t.Fatalf("DefaultSettings().ValidateCatalog() = %v", err)
+	}
+	if def.RoundCount != 5 || def.RoundDurationSec != 120 || def.IntermissionSec != 10 ||
+		def.CountdownSec != 3 || def.MinPlayers != 1 || def.MaxPlayers != 12 ||
+		!def.AllowLateJoin || def.ScoringMode != ScoringRanked || def.FindPoints != 25 ||
+		def.MaxPoints != 100 || !def.EndRoundWhenAllFound || def.MaxDifficulty != 3 ||
+		def.AllowRepeatMissions {
+		t.Fatalf("unexpected DefaultSettings: %+v", def)
+	}
+
+	quick, ok := SettingsForPreset(PresetQuick)
+	if !ok {
+		t.Fatal("PresetQuick missing")
+	}
+	if quick.RoundCount != 3 || quick.RoundDurationSec != 60 || quick.IntermissionSec != 5 {
+		t.Fatalf("unexpected quick preset: %+v", quick)
+	}
+	if err := quick.ValidateCatalog(cat); err != nil {
+		t.Fatalf("quick preset catalog check: %v", err)
+	}
+
+	demo, ok := SettingsForPreset(PresetDemo)
+	if !ok {
+		t.Fatal("PresetDemo missing")
+	}
+	if demo.RoundCount != 3 || demo.RoundDurationSec != 45 || demo.MaxDifficulty != 1 ||
+		len(demo.MissionPools) != 1 || demo.MissionPools[0] != mission.PoolIndoor {
+		t.Fatalf("unexpected demo preset: %+v", demo)
+	}
+	if err := demo.ValidateCatalog(cat); err != nil {
+		t.Fatalf("demo preset catalog check: %v", err)
+	}
+}
+
+func TestApplyPatchBoundsAndAtomicity(t *testing.T) {
+	cat := loadTestCatalog(t)
+	base := DefaultSettings()
+
+	intP := func(v int) *int { return &v }
+	boolP := func(v bool) *bool { return &v }
+	strP := func(v string) *string { return &v }
+	modeP := func(v ScoringMode) *ScoringMode { return &v }
+
+	badPatches := []struct {
+		name  string
+		patch SettingsPatch
+		want  error
+	}{
+		{"unknownPreset", SettingsPatch{Preset: strP("unknown")}, ErrValidation},
+		{"roundCountLow", SettingsPatch{RoundCount: intP(0)}, ErrValidation},
+		{"roundCountHigh", SettingsPatch{RoundCount: intP(21)}, ErrValidation},
+		{"roundDurationLow", SettingsPatch{RoundDurationSec: intP(14)}, ErrValidation},
+		{"roundDurationHigh", SettingsPatch{RoundDurationSec: intP(901)}, ErrValidation},
+		{"intermissionLow", SettingsPatch{IntermissionSec: intP(2)}, ErrValidation},
+		{"intermissionHigh", SettingsPatch{IntermissionSec: intP(61)}, ErrValidation},
+		{"countdownLow", SettingsPatch{CountdownSec: intP(-1)}, ErrValidation},
+		{"countdownHigh", SettingsPatch{CountdownSec: intP(11)}, ErrValidation},
+		{"minPlayersLow", SettingsPatch{MinPlayers: intP(0)}, ErrValidation},
+		{"maxPlayersHigh", SettingsPatch{MaxPlayers: intP(51)}, ErrValidation},
+		{"minGreaterThanMax", SettingsPatch{MinPlayers: intP(8), MaxPlayers: intP(5)}, ErrValidation},
+		{"maxBelowActive", SettingsPatch{MaxPlayers: intP(2)}, ErrValidation},
+		{"badScoringMode", SettingsPatch{ScoringMode: modeP("invalid")}, ErrValidation},
+		{"pointsEmpty", SettingsPatch{PointsByRank: &[]int{}}, ErrValidation},
+		{"pointsTooMany", SettingsPatch{PointsByRank: &[]int{100, 90, 80, 70, 60, 50}}, ErrValidation},
+		{"pointsOutOfRange", SettingsPatch{PointsByRank: &[]int{1001}}, ErrValidation},
+		{"pointsIncreasing", SettingsPatch{PointsByRank: &[]int{50, 100}}, ErrValidation},
+		{"findPointsNegative", SettingsPatch{FindPoints: intP(-1)}, ErrValidation},
+		{"maxPointsLow", SettingsPatch{MaxPoints: intP(9)}, ErrValidation},
+		{"poolsEmpty", SettingsPatch{MissionPools: &[]string{}}, ErrValidation},
+		{"poolsDuplicate", SettingsPatch{MissionPools: &[]string{"indoor", "indoor"}}, ErrValidation},
+		{"poolsInvalid", SettingsPatch{MissionPools: &[]string{"space"}}, ErrValidation},
+		{"difficultyHigh", SettingsPatch{MaxDifficulty: intP(4)}, ErrValidation},
+		{
+			"notEnoughMissions",
+			SettingsPatch{MissionPools: &[]string{"outdoor"}, MaxDifficulty: intP(1), RoundCount: intP(5), AllowRepeatMissions: boolP(false)},
+			ErrNotEnoughMissions,
+		},
+	}
+
+	for _, tc := range badPatches {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := ApplyPatch(base, tc.patch, 3, cat)
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("ApplyPatch(%s) err = %v, want %v", tc.name, err, tc.want)
+			}
+			// Verify base was not mutated
+			if base.RoundCount != 5 || len(base.PointsByRank) != 3 || base.PointsByRank[0] != 100 {
+				t.Fatalf("base settings mutated after failed patch: %+v", base)
+			}
+		})
+	}
+
+	// Non-increasing equal points [100, 100, 50] is allowed.
+	next, err := ApplyPatch(base, SettingsPatch{
+		PointsByRank: &[]int{100, 100, 50},
+	}, 3, cat)
+	if err != nil {
+		t.Fatalf("valid non-increasing PointsByRank failed: %v", err)
+	}
+	if len(next.PointsByRank) != 3 || next.PointsByRank[1] != 100 {
+		t.Fatalf("unexpected PointsByRank: %v", next.PointsByRank)
+	}
+
+	// allowRepeatMissions = true makes outdoor diff=1 roundCount=5 valid (2 eligible >= 1).
+	next, err = ApplyPatch(base, SettingsPatch{
+		MissionPools:        &[]string{"outdoor"},
+		MaxDifficulty:       intP(1),
+		RoundCount:          intP(5),
+		AllowRepeatMissions: boolP(true),
+	}, 3, cat)
+	if err != nil {
+		t.Fatalf("repeat missions valid patch failed: %v", err)
+	}
+	if !next.AllowRepeatMissions || next.MaxDifficulty != 1 {
+		t.Fatalf("unexpected patched settings: %+v", next)
+	}
+
+	// Preset + override in same patch
+	next, err = ApplyPatch(base, SettingsPatch{
+		Preset:     strP("quick"),
+		RoundCount: intP(4),
+	}, 1, cat)
+	if err != nil {
+		t.Fatalf("preset+override patch failed: %v", err)
+	}
+	if next.RoundCount != 4 || next.RoundDurationSec != 60 || next.IntermissionSec != 5 {
+		t.Fatalf("unexpected preset+override result: %+v", next)
+	}
+}
+
+func TestSettingsSchemaFunc(t *testing.T) {
+	schema := SettingsSchemaFunc()
+	if schema.Version != 1 {
+		t.Fatalf("schema.Version = %d, want 1", schema.Version)
+	}
+	if len(schema.Settings) != 15 {
+		t.Fatalf("len(schema.Settings) = %d, want 15", len(schema.Settings))
+	}
+	if len(schema.Presets) != 3 {
+		t.Fatalf("len(schema.Presets) = %d, want 3", len(schema.Presets))
+	}
+
+	byKey := make(map[string]SettingDef, len(schema.Settings))
+	for _, s := range schema.Settings {
+		byKey[s.Key] = s
+	}
+
+	if got := byKey["pointsByRank"].VisibleWhen["scoringMode"]; len(got) != 1 || got[0] != "ranked" {
+		t.Fatalf("unexpected pointsByRank.VisibleWhen: %+v", byKey["pointsByRank"].VisibleWhen)
+	}
+	if byKey["pointsByRank"].MinItems == nil || *byKey["pointsByRank"].MinItems != 1 ||
+		byKey["pointsByRank"].MaxItems == nil || *byKey["pointsByRank"].MaxItems != 5 {
+		t.Fatalf("unexpected pointsByRank item bounds: %+v", byKey["pointsByRank"])
+	}
+	if got := byKey["maxPoints"].VisibleWhen["scoringMode"]; len(got) != 2 {
+		t.Fatalf("unexpected maxPoints.VisibleWhen: %+v", byKey["maxPoints"].VisibleWhen)
+	}
+	if byKey["missionPools"].MinItems == nil || *byKey["missionPools"].MinItems != 1 ||
+		byKey["missionPools"].MaxItems == nil || *byKey["missionPools"].MaxItems != 2 {
+		t.Fatalf("unexpected missionPools item bounds: %+v", byKey["missionPools"])
+	}
+}
