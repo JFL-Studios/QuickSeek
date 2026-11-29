@@ -13,6 +13,16 @@
 | App Flutter du jeu | **Phase 1 implémentée et testée** (`frontend/`) : 21 widgets Exploration, couche données (REST/WS/reconnexion/file de validations/détecteur simulé), contrôleurs Riverpod + `reduce`, et les 6 écrans complets (`Home`, `Lobby`, `Countdown`, `Mission`, `Results`, `Summit`). `flutter analyze` (0 problème) et `flutter test` (13/13) verts. | Tester sur téléphone/émulateur contre le backend déployé ; ensuite brancher la caméra (`game_logic/` ou YOLO) en phase 2 |
 | Design | Thème « Exploration » choisi ; jetons dans `DESIGN.md`. | Choisir le logo final (la Rose des vents est provisoire) |
 
+## Changements en attente
+
+- [`docs/changes/2026-11-29-retours-design.md`](../changes/2026-11-29-retours-design.md) : retours sur le design, **à implémenter** (frontend + backend). Le canvas est déjà à jour. Contenu :
+  - accueil sans titre ni bandeau d'objets ;
+  - « balise » devient « objectif » ;
+  - traduction de l'interface (fr/en) ;
+  - copie du code au toucher ;
+  - un seul mode de score ;
+  - entracte de 5 s par défaut.
+
 ## Questions ouvertes
 
 Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md`.
@@ -31,6 +41,14 @@ Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md
 5. **Logo final** : à choisir sur le canvas de design.
 
 ## Journal
+
+### 2026-11-29 — Retours sur le design (session claude.ai)
+
+- Canvas « Exploration » mis à jour :
+  - accueil : logo et nom en grand, sans titre ni bandeau d'objets ; « Comment jouer » en 4 étapes, avec les objectifs (objet ou mouvement) ;
+  - « balise » devient « objectif » sur tous les écrans ;
+  - code du camp de base copiable au toucher.
+- Changements de code à faire décrits dans `docs/changes/2026-11-29-retours-design.md`.
 
 ### 2026-11-29 — Finition Phase 1 de l'app Flutter (`frontend/`)
 
