@@ -125,9 +125,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   }
 
   void _showFailure(ApiException e) {
-    final shown = widget.schema.settings.any(
-      (def) => def.key == e.field && _draft.isVisible(def),
-    );
+    final shown = widget.schema.settings.any((def) => def.key == e.field && _draft.isVisible(def));
     setState(() {
       if (e.code == ApiErrorCode.validationError && shown) {
         _errorField = e.field;
@@ -222,9 +220,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                                     language: language,
                                     error:
                                         _draft.error(def) ??
-                                        (_errorField == def.key
-                                            ? serverFieldMessage(def)
-                                            : null),
+                                        (_errorField == def.key ? serverFieldMessage(def) : null),
                                     onChanged: (value) => setState(() {
                                       _clearErrors();
                                       _draft.set(def.key, value);

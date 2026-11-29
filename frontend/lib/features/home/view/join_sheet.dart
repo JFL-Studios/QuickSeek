@@ -11,10 +11,8 @@ import '../../../data/models/session.dart';
 import '../../../logic/providers.dart';
 import 'nickname_form.dart';
 
-Future<void> showJoinSheet(BuildContext context, {String? initialCode}) => showQsSheet<void>(
-  context,
-  builder: (_) => JoinSheet(initialCode: initialCode),
-);
+Future<void> showJoinSheet(BuildContext context, {String? initialCode}) =>
+    showQsSheet<void>(context, builder: (_) => JoinSheet(initialCode: initialCode));
 
 /// Null when the expedition can be joined.
 String? notJoinableReason(SessionPreview p) {
@@ -122,22 +120,14 @@ class _JoinSheetState extends ConsumerState<JoinSheet> {
       if (session != null) closeOwnSheet(context);
     });
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        QsSpace.screen,
-        QsSpace.s,
-        QsSpace.screen,
-        QsSpace.screen,
-      ),
+      padding: const EdgeInsets.fromLTRB(QsSpace.screen, QsSpace.s, QsSpace.screen, QsSpace.screen),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('REJOINDRE UNE ÉQUIPE', style: text.titleLarge),
           const SizedBox(height: QsSpace.xs),
-          Text(
-            "Entre le code de l'expédition.",
-            style: text.bodyMedium?.copyWith(color: c.muted),
-          ),
+          Text("Entre le code de l'expédition.", style: text.bodyMedium?.copyWith(color: c.muted)),
           const SizedBox(height: QsSpace.l),
           AbsorbPointer(
             absorbing: _busy,

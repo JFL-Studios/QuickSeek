@@ -52,7 +52,10 @@ void main() {
     expect(g!.settings.roundCount, 3);
     g = reduce(g, HostChanged(5, t0, 'p2', 'Bob'));
     expect(g!.hostId, 'p2');
-    g = reduce(g, GameStarting(6, t0, Countdown(countdownSec: 3, startsAt: t0.add(const Duration(seconds: 3)))));
+    g = reduce(
+      g,
+      GameStarting(6, t0, Countdown(countdownSec: 3, startsAt: t0.add(const Duration(seconds: 3)))),
+    );
     expect(g!.phase, SessionPhase.countdown);
 
     // RoundStarted + MissionCompleted (adds toast for other player).
@@ -75,7 +78,13 @@ void main() {
         8,
         t0,
         roundNumber: 1,
-        completion: const Completion(playerId: 'p2', nickname: 'Bob', rank: 1, points: 100, elapsedMs: 5000),
+        completion: const Completion(
+          playerId: 'p2',
+          nickname: 'Bob',
+          rank: 1,
+          points: 100,
+          elapsedMs: 5000,
+        ),
         totalScore: 100,
         completionsCount: 1,
       ),

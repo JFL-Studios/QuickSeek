@@ -34,7 +34,9 @@ class _QsTileState extends State<QsTile> {
     final bg = widget.primary ? c.forest : c.linen;
     final fg = widget.primary ? c.linen : c.bark;
     final sub = widget.primary ? c.linen.withValues(alpha: 0.85) : c.muted;
-    final mountain = widget.primary ? c.linen.withValues(alpha: 0.12) : c.kraft.withValues(alpha: 0.28);
+    final mountain = widget.primary
+        ? c.linen.withValues(alpha: 0.12)
+        : c.kraft.withValues(alpha: 0.28);
 
     return AnimatedScale(
       scale: _pressed ? 0.98 : 1,
@@ -67,12 +69,14 @@ class _QsTileState extends State<QsTile> {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: widget.primary
-                            ? c.linen.withValues(alpha: 0.16)
-                            : c.sand,
+                        color: widget.primary ? c.linen.withValues(alpha: 0.16) : c.sand,
                         borderRadius: BorderRadius.circular(QsRadii.small),
                       ),
-                      child: Icon(widget.icon, color: widget.primary ? c.linen : c.forest, size: 24),
+                      child: Icon(
+                        widget.icon,
+                        color: widget.primary ? c.linen : c.forest,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: QsSpace.l),
                     Expanded(

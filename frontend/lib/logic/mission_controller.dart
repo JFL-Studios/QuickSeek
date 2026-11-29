@@ -2,6 +2,7 @@ import 'package:uuid/uuid.dart';
 
 import '../core/utils/haptics.dart';
 import '../data/api/api_error.dart';
+import '../data/detection/object_detector.dart';
 import '../data/models/session.dart';
 import 'contracts.dart';
 import 'providers.dart';
@@ -17,7 +18,7 @@ class MissionControllerImpl extends MissionController {
   }
 
   @override
-  Future<void> validate() async {
+  Future<void> validate({DetectionMatch? match}) async {
     if (state.status == MissionSubmitStatus.sending ||
         state.status == MissionSubmitStatus.accepted) {
       return;
@@ -30,11 +31,11 @@ class MissionControllerImpl extends MissionController {
     state = const MissionState(status: MissionSubmitStatus.sending);
     final missionId = round.mission.id;
     try {
-      final match = await ref.read(objectDetectorProvider).detect(round.mission);
+      final resolved = match ?? await ref.read(objectDetectorProvider).detect(round.mission);
       final req = CompletionRequest(
         missionId: missionId,
-        detectedClass: match.detectedClass,
-        confidence: match.confidence,
+        detectedClass: resolved.detectedClass,
+        confidence: resolved.confidence,
         roundNumber: round.number,
         clientRequestId: _uuid.v4(),
       );

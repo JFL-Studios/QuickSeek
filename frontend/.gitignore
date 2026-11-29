@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Modèles MediaPipe téléchargés par `dart run mediapipe_core:bundle_models`
+assets/mediapipe/

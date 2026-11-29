@@ -7,10 +7,10 @@
 
 | Partie | État | Prochaine action |
 | --- | --- | --- |
-| Backend Go | Implémenté : sessions, lobby, WebSocket, moteur de jeu, scores, reconnexion, limites de débit. Tests verts sur `game`, `config`, `mission`, `clock`, `auth`. | Lancer `go test ./...` complet avec Go 1.27.4 (seule une partie a été testée, avec Go 1.24) |
+| Backend Go | Implémenté : sessions, lobby, WebSocket, moteur de jeu, scores, reconnexion, limites de débit, catalogue unifié de 29 missions (`outdoor` 9, `indoor` 16, `motion` 4) et 4 presets (`classic`, `quick`, `demo`, `motion`). Tests mis à jour (`catalog_test.go`, `generator_test.go`, `settings_test.go`, revue statique). | Exécuter `go vet ./... && go test ./...` avec Go 1.27.4 (Go absent localement ; ou via CI `backend-ci.yml`) puis redéployer sur `prod` |
 | Déploiement | `fly.toml`, `Dockerfile` et workflows en place. App Fly `quickseek` créée. Le premier déploiement par GitHub Actions a échoué : `FLY_API_TOKEN` contenait un retour à la ligne. | Recréer le secret (`fly tokens create deploy -x 999999h -a quickseek \| gh secret set FLY_API_TOKEN`), relancer le workflow, puis vérifier `/healthz` et qu'il n'y a qu'**une** machine |
-| Reconnaissance d'objets (`game_logic/`) | `camera_frames` et `object_recognition` faits et testés (MediaPipe, catalogue de 63 objets). Fonctionne sur iPhone dans le labo. | Valider sur Android ; calibrer les seuils |
-| App Flutter du jeu | **Phase 1 implémentée et testée** (`frontend/`) : 21 widgets Exploration, couche données (REST/WS/reconnexion/file de validations/détecteur simulé), contrôleurs Riverpod + `reduce`, et les 6 écrans complets (`Home`, `Lobby`, `Countdown`, `Mission`, `Results`, `Summit`). `flutter analyze` (0 problème) et `flutter test` (13/13) verts. | Tester sur téléphone/émulateur contre le backend déployé ; ensuite brancher la caméra (`game_logic/` ou YOLO) en phase 2 |
+| Reconnaissance (`game_logic/`) | `camera_frames` (correctif NV21 Android inclus), `object_recognition` (63 objets ImageNet/COCO) et `motion_recognition` (Pose Landmarker : jumping jacks, sauts, push-ups, geste 6-7, détection réaliste + pop-up « Tu es bien détecté ! ») validés sur Pixel 9 Pro. | Valider sur iPhone (miroir caméra avant) |
+| App Flutter du jeu | **Phase 2 intégrée et vérifiée** (`frontend/` relié à `game_logic/` dans le workspace racine `QuickSeek/pubspec.yaml`) : caméra réelle dans `MissionScreen`, détection objets + mouvements, auto-validation, mode Extérieur corrigé (8 objets COCO fusionnés), sélecteur de preset (`Mouvements` inclus). Les 29 missions de `catalog.json` résolvent toutes (test automatique). APK release construit. | Tester l'APK sur téléphone (Extérieur, Intérieur/Démo, Mouvements) ; redéployer le backend pour activer le preset `Mouvements` en production |
 | Design | Thème « Exploration » choisi ; jetons dans `DESIGN.md`. | Choisir le logo final (la Rose des vents est provisoire) |
 
 ## Changements en attente
@@ -27,16 +27,9 @@
 
 Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md`.
 
-1. **Deux catalogues d'objets incompatibles.**
-   - Le backend (`backend/internal/mission/catalog.json`) a 22 missions avec des classes **COCO** (`stop sign`, `bicycle`, `car`, `bench`, `dog`…).
-   - `game_logic` (`packages/object_recognition/assets/object_catalog.json`) a 63 objets, surtout des labels **ImageNet** (`coffee mug`, `cellular telephone`…), avec des identifiants différents (`stop_sign`, `cup`, `phone`…).
-   - Pas bloquant pour la phase 1 (validation simulée), mais à aligner avant de brancher la caméra. Piste : générer le catalogue du backend à partir de celui de `game_logic` (`targetId` = `id`, `acceptedClasses` = `labels`, `minConfidence` repris), ou le charger par `CATALOG_PATH`.
-   - Attention : plusieurs objets en extérieur du backend (voiture, vélo, bus, chien, banc, feu, borne fontaine, parcomètre) n'existent pas dans le catalogue de `game_logic`.
-2. **YOLO ou MediaPipe pour la phase caméra ?** Le plan Flutter parle de `ultralytics_yolo` (YOLO26n), mais l'équipe a déjà construit et testé une solution **MediaPipe** dans `game_logic/`. Recommandation : réutiliser `game_logic`, ce qui évite aussi la licence AGPL de YOLO, et adapter la section « phase ultérieure » du plan.
-3. **Où créer l'app Flutter ?**
-   - `app/` à la racine, comme dans le plan.
-   - Ou `game_logic/apps/quickseek`, dans le workspace pub, pour partager les versions de `camera`/`mediapipe_vision` le jour où on branche la caméra. Recommandé si la réponse à la question 2 est MediaPipe.
-   - Note : MediaPipe impose `minSdk = 28` sur Android.
+1. ~~**Deux catalogues d'objets incompatibles.**~~ *(Résolue — voir `DECISIONS.md` #17 et #18 : catalogue backend uniformisé à 29 missions [9 `outdoor` COCO, 16 `indoor` ImageNet/COCO, 4 `motion`] et alignement client `ObjectCatalog` pour les classes COCO en extérieur.)*
+2. ~~**YOLO ou MediaPipe pour la phase caméra ?**~~ *(Résolue — voir `DECISIONS.md` #16 et #17 : MediaPipe via `game_logic/` retenu.)*
+3. ~~**Où créer l'app Flutter ?**~~ *(Résolue — voir `DECISIONS.md` #17 : `frontend/` intégré au workspace pub racine `QuickSeek/pubspec.yaml`, `minSdk = 28` sur Android.)*
 4. **Région Fly.io.** `backend/README.md` indique `yul` (Montréal), mais `backend/fly.toml` a `primary_region = 'iad'`. Choisir et aligner les deux (`yul` réduit la latence au Québec).
 5. **Logo final** : à choisir sur le canvas de design.
 
@@ -49,6 +42,29 @@ Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md
   - « balise » devient « objectif » sur tous les écrans ;
   - code du camp de base copiable au toucher.
 - Changements de code à faire décrits dans `docs/changes/2026-11-29-retours-design.md`.
+
+### 2026-11-29 — Relecture frontend/backend, vérification Flutter et APK release (M2/M3)
+
+- **Relecture frontend** : les 9 missions `outdoor`, les 16 `indoor` et les 4 `motion` de `backend/internal/mission/catalog.json` résolvent toutes dans `recognition_engine.dart` (aucune en `unsupported`). Aucune couleur codée en dur hors de `core/theme/` (définition des jetons).
+- **Ajout** : `LiveRecognitionEngine.resolveMotionIdForMission` (exposé pour les tests) et 4 tests dans `frontend/test/data/recognition_engine_test.dart` qui lisent directement `catalog.json` du backend : un ajout de mission non détectable côté téléphone fait désormais échouer `flutter test`.
+- **Relecture statique du backend** (Go absent) : `catalog.go`, `settings.go` et les tests sont cohérents (29 missions, 4 presets, 3 pools, `missionPools` 1 à 3). JSON validé : 29 `id` et 29 `targetId` uniques, répartition par pool et difficulté conforme aux tests, aucune clé inconnue.
+- **Vérification** : `dart format` sans changement ; `dart analyze` 0 erreur et 0 warning (frontend : 45 infos déjà présentes ; packages : aucun problème). `flutter test` : frontend 30/30, `camera_frames` 58/58, `object_recognition` 65/65, `motion_recognition` 53/53.
+- **APK release** : `frontend/build/app/outputs/flutter-apk/app-release.apk` (138,6 Mo, `API_URL=https://quickseek.fly.dev`). Avertissement de build : une dépendance référence `CupertinoIcons` sans la police ; aucun code du projet ne l'utilise.
+- **Reste à faire** : `go vet ./... && go test ./...` (Go 1.27.4 ou CI), redéploiement du backend (sur demande), test manuel de l'APK sur le Pixel 9 Pro.
+
+### 2026-11-29 — Uniformisation `motion` (pool/preset), tests backend et contrat d'API (M1)
+
+- **Catalogue & paramètres backend (`backend/internal/mission/catalog.json`, `catalog.go`, `backend/internal/game/settings.go`)** : 29 missions réparties en 3 pools — `outdoor` (9 : diff 1 [2], diff 2 [5], diff 3 [2]), `indoor` (16 : diff 1 [9], diff 2 [4], diff 3 [3]) et `motion` (4 : `six_seven`, `jumping_jacks`, `jumps`, `push_ups`, diff 1 [2], diff 2 [1], diff 3 [1]) — et 4 presets (`classic`, `quick`, `demo`, `motion` : 4 manches de 60 s, entracte 5 s, `maxDifficulty` 3, `missionPools: ["motion"]`).
+- **Tests Go (`catalog_test.go`, `generator_test.go`, `settings_test.go`)** : assertions alignées sur les 29 missions, les 4 presets, `missionPools` (`1..3` valeurs incluant `motion`) et la génération sur `PoolMotion`. Vérification statique et validation JSON effectuées (`go` non installé localement ; exécution `go vet ./... && go test ./...` à lancer sur Go 1.27.4 / CI).
+- **Documentation** : mise à jour en français de `backend/docs/api.md`, `docs/context/DECISIONS.md` (#18) et `docs/context/STATUS.md`. *(La vérification Flutter et le build APK release seront ajoutés à l'étape M3.)*
+
+### 2026-11-29 — Intégration caméra + objets + mouvements dans `frontend/` et alignement du catalogue
+
+- **Workspace unifié (`QuickSeek/pubspec.yaml`)** : regroupe `frontend/`, `game_logic/packages/*` et `game_logic/apps/*` avec un seul `pubspec.lock` et `tasks: [object_detector, image_classifier, pose_landmarker]`. `frontend/` embarque les 3 modèles via `dart run mediapipe_core:bundle_models`, `minSdk = 28` sur Android et `NSCameraUsageDescription` sur iOS.
+- **Moteur de reconnaissance unifié (`frontend/lib/data/detection/recognition_engine.dart`)** : `LiveRecognitionEngine` branche `RecognitionCamera`, `ObjectRecognizer` et `MotionRecognizer` selon `round.mission.targetId` (avec préchargement dans `CountdownScreen`, bascule caméra avant/arrière, verrouillage portrait et repli propre en tests via `NoopRecognitionEngine`).
+- **Auto-validation dans `MissionScreen` & `MissionCameraView`** : aperçu caméra thème Exploration, carré central ImageNet, `PoseOverlay` + pop-up « Tu es bien détecté ! » et compteur de répétitions pour les mouvements, soumission automatique dès `ObjectRecognized` / `MotionCompleted` (en respectant `Rules.minCompletionDelay`).
+- **Catalogue backend aligné (`backend/internal/mission/catalog.json`)** : 29 missions au total — 9 extérieur (`outdoor`, cibles COCO), 16 intérieur (`indoor`, cibles ImageNet/COCO) et 4 défis mouvements (`pool: "motion"` : `six_seven`, `jumping_jacks`, `jumps`, `push_ups`).
+- **CI/CD** : `.github/workflows/app-ci.yml` et `app-release.yml` mis à jour pour Flutter `3.50.1`, le workspace racine et `bundle_models`.
 
 ### 2026-11-29 — Finition Phase 1 de l'app Flutter (`frontend/`)
 

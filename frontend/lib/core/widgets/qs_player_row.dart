@@ -70,10 +70,7 @@ class QsPlayerRow extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: QsSpace.s),
-              trailing!,
-            ],
+            if (trailing != null) ...[const SizedBox(width: QsSpace.s), trailing!],
           ],
         ),
       ),

@@ -1,0 +1,31 @@
+# Racine du workspace QuickSeek.
+#
+# L'app Flutter (`frontend/`) et tous les modules de reconnaissance
+# (`game_logic/`) sont résolus ensemble (un seul pubspec.lock à la racine) :
+# ils partagent exactement les mêmes versions de camera, mediapipe_vision…
+#
+# Lancer `flutter pub get` depuis la racine du dépôt (`QuickSeek/`).
+name: quickseek_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - frontend
+  - game_logic/packages/camera_frames
+  - game_logic/packages/object_recognition
+  - game_logic/packages/motion_recognition
+  - game_logic/apps/object_recognition_lab
+  - game_logic/apps/motion_recognition_lab
+
+dev_dependencies:
+  # Requis à la racine pour résoudre l'include de analysis_options.yaml.
+  flutter_lints: ^6.0.0
+
+# Réglages des hooks natifs. Dans un workspace, Flutter ne lit ces réglages
+# que dans ce pubspec racine (pas dans celui de l'application).
+hooks:
+  user_defines:
+    mediapipe_vision:
+      tasks: [object_detector, image_classifier, pose_landmarker]

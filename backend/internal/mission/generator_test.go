@@ -181,3 +181,31 @@ func TestNewRandomGeneratorAndConcurrentSafety(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestGeneratorMotionPool(t *testing.T) {
+	t.Parallel()
+
+	cat, err := mission.Load("")
+	if err != nil {
+		t.Fatalf("Load error = %v", err)
+	}
+
+	gen := mission.NewGenerator(cat, 2026)
+	used := make(map[string]bool)
+	for i := 0; i < 4; i++ {
+		m, err := gen.Next([]string{mission.PoolMotion}, 3, used, false)
+		if err != nil {
+			t.Fatalf("step %d Next(motion) error = %v", i, err)
+		}
+		if m.Pool != mission.PoolMotion {
+			t.Fatalf("step %d picked pool %q, want %q", i, m.Pool, mission.PoolMotion)
+		}
+		if used[m.TargetID] {
+			t.Fatalf("step %d repeated target %q", i, m.TargetID)
+		}
+		used[m.TargetID] = true
+	}
+	if _, err := gen.Next([]string{mission.PoolMotion}, 3, used, false); !errors.Is(err, mission.ErrNoMissionsAvailable) {
+		t.Fatalf("5th pick error = %v, want ErrNoMissionsAvailable", err)
+	}
+}

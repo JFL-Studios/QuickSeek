@@ -38,12 +38,7 @@ class SettingField extends StatelessWidget {
         value: current is num ? current.toInt() : def.min ?? 0,
         onChanged: onChanged,
       ),
-      'enum' => _EnumEditor(
-        def: def,
-        value: '$current',
-        language: language,
-        onChanged: onChanged,
-      ),
+      'enum' => _EnumEditor(def: def, value: '$current', language: language, onChanged: onChanged),
       'enum_list' => _EnumListEditor(
         def: def,
         value: [if (current is List) ...current.map((v) => '$v')],
@@ -88,10 +83,7 @@ class SettingField extends StatelessWidget {
           if (error case final message?)
             Semantics(
               liveRegion: true,
-              child: Text(
-                message,
-                style: text.bodyMedium?.copyWith(color: context.qs.beaconText),
-              ),
+              child: Text(message, style: text.bodyMedium?.copyWith(color: context.qs.beaconText)),
             ),
         ],
       ),
@@ -363,8 +355,7 @@ class _IntListEditorState extends State<_IntListEditor> {
                 style: style,
                 icon: const Icon(LucideIcons.minus, size: 18),
                 label: const Text('Retirer le dernier'),
-                onPressed: () =>
-                    widget.onChanged(widget.value.sublist(0, widget.value.length - 1)),
+                onPressed: () => widget.onChanged(widget.value.sublist(0, widget.value.length - 1)),
               ),
           ],
         ),

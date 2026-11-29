@@ -7,9 +7,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/rules.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/api/api_error.dart';
+import '../../../data/detection/object_detector.dart';
+import '../../../data/detection/recognition_engine.dart';
+import '../../../data/models/mission.dart';
 import '../../../logic/contracts.dart';
 import '../../../logic/game_state.dart';
 import '../../../logic/providers.dart';
+import 'mission_camera_view.dart';
 
 class MissionScreen extends ConsumerStatefulWidget {
   const MissionScreen({super.key});
@@ -18,14 +22,75 @@ class MissionScreen extends ConsumerStatefulWidget {
   ConsumerState<MissionScreen> createState() => _MissionScreenState();
 }
 
-class _MissionScreenState extends ConsumerState<MissionScreen> {
+class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindingObserver {
   Timer? _unlockTimer;
+  Timer? _deferredSubmitTimer;
   String? _trackedMissionId;
+  String? _startedCameraMissionId;
+  String? _autoSubmittedMissionId;
+  late final RecognitionEngine _engine;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _engine = ref.read(recognitionEngineProvider);
+    _engine.addListener(_onEngineChanged);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_engine.isCameraAvailable) return;
+    if (state == AppLifecycleState.inactive) _engine.pauseCamera();
+    if (state == AppLifecycleState.resumed) _engine.resumeCamera();
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _engine.removeListener(_onEngineChanged);
+    if (_engine.isCameraAvailable) {
+      unawaited(_engine.stopMission());
+    }
     _unlockTimer?.cancel();
+    _deferredSubmitTimer?.cancel();
     super.dispose();
+  }
+
+  void _onEngineChanged() {
+    if (!mounted) return;
+    setState(() {});
+    final match = _engine.state.match;
+    if (match != null) {
+      _triggerAutoSubmit(match);
+    }
+  }
+
+  void _ensureMissionStarted(Mission mission) {
+    if (!_engine.isCameraAvailable || _startedCameraMissionId == mission.id) return;
+    _startedCameraMissionId = mission.id;
+    _autoSubmittedMissionId = null;
+    _deferredSubmitTimer?.cancel();
+    unawaited(_engine.startMission(mission));
+  }
+
+  void _triggerAutoSubmit(DetectionMatch match) {
+    final game = ref.read(gameControllerProvider);
+    final round = game?.round;
+    if (round == null || _autoSubmittedMissionId == round.mission.id) return;
+
+    final serverNow = ref.read(serverNowProvider);
+    final remaining = round.startedAt.add(Rules.minCompletionDelay).difference(serverNow());
+    if (remaining > Duration.zero) {
+      _deferredSubmitTimer?.cancel();
+      _deferredSubmitTimer = Timer(remaining + const Duration(milliseconds: 50), () {
+        if (mounted) _triggerAutoSubmit(match);
+      });
+      return;
+    }
+
+    _autoSubmittedMissionId = round.mission.id;
+    unawaited(ref.read(missionControllerProvider.notifier).validate(match: match));
   }
 
   void _scheduleUnlockIfNeeded(String missionId, DateTime startedAt, ServerNow serverNow) {
@@ -130,6 +195,11 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
     }
 
     _scheduleUnlockIfNeeded(round.mission.id, round.startedAt, serverNow);
+    _ensureMissionStarted(round.mission);
+    final engineState = _engine.state;
+    final useLiveCamera =
+        _engine.isCameraAvailable && engineState.mode != RecognitionMode.unsupported;
+    final isMotionMission = engineState.mode == RecognitionMode.motion;
     final elapsed = serverNow().difference(round.startedAt);
     final canSubmit =
         elapsed >= Rules.minCompletionDelay &&
@@ -147,7 +217,12 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
           children: [
             // Top HUD bar.
             Padding(
-              padding: const EdgeInsets.fromLTRB(QsSpace.screen, QsSpace.m, QsSpace.screen, QsSpace.s),
+              padding: const EdgeInsets.fromLTRB(
+                QsSpace.screen,
+                QsSpace.m,
+                QsSpace.screen,
+                QsSpace.s,
+              ),
               child: Row(
                 children: [
                   Container(
@@ -192,33 +267,39 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
               ),
             ),
 
-            // Phase 1 no-camera viewfinder area + floating toasts.
+            // Live camera viewport (or Phase 1 no-camera viewfinder) + floating toasts.
             Expanded(
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(QsSpace.xxl),
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: CustomPaint(
-                        painter: _ViewfinderPainter(c.kraft),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(LucideIcons.compass, size: 40, color: c.muted),
-                              const SizedBox(height: QsSpace.s),
-                              Text(
-                                'Trouve-le autour de toi',
-                                style: text.bodyLarge?.copyWith(color: c.muted),
-                              ),
-                            ],
+                  if (useLiveCamera)
+                    MissionCameraView(
+                      engine: _engine,
+                      onRetry: () => _engine.startMission(round.mission),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.all(QsSpace.xxl),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: CustomPaint(
+                          painter: _ViewfinderPainter(c.kraft),
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(LucideIcons.compass, size: 40, color: c.muted),
+                                const SizedBox(height: QsSpace.s),
+                                Text(
+                                  'Trouve-le autour de toi',
+                                  style: text.bodyLarge?.copyWith(color: c.muted),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   if (game.toasts.isNotEmpty)
                     Positioned(
                       top: QsSpace.s,
@@ -256,18 +337,47 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'PROCHAINE BALISE',
-                    style: text.labelSmall?.copyWith(color: c.beaconText),
+                  Row(
+                    children: [
+                      Text(
+                        isMotionMission ? 'DÉFI MOUVEMENT' : 'PROCHAINE BALISE',
+                        style: text.labelSmall?.copyWith(color: c.beaconText),
+                      ),
+                      const Spacer(),
+                      if (isMotionMission && engineState.targetReps > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: QsSpace.m,
+                            vertical: QsSpace.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.forest,
+                            borderRadius: BorderRadius.circular(QsRadii.small),
+                          ),
+                          child: Text(
+                            '${engineState.completedReps} / ${engineState.targetReps}',
+                            style: QsType.display(18, weight: 800, color: c.linen),
+                          ),
+                        ),
+                    ],
                   ),
                   const SizedBox(height: QsSpace.xs),
-                  Text(
-                    round.mission.label.of(lang).toUpperCase(),
-                    style: text.headlineMedium,
-                  ),
+                  Text(round.mission.label.of(lang).toUpperCase(), style: text.headlineMedium),
                   if (hint.isNotEmpty) ...[
                     const SizedBox(height: QsSpace.xs),
                     Text(hint, style: text.bodyMedium?.copyWith(color: c.muted)),
+                  ],
+                  if (isMotionMission && engineState.targetReps > 0) ...[
+                    const SizedBox(height: QsSpace.m),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(QsRadii.small),
+                      child: LinearProgressIndicator(
+                        value: engineState.stability,
+                        minHeight: 10,
+                        color: c.forest,
+                        backgroundColor: c.kraft,
+                      ),
+                    ),
                   ],
                   if (round.completions.isNotEmpty) ...[
                     const SizedBox(height: QsSpace.m),
@@ -296,22 +406,92 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                       style: text.bodyMedium?.copyWith(color: c.beaconText),
                     ),
                   ],
-                  const SizedBox(height: QsSpace.l),
-                  QsPrimaryButton(
-                    label: missionState.status == MissionSubmitStatus.sending
-                        ? 'Envoi de ta trouvaille…'
-                        : 'Valider la trouvaille',
-                    icon: LucideIcons.check,
-                    loading: missionState.status == MissionSubmitStatus.sending,
-                    onPressed: canSubmit
-                        ? () => ref.read(missionControllerProvider.notifier).validate()
-                        : null,
-                  ),
+                  const SizedBox(height: QsSpace.m),
+                  if (useLiveCamera)
+                    _AutoDetectionStatus(
+                      missionStatus: missionState.status,
+                      engineState: engineState,
+                    )
+                  else
+                    QsPrimaryButton(
+                      label: missionState.status == MissionSubmitStatus.sending
+                          ? 'Envoi de ta trouvaille…'
+                          : 'Valider la trouvaille',
+                      icon: LucideIcons.check,
+                      loading: missionState.status == MissionSubmitStatus.sending,
+                      onPressed: canSubmit
+                          ? () => ref.read(missionControllerProvider.notifier).validate()
+                          : null,
+                    ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AutoDetectionStatus extends StatelessWidget {
+  const _AutoDetectionStatus({required this.missionStatus, required this.engineState});
+
+  final MissionSubmitStatus missionStatus;
+  final LiveRecognitionState engineState;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.qs;
+    final (IconData icon, String label, Color bg, Color fg) = switch (missionStatus) {
+      MissionSubmitStatus.sending => (
+        LucideIcons.loader,
+        'Envoi de ta trouvaille…',
+        c.forest,
+        c.linen,
+      ),
+      MissionSubmitStatus.accepted => (
+        LucideIcons.circleCheck,
+        'Trouvaille validée !',
+        c.forest,
+        c.linen,
+      ),
+      _ =>
+        engineState.isStarting
+            ? (LucideIcons.camera, 'Démarrage de la caméra…', c.sand, c.bark)
+            : (
+                engineState.mode == RecognitionMode.motion
+                    ? LucideIcons.activity
+                    : LucideIcons.scanSearch,
+                engineState.mode == RecognitionMode.motion
+                    ? 'Validation automatique dès les répétitions complétées'
+                    : 'Validation automatique dès que l’objet est reconnu',
+                c.sand,
+                c.bark,
+              ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: QsSpace.l, vertical: QsSpace.m),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(QsRadii.button),
+        border: Border.all(color: c.kraft, width: 1.2),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 18, color: fg),
+          const SizedBox(width: QsSpace.s),
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: fg, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

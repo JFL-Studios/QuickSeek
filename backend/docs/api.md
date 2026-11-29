@@ -39,7 +39,7 @@ Le serveur ne stocke que le SHA-256 du jeton. Pour revenir après une coupure, l
 | `SESSION_FINISHED` | 409 | Partie terminée |
 | `INVALID_STATE` | 409 | Action interdite dans l'état courant |
 | `NOT_ENOUGH_PLAYERS` | 409 | Moins de `minPlayers` joueurs actifs |
-| `NOT_ENOUGH_MISSIONS` | 409 | Pas assez d'objets pour `roundCount` sans répétition |
+| `NOT_ENOUGH_MISSIONS` | 409 | Pas assez de missions pour `roundCount` sans répétition |
 | `ROUND_NOT_ACTIVE` | 409 | Aucune manche en cours |
 | `MISSION_MISMATCH` | 409 | `missionId` ≠ mission de la manche courante |
 | `WRONG_CLASS` | 422 | `detectedClass` ne correspond pas à la mission |
@@ -108,7 +108,7 @@ En partie, il reste au classement (statut `left`/`kicked`) et son pseudo reste r
 
 ### Paramètres (`PATCH /settings`)
 
-Mise à jour partielle, tout ou rien. Option `"preset": "classic" | "quick" | "demo"` appliquée en premier, puis les autres champs.
+Mise à jour partielle, tout ou rien. Option `"preset": "classic" | "quick" | "demo" | "motion"` appliquée en premier, puis les autres champs.
 Réponse : `{ "settings": Settings }` + événement `settings_updated`.
 
 | Clé | Type | Défaut | Bornes |
@@ -125,11 +125,11 @@ Réponse : `{ "settings": Settings }` + événement `settings_updated`.
 | `findPoints` | int | 25 | 0–1000 |
 | `maxPoints` | int | 100 | 10–1000 |
 | `endRoundWhenAllFound` | bool | true | |
-| `missionPools` | enum[] | [`outdoor`] | `outdoor`, `indoor` |
+| `missionPools` | enum[] | [`outdoor`] | 1–3 valeurs sans doublon : `outdoor`, `indoor`, `motion` |
 | `maxDifficulty` | int | 3 | 1–3 |
 | `allowRepeatMissions` | bool | false | |
 
-Presets : `classic` (défauts), `quick` (3 manches de 60 s, entracte 5 s), `demo` (`indoor`, 3 manches de 45 s, `maxDifficulty` 1).
+Presets : `classic` (défauts), `quick` (3 manches de 60 s, entracte 5 s), `demo` (`indoor`, 3 manches de 45 s, `maxDifficulty` 1), `motion` (`motion`, 4 manches de 60 s, entracte 5 s, `maxDifficulty` 3).
 
 `GET /v1/settings/schema` permet de générer l'écran de configuration :
 
@@ -178,6 +178,8 @@ Points : `ranked` → `pointsByRank[rank-1]` puis `findPoints` ; `first_only` �
   "label": { "fr": "Panneau stop", "en": "Stop sign" }, "hint": { "fr": "…", "en": "…" },
   "modelClass": "stop sign", "acceptedClasses": ["stop"], "minConfidence": 0.6 }
 ```
+
+- `pool` : `outdoor` (extérieur), `indoor` (intérieur) ou `motion` (défis de mouvements).
 
 **ScoreEntry** (identique partout : snapshot, scoreboard, `scoreboard_updated`, `round_ended`, `game_ended`)
 

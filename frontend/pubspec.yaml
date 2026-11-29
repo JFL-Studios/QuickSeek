@@ -7,9 +7,18 @@ version: 1.0.0+1
 environment:
   sdk: ^3.10.8
 
+# Résolu avec le workspace de la racine (voir /pubspec.yaml).
+resolution: workspace
+
 dependencies:
   flutter:
     sdk: flutter
+  camera_frames:
+    path: ../game_logic/packages/camera_frames
+  object_recognition:
+    path: ../game_logic/packages/object_recognition
+  motion_recognition:
+    path: ../game_logic/packages/motion_recognition
 
   flutter_localizations:
     sdk: flutter
@@ -48,6 +57,8 @@ flutter:
     - assets/brand/
     - assets/fonts/OFL-BigShouldersDisplay.txt
     - assets/fonts/OFL-Inter.txt
+    # Modèles MediaPipe, écrits par `dart run mediapipe_core:bundle_models`.
+    - assets/mediapipe/
   fonts:
     # Variable fonts: weights come from FontVariation('wght', n), see typography.dart.
     - family: BigShouldersDisplay
@@ -56,3 +67,10 @@ flutter:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf
+
+# Lu par `dart run mediapipe_core:bundle_models`, lancé depuis frontend/ :
+# télécharge les 3 modèles (SHA-256 vérifié) dans assets/mediapipe/.
+hooks:
+  user_defines:
+    mediapipe_vision:
+      models: [object_detector, image_classifier, pose_landmarker]

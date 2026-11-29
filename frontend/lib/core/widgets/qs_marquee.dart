@@ -51,10 +51,8 @@ class _QsMarqueeState extends State<QsMarquee> with SingleTickerProviderStateMix
       child: ClipRect(
         child: AnimatedBuilder(
           animation: _ctrl,
-          builder: (_, child) => FractionalTranslation(
-            translation: Offset(-_ctrl.value * 0.5, 0),
-            child: child,
-          ),
+          builder: (_, child) =>
+              FractionalTranslation(translation: Offset(-_ctrl.value * 0.5, 0), child: child),
           child: OverflowBox(
             maxWidth: double.infinity,
             alignment: Alignment.centerLeft,

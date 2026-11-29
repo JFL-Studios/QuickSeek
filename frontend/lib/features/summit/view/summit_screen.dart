@@ -35,9 +35,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
         .take(3)
         .map((e) => '${ordinal(e.rank)} ${e.nickname} (${e.score} pts)')
         .join('\n');
-    await SharePlus.instance.share(
-      ShareParams(text: 'QuickSeek — Sommet atteint !\n$top'),
-    );
+    await SharePlus.instance.share(ShareParams(text: 'QuickSeek — Sommet atteint !\n$top'));
   }
 
   Future<void> _leave() async {
@@ -133,11 +131,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
               style: text.labelSmall?.copyWith(color: c.beaconText),
             ),
             const SizedBox(height: QsSpace.xs),
-            Text(
-              'SOMMET ATTEINT',
-              textAlign: TextAlign.center,
-              style: text.displayLarge,
-            ),
+            Text('SOMMET ATTEINT', textAlign: TextAlign.center, style: text.displayLarge),
             const SizedBox(height: QsSpace.l),
             QsMountains(
               podium: [for (final e in podiumEntries.take(3)) (e.nickname, '${e.score} pts')],
