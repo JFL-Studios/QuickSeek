@@ -8,7 +8,8 @@
         "cup",
         "coffee mug"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "bottle",
@@ -20,6 +21,7 @@
         "wine bottle"
       ],
       "minConfidence": 0.35,
+      "enabled": true,
       "note": "Les bouteilles d'eau réutilisables sont dans « Gourde » (water bottle)."
     },
     {
@@ -50,7 +52,8 @@
       "labels": [
         "cellular telephone"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "laptop",
@@ -61,6 +64,7 @@
         "notebook"
       ],
       "minConfidence": 0.35,
+      "enabled": true,
       "note": "Dans ImageNet, « notebook » désigne un ordinateur portable."
     },
     {
@@ -70,7 +74,8 @@
       "labels": [
         "mouse"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "remote",
@@ -79,7 +84,8 @@
       "labels": [
         "remote control"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "keyboard",
@@ -88,7 +94,8 @@
       "labels": [
         "computer keyboard"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "book",
@@ -99,6 +106,7 @@
         "comic book"
       ],
       "minConfidence": 0.35,
+      "enabled": true,
       "note": "« book jacket » = couverture de livre : montrer la couverture."
     },
     {
@@ -108,7 +116,8 @@
       "labels": [
         "backpack"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "handbag",
@@ -126,7 +135,8 @@
       "labels": [
         "umbrella"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "tie",
@@ -146,7 +156,8 @@
       "labels": [
         "banana"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "apple",
@@ -236,7 +247,8 @@
         "sunglasses",
         "sunglass"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "wallet",
@@ -246,6 +258,7 @@
         "wallet"
       ],
       "minConfidence": 0.35,
+      "enabled": true,
       "note": "« purse » est réservé à « Sac à main » pour éviter qu'un sac valide le portefeuille."
     },
     {
@@ -270,6 +283,7 @@
         "cowboy boot"
       ],
       "minConfidence": 0.35,
+      "enabled": true,
       "note": "Regroupe les types de chaussures connus d'ImageNet."
     },
     {
@@ -279,7 +293,8 @@
       "labels": [
         "sock"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "water_bottle",
@@ -288,7 +303,8 @@
       "labels": [
         "water bottle"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "pen",
@@ -298,7 +314,8 @@
         "ballpoint",
         "fountain pen"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "padlock",
@@ -555,6 +572,7 @@
         "fork"
       ],
       "minConfidence": 0.5,
+      "enabled": true,
       "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
     },
     {
@@ -575,6 +593,7 @@
         "spoon"
       ],
       "minConfidence": 0.5,
+      "enabled": true,
       "note": "ImageNet n'a que « wooden spoon » (cuillère en bois) : la cuillère reste sur le détecteur COCO."
     },
     {
@@ -585,6 +604,7 @@
         "scissors"
       ],
       "minConfidence": 0.5,
+      "enabled": true,
       "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
     },
     {

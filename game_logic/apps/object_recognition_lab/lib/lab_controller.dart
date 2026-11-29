@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:camera_frames/camera_frames.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:object_recognition/object_recognition.dart';
 
 import 'lab_metrics.dart';
@@ -14,10 +15,14 @@ import 'lab_metrics.dart';
 class LabController extends ChangeNotifier {
   LabController._(this.camera, this.recognizer, this._target);
 
+  /// Orientation de l'interface du labo, imposée aussi à la caméra pour que
+  /// l'aperçu et les images analysées restent cohérents.
+  static const orientation = DeviceOrientation.portraitUp;
+
   /// Ouvre la caméra arrière, charge le catalogue et démarre la recherche du
   /// premier objet.
   static Future<LabController> create() async {
-    final camera = RecognitionCamera();
+    final camera = RecognitionCamera(lockedOrientation: orientation);
     final recognizer = await ObjectRecognizer.create();
     final controller = LabController._(camera, recognizer, recognizer.catalog.objects.first);
     await camera.open(CameraLensDirection.back);
@@ -38,6 +43,7 @@ class LabController extends ChangeNotifier {
   final Stopwatch _sinceStart = Stopwatch();
 
   ObjectChallengeProgress? _lastProgress;
+  double _peakConfidence = 0;
   ObjectRecognized? _recognized;
   Duration? _timeToRecognize;
   Object? _error;
@@ -51,6 +57,10 @@ class LabController extends ChangeNotifier {
   bool get isThresholdModified => _minConfidenceOverride != null;
   StabilityRule get rule => _rule;
   ObjectChallengeProgress? get lastProgress => _lastProgress;
+
+  /// Plus haute confiance accordée à l'objet cherché depuis le dernier
+  /// (re)démarrage : la valeur à noter pendant la calibration.
+  double get peakConfidence => _peakConfidence;
   ObjectRecognized? get recognized => _recognized;
   Duration? get timeToRecognize => _timeToRecognize;
   Object? get error => _error;
@@ -122,6 +132,7 @@ class LabController extends ChangeNotifier {
     switch (event) {
       case ObjectChallengeProgress():
         _lastProgress = event;
+        if (event.confidence > _peakConfidence) _peakConfidence = event.confidence;
         metrics.addResult(event.result.analysisTime);
       case ObjectRecognized():
         _recognized = event;
@@ -147,6 +158,7 @@ class LabController extends ChangeNotifier {
 
   void _resetResults() {
     _lastProgress = null;
+    _peakConfidence = 0;
     _recognized = null;
     _timeToRecognize = null;
     _error = null;

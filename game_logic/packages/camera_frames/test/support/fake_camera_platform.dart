@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:camera_platform_interface/camera_platform_interface.dart';
+import 'package:flutter/services.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 /// Caméra simulée : remplace l'implémentation native du plugin `camera` pour
@@ -28,6 +28,9 @@ class FakeCameraPlatform extends CameraPlatform with MockPlatformInterfaceMixin 
   final List<CameraDescription> created = [];
   final Map<int, ImageFormatGroup> formats = {};
   final Set<int> disposed = {};
+
+  /// Orientation verrouillée de chaque caméra, par identifiant.
+  final Map<int, DeviceOrientation> lockedOrientations = {};
 
   /// Si non nul, la prochaine initialisation échoue avec cette erreur.
   CameraException? nextInitializationError;
@@ -86,6 +89,10 @@ class FakeCameraPlatform extends CameraPlatform with MockPlatformInterfaceMixin 
 
   @override
   Stream<DeviceOrientationChangedEvent> onDeviceOrientationChanged() => const Stream.empty();
+
+  @override
+  Future<void> lockCaptureOrientation(int cameraId, DeviceOrientation orientation) async =>
+      lockedOrientations[cameraId] = orientation;
 
   @override
   bool supportsImageStreaming() => true;

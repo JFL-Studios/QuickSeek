@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:camera_frames/camera_frames.dart';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_camera_platform.dart';
+import '../support/test_gravity.dart';
 import '../support/test_consumers.dart';
 
 void main() {
@@ -38,6 +42,85 @@ void main() {
     // Environnement de test = Android : capteur 90°, appareil en portrait.
     expect(consumer.frames.single.rotationDegrees, 90);
     expect(consumer.frames.single.format, FramePixelFormat.nv21);
+  });
+
+  test('sans orientation imposée, la caméra suit l’appareil', () async {
+    await camera.open(CameraLensDirection.back);
+
+    expect(platform.lockedOrientations, isEmpty);
+    expect(camera.controller.value?.value.lockedCaptureOrientation, isNull);
+  });
+
+  test('verrouille l’orientation demandée à chaque ouverture de caméra', () async {
+    final lockedCamera = RecognitionCamera(
+      lockedOrientation: DeviceOrientation.portraitUp,
+      gravitySource: () => const Stream.empty(),
+    );
+    addTearDown(lockedCamera.dispose);
+
+    await lockedCamera.open(CameraLensDirection.back);
+    await lockedCamera.open(CameraLensDirection.front);
+
+    expect(platform.lockedOrientations, {
+      0: DeviceOrientation.portraitUp,
+      1: DeviceOrientation.portraitUp,
+    });
+    expect(
+      lockedCamera.controller.value?.value.lockedCaptureOrientation,
+      DeviceOrientation.portraitUp,
+    );
+  });
+
+  group('tenue du téléphone (avec lockedOrientation)', () {
+    late StreamController<GravityReading> gravity;
+    late RecognitionCamera lockedCamera;
+    late RecordingConsumer lockedConsumer;
+
+    setUp(() {
+      gravity = StreamController.broadcast();
+      lockedCamera = RecognitionCamera(
+        lockedOrientation: DeviceOrientation.portraitUp,
+        gravitySource: () => gravity.stream,
+      );
+      lockedConsumer = RecordingConsumer();
+      lockedCamera.hub.addConsumer(lockedConsumer);
+    });
+
+    tearDown(() => lockedCamera.dispose());
+
+    test('suspend la détection en paysage et la reprend en portrait', () async {
+      await lockedCamera.open(CameraLensDirection.back);
+
+      gravity.add(sideways);
+      await flush();
+      platform.emitFrame(0);
+      await flush();
+      expect(lockedCamera.isHeldCorrectly.value, isFalse);
+      expect(lockedConsumer.frames, isEmpty);
+
+      gravity.add(upright);
+      await flush();
+      platform.emitFrame(0);
+      await flush();
+      expect(lockedCamera.isHeldCorrectly.value, isTrue);
+      expect(lockedConsumer.frames, hasLength(1));
+    });
+
+    test('ne lit le capteur que lorsque la caméra est ouverte', () async {
+      expect(gravity.hasListener, isFalse);
+
+      await lockedCamera.open(CameraLensDirection.back);
+      expect(gravity.hasListener, isTrue);
+
+      await lockedCamera.pause();
+      expect(gravity.hasListener, isFalse);
+    });
+  });
+
+  test('sans lockedOrientation, le téléphone est toujours considéré bien tenu', () async {
+    await camera.open(CameraLensDirection.back);
+
+    expect(camera.isHeldCorrectly.value, isTrue);
   });
 
   test('changer de caméra libère la précédente et garde les consommateurs', () async {

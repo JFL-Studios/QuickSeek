@@ -5,6 +5,7 @@ import 'lab_controller.dart';
 import 'widgets/camera_view.dart';
 import 'widgets/controls_panel.dart';
 import 'widgets/live_results_panel.dart';
+import 'widgets/hold_upright_banner.dart';
 import 'widgets/recognized_banner.dart';
 
 /// Écran unique du labo : la caméra en haut, les résultats et réglages en bas.
@@ -65,7 +66,7 @@ class _LabView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controller,
+    listenable: Listenable.merge([controller, controller.camera.isHeldCorrectly]),
     builder: (context, _) => Column(
       children: [
         Expanded(
@@ -82,6 +83,7 @@ class _LabView extends StatelessWidget {
                   timeToRecognize: controller.timeToRecognize,
                   onRestart: controller.restart,
                 ),
+              if (!controller.camera.isHeldCorrectly.value) const HoldUprightBanner(),
             ],
           ),
         ),
