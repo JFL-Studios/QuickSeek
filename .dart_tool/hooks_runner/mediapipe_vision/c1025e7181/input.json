@@ -1,0 +1,42 @@
+{
+  "assets": {
+    "mediapipe_core": []
+  },
+  "config": {
+    "build_asset_types": [
+      "code_assets/code"
+    ],
+    "extensions": {
+      "code_assets": {
+        "android": {
+          "target_ndk_api": 28
+        },
+        "c_compiler": {
+          "ar": "C:\\Users\\loick\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\llvm-ar.exe",
+          "cc": "C:\\Users\\loick\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang.exe",
+          "ld": "C:\\Users\\loick\\AppData\\Local\\Android\\sdk\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\ld.lld.exe"
+        },
+        "link_mode_preference": "dynamic",
+        "target_architecture": "arm64",
+        "target_os": "android"
+      }
+    },
+    "linking_enabled": true
+  },
+  "out_dir_shared": "C:\\Users\\loick\\Desktop\\HackathonAsetin\\QuickSeek\\.dart_tool\\hooks_runner\\shared\\mediapipe_vision\\build\\",
+  "out_file": "C:\\Users\\loick\\Desktop\\HackathonAsetin\\QuickSeek\\.dart_tool\\hooks_runner\\mediapipe_vision\\c1025e7181\\output.json",
+  "package_name": "mediapipe_vision",
+  "package_root": "C:\\Users\\loick\\AppData\\Local\\Pub\\Cache\\hosted\\pub.dev\\mediapipe_vision-0.5.0\\",
+  "user_defines": {
+    "workspace_pubspec": {
+      "base_path": "C:\\Users\\loick\\Desktop\\HackathonAsetin\\QuickSeek\\pubspec.yaml",
+      "defines": {
+        "tasks": [
+          "object_detector",
+          "image_classifier",
+          "pose_landmarker"
+        ]
+      }
+    }
+  }
+}

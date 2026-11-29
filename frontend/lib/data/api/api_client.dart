@@ -7,21 +7,18 @@ import '../models/settings.dart';
 import 'api_error.dart';
 
 class ApiClient {
-  ApiClient({
-    required AppConfig config,
-    required String? Function() tokenProvider,
-    Dio? dio,
-  }) : _dio =
-           dio ??
-           Dio(
-             BaseOptions(
-               baseUrl: config.apiUrl,
-               connectTimeout: config.connectTimeout,
-               receiveTimeout: config.receiveTimeout,
-               contentType: Headers.jsonContentType,
-               responseType: ResponseType.json,
-             ),
-           ) {
+  ApiClient({required AppConfig config, required String? Function() tokenProvider, Dio? dio})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: config.apiUrl,
+              connectTimeout: config.connectTimeout,
+              receiveTimeout: config.receiveTimeout,
+              contentType: Headers.jsonContentType,
+              responseType: ResponseType.json,
+            ),
+          ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -104,7 +101,11 @@ class ApiClient {
   }
 
   Future<SessionSnapshot> start(String code) async {
-    final data = await _request<Map<String, dynamic>>('POST', '/v1/sessions/$code/start', auth: true);
+    final data = await _request<Map<String, dynamic>>(
+      'POST',
+      '/v1/sessions/$code/start',
+      auth: true,
+    );
     return SessionSnapshot.fromJson((data['session'] as Map).cast<String, dynamic>());
   }
 
@@ -162,10 +163,7 @@ class ApiClient {
         final resp = await _dio.request<dynamic>(
           path,
           data: data,
-          options: Options(
-            method: method,
-            extra: {'auth': auth, 'token': ?token},
-          ),
+          options: Options(method: method, extra: {'auth': auth, 'token': ?token}),
         );
         if (T == dynamic || resp.data == null) return null as T;
         if (resp.data is Map) {

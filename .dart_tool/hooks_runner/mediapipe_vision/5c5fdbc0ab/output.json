@@ -1,0 +1,21 @@
+{
+  "assets": [
+    {
+      "encoding": {
+        "file": "C:\\Users\\loick\\Desktop\\HackathonAsetin\\QuickSeek\\.dart_tool\\hooks_runner\\shared\\mediapipe_vision\\build\\356c2825cabafee0603fcc75b20c63e560c702308223a96df61a4dcef4c2c408\\libmediapipe_tasks_vision.so",
+        "id": "package:mediapipe_vision/mediapipe.dylib",
+        "link_mode": {
+          "type": "dynamic_loading_bundle"
+        }
+      },
+      "type": "code_assets/code"
+    }
+  ],
+  "assets_for_linking": {},
+  "dependencies": [
+    "C:\\Users\\loick\\AppData\\Local\\Pub\\Cache\\hosted\\pub.dev\\mediapipe_vision-0.5.0\\vision_tasks.dart",
+    "C:\\Users\\loick\\Desktop\\HackathonAsetin\\QuickSeek\\.dart_tool\\hooks_runner\\shared\\mediapipe_vision\\build\\356c2825cabafee0603fcc75b20c63e560c702308223a96df61a4dcef4c2c408\\libmediapipe_tasks_vision.so"
+  ],
+  "status": "success",
+  "timestamp": "2026-11-29 13:39:53.000"
+}

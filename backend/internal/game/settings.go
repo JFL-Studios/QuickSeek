@@ -23,6 +23,7 @@ const (
 	PresetClassic PresetID = "classic"
 	PresetQuick   PresetID = "quick"
 	PresetDemo    PresetID = "demo"
+	PresetMotion  PresetID = "motion"
 )
 
 const (
@@ -106,6 +107,14 @@ func SettingsForPreset(id PresetID) (Settings, bool) {
 		s.RoundDurationSec = 45
 		s.MaxDifficulty = 1
 		return s, true
+	case PresetMotion:
+		s := DefaultSettings()
+		s.MissionPools = []string{mission.PoolMotion}
+		s.RoundCount = 4
+		s.RoundDurationSec = 60
+		s.IntermissionSec = 5
+		s.MaxDifficulty = 3
+		return s, true
 	default:
 		return Settings{}, false
 	}
@@ -170,13 +179,13 @@ func (s Settings) Validate() error {
 	if s.MaxPoints < minMaxPoints || s.MaxPoints > maxMaxPoints {
 		return validationErr("maxPoints", "maxPoints must be between 10 and 1000")
 	}
-	if len(s.MissionPools) < 1 || len(s.MissionPools) > 2 {
-		return validationErr("missionPools", "missionPools must contain 1 or 2 pools")
+	if len(s.MissionPools) < 1 || len(s.MissionPools) > 3 {
+		return validationErr("missionPools", "missionPools must contain between 1 and 3 pools")
 	}
 	seenPools := make(map[string]struct{}, len(s.MissionPools))
 	for _, pool := range s.MissionPools {
-		if pool != mission.PoolOutdoor && pool != mission.PoolIndoor {
-			return validationErr("missionPools", "missionPools entries must be outdoor or indoor")
+		if pool != mission.PoolOutdoor && pool != mission.PoolIndoor && pool != mission.PoolMotion {
+			return validationErr("missionPools", "missionPools entries must be outdoor, indoor, or motion")
 		}
 		if _, dup := seenPools[pool]; dup {
 			return validationErr("missionPools", "missionPools must not contain duplicates")
@@ -350,6 +359,7 @@ func SettingsSchemaFunc() SettingsSchema {
 	classic, _ := SettingsForPreset(PresetClassic)
 	quick, _ := SettingsForPreset(PresetQuick)
 	demo, _ := SettingsForPreset(PresetDemo)
+	motion, _ := SettingsForPreset(PresetMotion)
 
 	return SettingsSchema{
 		Version: 1,
@@ -470,13 +480,14 @@ func SettingsSchemaFunc() SettingsSchema {
 				Key:         "missionPools",
 				Type:        "enum_list",
 				Label:       mission.LocalizedText{FR: "Environnements des missions", EN: "Mission pools"},
-				Description: mission.LocalizedText{FR: "Catégories de lieux utilisées pour tirer les missions.", EN: "Environment pools eligible for mission selection."},
+				Description: mission.LocalizedText{FR: "Catégories utilisées pour tirer les missions (lieux et mouvements).", EN: "Environment and motion pools eligible for mission selection."},
 				Default:     slices.Clone(defaults.MissionPools),
 				MinItems:    intPtr(1),
-				MaxItems:    intPtr(2),
+				MaxItems:    intPtr(3),
 				Options: []SettingOption{
 					{Value: mission.PoolOutdoor, Label: mission.LocalizedText{FR: "Extérieur", EN: "Outdoor"}},
 					{Value: mission.PoolIndoor, Label: mission.LocalizedText{FR: "Intérieur", EN: "Indoor"}},
+					{Value: mission.PoolMotion, Label: mission.LocalizedText{FR: "Mouvements", EN: "Motion"}},
 				},
 			},
 			{
@@ -514,6 +525,12 @@ func SettingsSchemaFunc() SettingsSchema {
 				Label:       mission.LocalizedText{FR: "Démo", EN: "Demo"},
 				Description: mission.LocalizedText{FR: "3 manches en intérieur faciles de 45 secondes.", EN: "3 easy indoor rounds of 45 seconds."},
 				Settings:    demo,
+			},
+			{
+				ID:          PresetMotion,
+				Label:       mission.LocalizedText{FR: "Mouvements", EN: "Motion"},
+				Description: mission.LocalizedText{FR: "4 défis sportifs et gestuels (6-7, jumping jacks, sauts, push-ups) de 60 secondes.", EN: "4 movement challenges (6-7, jumping jacks, jumps, push-ups) of 60 seconds."},
+				Settings:    motion,
 			},
 		},
 	}

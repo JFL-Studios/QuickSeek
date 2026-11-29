@@ -18,10 +18,7 @@ Future<T?> showQsSheet<T>(BuildContext context, {required WidgetBuilder builder}
           Container(
             width: 40,
             height: 4,
-            decoration: BoxDecoration(
-              color: c.kraft,
-              borderRadius: BorderRadius.circular(2),
-            ),
+            decoration: BoxDecoration(color: c.kraft, borderRadius: BorderRadius.circular(2)),
           ),
           const SizedBox(height: QsSpace.xs),
           Flexible(child: builder(ctx)),

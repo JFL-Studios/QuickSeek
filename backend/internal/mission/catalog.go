@@ -17,6 +17,8 @@ const (
 	PoolOutdoor = "outdoor"
 	// PoolIndoor identifies indoor-only or indoor-tagged missions.
 	PoolIndoor = "indoor"
+	// PoolMotion identifies body-movement challenges (Pose Landmarker).
+	PoolMotion = "motion"
 )
 
 //go:embed catalog.json
@@ -135,8 +137,8 @@ func validateMission(m Mission) error {
 	if strings.TrimSpace(m.TargetID) == "" {
 		return errors.New("targetId must be non-empty")
 	}
-	if m.Pool != PoolOutdoor && m.Pool != PoolIndoor {
-		return fmt.Errorf("invalid pool %q (expected outdoor or indoor)", m.Pool)
+	if m.Pool != PoolOutdoor && m.Pool != PoolIndoor && m.Pool != PoolMotion {
+		return fmt.Errorf("invalid pool %q (expected outdoor, indoor, or motion)", m.Pool)
 	}
 	if m.Difficulty < 1 || m.Difficulty > 3 {
 		return fmt.Errorf("difficulty must be in [1, 3], got %d", m.Difficulty)

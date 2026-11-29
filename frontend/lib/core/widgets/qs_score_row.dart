@@ -48,12 +48,7 @@ class QsScoreRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium,
-                ),
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
                 if (detail != null) Text(detail!, style: text.bodySmall),
               ],
             ),

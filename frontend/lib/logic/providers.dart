@@ -5,6 +5,7 @@ import '../core/config.dart';
 import '../data/api/api_client.dart';
 import '../data/completion_queue.dart';
 import '../data/detection/object_detector.dart';
+import '../data/detection/recognition_engine.dart';
 import '../data/detection/simulated_detector.dart';
 import '../data/models/mission.dart';
 import '../data/models/session.dart';
@@ -38,6 +39,14 @@ final apiClientProvider = Provider<ApiClient>(
 
 final objectDetectorProvider = Provider<ObjectDetector>((ref) => const SimulatedDetector());
 
+/// On-device camera + MediaPipe engine (overridden with [LiveRecognitionEngine]
+/// in `main()` on Android & iOS; defaults to [NoopRecognitionEngine] in tests).
+final recognitionEngineProvider = Provider<RecognitionEngine>((ref) {
+  final engine = NoopRecognitionEngine();
+  ref.onDispose(engine.disposeEngine);
+  return engine;
+});
+
 final completionQueueProvider = Provider<CompletionQueue>((ref) {
   final queue = CompletionQueue(
     prefs: ref.watch(sharedPreferencesProvider),
@@ -54,9 +63,7 @@ final sessionControllerProvider = NotifierProvider<SessionController, ActiveSess
   SessionControllerImpl.new,
 );
 
-final gameControllerProvider = NotifierProvider<GameController, GameState?>(
-  GameControllerImpl.new,
-);
+final gameControllerProvider = NotifierProvider<GameController, GameState?>(GameControllerImpl.new);
 
 final missionControllerProvider = NotifierProvider<MissionController, MissionState>(
   MissionControllerImpl.new,

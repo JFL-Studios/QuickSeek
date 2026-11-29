@@ -7,7 +7,9 @@ GameState? reduce(GameState? state, ServerEvent event) {
   if (event is SessionSnapshotEvent) {
     final next = GameState.fromSnapshot(event.snapshot, selfId: state?.myId);
     final sameRound =
-        state != null && state.round?.mission.id != null && state.round?.mission.id == next.round?.mission.id;
+        state != null &&
+        state.round?.mission.id != null &&
+        state.round?.mission.id == next.round?.mission.id;
     return sameRound ? next.copyWith(toasts: state.toasts) : next;
   }
 
@@ -125,12 +127,7 @@ GameState _applyMissionCompleted(GameState state, int seq, MissionCompleted e) {
         detail: e.completionsCount == 1 ? '1 trouvaille' : '${e.completionsCount} trouvailles',
       ),
   ];
-  return state.copyWith(
-    seq: seq,
-    round: updatedRound,
-    players: updatedPlayers,
-    toasts: toasts,
-  );
+  return state.copyWith(seq: seq, round: updatedRound, players: updatedPlayers, toasts: toasts);
 }
 
 GameState _applyRoundEnded(GameState state, int seq, RoundEnded e) {

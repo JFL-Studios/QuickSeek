@@ -24,6 +24,7 @@ String terrainLabel(List<String> pools) => switch (pools) {
   [] => '—',
   ['outdoor'] => 'Extérieur',
   ['indoor'] => 'Intérieur',
+  ['motion'] => 'Mouvements',
   [final other] => other,
   _ => 'Mixte',
 };
@@ -205,10 +206,7 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
             ),
             const SizedBox(width: QsSpace.m),
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text('CAMP DE BASE', style: text.titleLarge),
-              ),
+              child: Semantics(header: true, child: Text('CAMP DE BASE', style: text.titleLarge)),
             ),
           ],
         ),
@@ -252,10 +250,7 @@ class _CodeCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                "CODE DE L'EXPÉDITION",
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
+              Text("CODE DE L'EXPÉDITION", style: Theme.of(context).textTheme.labelSmall),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
@@ -385,9 +380,7 @@ class _StartArea extends StatelessWidget {
             child: Text(
               reason,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: context.qs.beaconText),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.qs.beaconText),
             ),
           ),
         ],

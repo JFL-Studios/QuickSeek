@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,6 +15,13 @@ class CountdownScreen extends ConsumerStatefulWidget {
 
 class _CountdownScreenState extends ConsumerState<CountdownScreen> {
   int? _lastSecond;
+
+  @override
+  void initState() {
+    super.initState();
+    // Preloads MediaPipe recognizers during the countdown for instant start.
+    unawaited(ref.read(recognitionEngineProvider).warmUp());
+  }
 
   void _hapticOnTick(int seconds) {
     if (seconds > 0 && seconds != _lastSecond) {
@@ -36,10 +45,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'DÉPART IMMINENT',
-              style: text.labelSmall?.copyWith(color: c.beaconText),
-            ),
+            Text('DÉPART IMMINENT', style: text.labelSmall?.copyWith(color: c.beaconText)),
             const SizedBox(height: QsSpace.l),
             QsCountdownText(
               target: target,
@@ -55,11 +61,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                   child: Text(
                     label,
                     key: ValueKey(label),
-                    style: QsType.display(
-                      144,
-                      weight: 900,
-                      color: secs <= 1 ? c.beacon : c.forest,
-                    ),
+                    style: QsType.display(144, weight: 900, color: secs <= 1 ? c.beacon : c.forest),
                   ),
                 );
               },
