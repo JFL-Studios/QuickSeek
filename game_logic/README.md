@@ -33,10 +33,10 @@ La partie **commune** aux modules de reconnaissance (objets, mouvements) : ouvri
 
 ### Workspace
 
-Le repo est un [workspace pub](https://dart.dev/tools/pub/workspaces) : le `pubspec.yaml` racine liste tous les packages, et un seul `pubspec.lock` (à la racine, versionné) fixe les versions pour tout le monde. Après un `git pull` :
+Le dépôt `QuickSeek` est un [workspace pub](https://dart.dev/tools/pub/workspaces) unifié : le `pubspec.yaml` à la racine du dépôt (`QuickSeek/pubspec.yaml`) liste `frontend/` et tous les packages/apps de `game_logic/`, avec un seul `pubspec.lock` à la racine. Après un `git pull` :
 
 ```bash
-flutter pub get   # depuis la racine
+flutter pub get   # depuis la racine QuickSeek/
 ```
 
 Pour ajouter un package ou l'application au workspace :

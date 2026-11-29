@@ -39,7 +39,7 @@ Le serveur ne stocke que le SHA-256 du jeton. Pour revenir après une coupure, l
 | `SESSION_FINISHED` | 409 | Partie terminée |
 | `INVALID_STATE` | 409 | Action interdite dans l'état courant |
 | `NOT_ENOUGH_PLAYERS` | 409 | Moins de `minPlayers` joueurs actifs |
-| `NOT_ENOUGH_MISSIONS` | 409 | Pas assez d'objets pour `roundCount` sans répétition |
+| `NOT_ENOUGH_MISSIONS` | 409 | Pas assez de missions pour `roundCount` sans répétition |
 | `ROUND_NOT_ACTIVE` | 409 | Aucune manche en cours |
 | `MISSION_MISMATCH` | 409 | `missionId` ≠ mission de la manche courante |
 | `WRONG_CLASS` | 422 | `detectedClass` ne correspond pas à la mission |
@@ -108,28 +108,27 @@ En partie, il reste au classement (statut `left`/`kicked`) et son pseudo reste r
 
 ### Paramètres (`PATCH /settings`)
 
-Mise à jour partielle, tout ou rien. Option `"preset": "classic" | "quick" | "demo"` appliquée en premier, puis les autres champs.
+Mise à jour partielle, tout ou rien. Option `"preset": "classic" | "quick" | "demo" | "motion"` appliquée en premier, puis les autres champs.
 Réponse : `{ "settings": Settings }` + événement `settings_updated`.
 
 | Clé | Type | Défaut | Bornes |
 | --- | --- | --- | --- |
 | `roundCount` | int | 5 | 1–20 |
 | `roundDurationSec` | int | 120 | 15–900 |
-| `intermissionSec` | int | 10 | 3–60 |
+| `intermissionSec` | int | 5 | 3–60 |
 | `countdownSec` | int | 3 | 0–10 |
 | `minPlayers` | int | 1 | 1–`maxPlayers` |
 | `maxPlayers` | int | 12 | 1–50, ≥ joueurs actifs |
 | `allowLateJoin` | bool | true | |
-| `scoringMode` | enum | `ranked` | `ranked`, `first_only`, `time_based` |
+| `scoringMode` | enum | `ranked` | `ranked` seulement (toujours présent dans la réponse ; absent du schéma) |
 | `pointsByRank` | int[] | [100, 75, 50] | 1–5 valeurs, 0–1000, décroissantes |
 | `findPoints` | int | 25 | 0–1000 |
-| `maxPoints` | int | 100 | 10–1000 |
 | `endRoundWhenAllFound` | bool | true | |
-| `missionPools` | enum[] | [`outdoor`] | `outdoor`, `indoor` |
+| `missionPools` | enum[] | [`outdoor`] | 1–3 valeurs sans doublon : `outdoor`, `indoor`, `motion` |
 | `maxDifficulty` | int | 3 | 1–3 |
 | `allowRepeatMissions` | bool | false | |
 
-Presets : `classic` (défauts), `quick` (3 manches de 60 s, entracte 5 s), `demo` (`indoor`, 3 manches de 45 s, `maxDifficulty` 1).
+Presets : `classic` (défauts), `quick` (3 manches de 60 s), `demo` (`indoor`, 3 manches de 45 s, `maxDifficulty` 1), `motion` (`motion`, 4 manches de 60 s, entracte 5 s, `maxDifficulty` 3).
 
 `GET /v1/settings/schema` permet de générer l'écran de configuration :
 
@@ -138,16 +137,15 @@ Presets : `classic` (défauts), `quick` (3 manches de 60 s, entracte 5 s), `demo
   "version": 1,
   "settings": [
     { "key": "pointsByRank", "type": "int_list", "label": {"fr":"…","en":"…"}, "description": {"fr":"…","en":"…"},
-      "default": [100,75,50], "min": 0, "max": 1000, "minItems": 1, "maxItems": 5,
-      "visibleWhen": { "scoringMode": ["ranked"] } },
-    { "key": "scoringMode", "type": "enum", "default": "ranked",
-      "options": [ { "value": "ranked", "label": {"fr":"…","en":"…"} } ] }
+      "default": [100,75,50], "min": 0, "max": 1000, "minItems": 1, "maxItems": 5 },
+    { "key": "missionPools", "type": "enum_list", "default": ["outdoor"],
+      "options": [ { "value": "outdoor", "label": {"fr":"…","en":"…"} } ] }
   ],
   "presets": [ { "id": "quick", "label": {"fr":"…","en":"…"}, "description": {"fr":"…","en":"…"}, "settings": { "...": "Settings complets" } } ]
 }
 ```
 
-Types : `int`, `bool`, `enum`, `int_list`, `enum_list`. Un champ avec `visibleWhen` n'est affiché que si les autres champs ont l'une des valeurs listées.
+Types : `int`, `bool`, `enum`, `int_list`, `enum_list`. Un champ avec `visibleWhen` n'est affiché que si les autres champs ont l'une des valeurs listées (aucun réglage actuel n'en a besoin, le client doit quand même le gérer).
 
 ### Valider une mission (`POST /completions`)
 
@@ -167,7 +165,7 @@ Types : `int`, `bool`, `enum`, `int_list`, `enum_list`. Un champ avec `visibleWh
   "totalScore": 175, "missionsFound": 2 }
 ```
 
-Points : `ranked` → `pointsByRank[rank-1]` puis `findPoints` ; `first_only` → `maxPoints` au premier, 0 ensuite (et la manche se termine) ; `time_based` → `max(10, round(maxPoints × restant / durée))`.
+Points (mode unique « Classement », `ranked`) : `pointsByRank[rank-1]` pour les premiers rangs, puis `findPoints`. Les anciens modes `first_only` et `time_based` et le réglage `maxPoints` ont été retirés : un `PATCH` avec un autre `scoringMode` que `ranked` répond `VALIDATION_ERROR` (`field: "scoringMode"`), et `maxPoints` est refusé comme champ inconnu.
 
 ## Objets partagés
 
@@ -178,6 +176,8 @@ Points : `ranked` → `pointsByRank[rank-1]` puis `findPoints` ; `first_only` �
   "label": { "fr": "Panneau stop", "en": "Stop sign" }, "hint": { "fr": "…", "en": "…" },
   "modelClass": "stop sign", "acceptedClasses": ["stop"], "minConfidence": 0.6 }
 ```
+
+- `pool` : `outdoor` (extérieur), `indoor` (intérieur) ou `motion` (défis de mouvements).
 
 **ScoreEntry** (identique partout : snapshot, scoreboard, `scoreboard_updated`, `round_ended`, `game_ended`)
 
@@ -221,7 +221,7 @@ Ordre : score ↓, missions trouvées ↓, temps cumulé ↑, arrivée ↑. Les 
 `lobby → countdown → round_active ⇄ round_results → finished`, plus `closed`.
 
 - `start` (hôte, ≥ `minPlayers`) → `countdown` (direct en `round_active` si `countdownSec = 0`).
-- Fin de manche : temps écoulé (`time_up`), `skip` (`host_skipped`), premier trouvé en `first_only` (`first_found`), tous les joueurs actifs **connectés** ont trouvé (`all_found`, réévalué à chaque validation, départ ou exclusion — jamais sur une simple coupure réseau).
+- Fin de manche : temps écoulé (`time_up`), `skip` (`host_skipped`), tous les joueurs actifs **connectés** ont trouvé (`all_found`, réévalué à chaque validation, départ ou exclusion — jamais sur une simple coupure réseau).
 - Dernière manche : `round_ended` (`nextRoundAt: null`) puis immédiatement `game_ended`, sans entracte.
 - `end` (hôte) → `finished` depuis `countdown`, `round_active` ou `round_results`. `restart` → `lobby`.
 - Hôte déconnecté plus de 3 min en lobby (`LOBBY_HOST_GRACE`) ou plus de 30 s pendant la partie (`HOST_GRACE`) → l'hôte passe au joueur actif connecté arrivé le plus tôt. Hôte qui quitte → transfert immédiat. Un ancien hôte qui revient reste simple joueur.

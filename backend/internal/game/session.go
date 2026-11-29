@@ -1058,9 +1058,7 @@ func (s *Session) completeLocked(cmd CompleteCommand) (CompleteResult, error) {
 		Scoreboard: s.buildScoreboardLocked(),
 	})
 
-	if s.settings.ScoringMode == ScoringFirstOnly {
-		s.endRoundLocked(now, EndReasonFirstFound)
-	} else if s.settings.EndRoundWhenAllFound && s.allConnectedActiveCompletedLocked() {
+	if s.settings.EndRoundWhenAllFound && s.allConnectedActiveCompletedLocked() {
 		s.endRoundLocked(now, EndReasonAllFound)
 	}
 

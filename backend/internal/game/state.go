@@ -41,7 +41,6 @@ type EndReason string
 const (
 	EndReasonTimeUp      EndReason = "time_up"
 	EndReasonHostSkipped EndReason = "host_skipped"
-	EndReasonFirstFound  EndReason = "first_found"
 	EndReasonAllFound    EndReason = "all_found"
 	EndReasonHostEnded   EndReason = "host_ended"
 )

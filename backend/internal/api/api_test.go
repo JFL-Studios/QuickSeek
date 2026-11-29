@@ -82,10 +82,10 @@ func TestHealthDebugSchemaCatalogAndCORS(t *testing.T) {
 		t.Fatalf("debug valid token = %d, want 200", rr.Code)
 	}
 
-	// Schema has presets and visibleWhen; catalog has localized fr/en.
+	// Schema has settings and presets; catalog has localized fr/en.
 	rr = doReq(t, h, http.MethodGet, "/v1/settings/schema", "", nil, nil)
-	if rr.Code != http.StatusOK || !bytes.Contains(rr.Body.Bytes(), []byte(`"visibleWhen"`)) || !bytes.Contains(rr.Body.Bytes(), []byte(`"presets"`)) {
-		t.Fatalf("schema = %d, body missing visibleWhen/presets", rr.Code)
+	if rr.Code != http.StatusOK || !bytes.Contains(rr.Body.Bytes(), []byte(`"settings"`)) || !bytes.Contains(rr.Body.Bytes(), []byte(`"presets"`)) {
+		t.Fatalf("schema = %d, body missing settings/presets", rr.Code)
 	}
 	rr = doReq(t, h, http.MethodGet, "/v1/missions/catalog", "", nil, nil)
 	if rr.Code != http.StatusOK || !bytes.Contains(rr.Body.Bytes(), []byte(`"fr"`)) || !bytes.Contains(rr.Body.Bytes(), []byte(`"en"`)) {

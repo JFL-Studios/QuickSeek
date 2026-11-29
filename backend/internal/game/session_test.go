@@ -239,11 +239,10 @@ func TestCompleteValidationOrderIdempotencySkipEndAndFirstOnly(t *testing.T) {
 	defer func() { _ = mgr.Shutdown(context.Background()) }()
 
 	intP := func(v int) *int { return &v }
-	modeP := func(m ScoringMode) *ScoringMode { return &m }
 	sess, hostRes, _ := mgr.CreateSession(context.Background(), "Host", &SettingsPatch{
-		CountdownSec: intP(0),
-		RoundCount:   intP(3),
-		ScoringMode:  modeP(ScoringFirstOnly),
+		CountdownSec:         intP(0),
+		RoundCount:           intP(3),
+		EndRoundWhenAllFound: boolP(false),
 	})
 	_, p2Res, _ := mgr.Join(context.Background(), sess.Code(), "P2")
 
@@ -351,16 +350,16 @@ func TestCompleteValidationOrderIdempotencySkipEndAndFirstOnly(t *testing.T) {
 		t.Fatalf("expected finished host_ended, got %+v", snap2)
 	}
 
-	// First-only completion on sess ends round 1 immediately with first_found
+	// A ranked completion scores but no longer ends the round on its own.
 	compFirst, err := sess.Complete(context.Background(), CompleteCommand{
 		PlayerToken: p2Res.PlayerToken, MissionID: m.ID, DetectedClass: m.ModelClass, Confidence: m.MinConfidence,
 	})
 	if err != nil || compFirst.TotalScore != 100 {
-		t.Fatalf("first_only Complete: (%+v, %v)", compFirst, err)
+		t.Fatalf("ranked Complete: (%+v, %v)", compFirst, err)
 	}
 	snap, _ = sess.Snapshot(context.Background(), hostRes.PlayerToken)
-	if snap.State != StateRoundResults || snap.Round.EndReason != EndReasonFirstFound {
-		t.Fatalf("expected round_results first_found, got %+v", snap)
+	if snap.State != StateRoundActive {
+		t.Fatalf("expected round still active after one completion, got %+v", snap)
 	}
 	// P2 leaves -> P2 is retained as left; P2 calling Complete/Leave returns ErrPlayerNotActive
 	_ = sess.Leave(context.Background(), p2Res.PlayerToken)

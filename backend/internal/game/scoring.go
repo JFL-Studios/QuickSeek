@@ -2,7 +2,6 @@ package game
 
 import (
 	"cmp"
-	"math"
 	"slices"
 )
 
@@ -17,41 +16,13 @@ type ScoreEntry struct {
 	Status        PlayerStatus `json:"status"`
 }
 
-// ComputePoints calculates points awarded for a completion at the given 1-based rank and elapsedMs.
-func ComputePoints(settings Settings, rank int, elapsedMs int64) int {
-	switch settings.ScoringMode {
-	case ScoringRanked:
-		if rank >= 1 && rank <= len(settings.PointsByRank) {
-			return settings.PointsByRank[rank-1]
-		}
-		return settings.FindPoints
-	case ScoringFirstOnly:
-		if rank == 1 {
-			return settings.MaxPoints
-		}
-		return 0
-	case ScoringTimeBased:
-		durationMs := int64(settings.RoundDurationSec) * 1000
-		if durationMs <= 0 {
-			return 10
-		}
-		if elapsedMs < 0 {
-			elapsedMs = 0
-		}
-		remainingMs := durationMs - elapsedMs
-		if remainingMs < 0 {
-			remainingMs = 0
-		} else if remainingMs > durationMs {
-			remainingMs = durationMs
-		}
-		pts := int(math.Round(float64(settings.MaxPoints) * float64(remainingMs) / float64(durationMs)))
-		if pts < 10 {
-			pts = 10
-		}
-		return pts
-	default:
-		return 0
+// ComputePoints calculates points awarded for a completion at the given 1-based rank.
+// Ranked is the only scoring mode: pointsByRank for the first ranks, findPoints after.
+func ComputePoints(settings Settings, rank int, _ int64) int {
+	if rank >= 1 && rank <= len(settings.PointsByRank) {
+		return settings.PointsByRank[rank-1]
 	}
+	return settings.FindPoints
 }
 
 // BuildScoreboard constructs a sorted leaderboard across all tracked players (including left/kicked).
