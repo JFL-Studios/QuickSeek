@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/detection/object_detector.dart';
 import '../data/models/session.dart';
 import 'game_state.dart';
 
@@ -62,7 +63,7 @@ class MissionState {
 
 /// Submission of the current beacon. Resets when the round changes.
 abstract class MissionController extends Notifier<MissionState> {
-  Future<void> validate();
+  Future<void> validate({DetectionMatch? match});
 }
 
 /// Now on the server's clock (UTC).

@@ -179,10 +179,7 @@ class ResultsScreen extends ConsumerWidget {
                             style: QsType.display(38, weight: 900, color: c.bark),
                           ),
                           const SizedBox(height: QsSpace.xs),
-                          Text(
-                            missionName,
-                            style: text.titleMedium?.copyWith(color: c.muted),
-                          ),
+                          Text(missionName, style: text.titleMedium?.copyWith(color: c.muted)),
                         ],
                       ],
                     ),
@@ -211,7 +208,9 @@ class ResultsScreen extends ConsumerWidget {
                         padding: const EdgeInsets.only(bottom: QsSpace.s),
                         child: QsScoreRow(
                           rank: comp.rank,
-                          name: comp.playerId == game.myId ? '${comp.nickname} (toi)' : comp.nickname,
+                          name: comp.playerId == game.myId
+                              ? '${comp.nickname} (toi)'
+                              : comp.nickname,
                           detail: formatElapsed(comp.elapsedMs),
                           value: '+${comp.points} pts',
                           highlight: comp.playerId == game.myId,

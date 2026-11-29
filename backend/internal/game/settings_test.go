@@ -56,6 +56,18 @@ func TestDefaultSettingsAndPresets(t *testing.T) {
 	if err := demo.ValidateCatalog(cat); err != nil {
 		t.Fatalf("demo preset catalog check: %v", err)
 	}
+
+	motion, ok := SettingsForPreset(PresetMotion)
+	if !ok {
+		t.Fatal("PresetMotion missing")
+	}
+	if motion.RoundCount != 4 || motion.RoundDurationSec != 60 || motion.IntermissionSec != 5 ||
+		motion.MaxDifficulty != 3 || len(motion.MissionPools) != 1 || motion.MissionPools[0] != mission.PoolMotion {
+		t.Fatalf("unexpected motion preset: %+v", motion)
+	}
+	if err := motion.ValidateCatalog(cat); err != nil {
+		t.Fatalf("motion preset catalog check: %v", err)
+	}
 }
 
 func TestApplyPatchBoundsAndAtomicity(t *testing.T) {
@@ -95,10 +107,16 @@ func TestApplyPatchBoundsAndAtomicity(t *testing.T) {
 		{"poolsEmpty", SettingsPatch{MissionPools: &[]string{}}, ErrValidation},
 		{"poolsDuplicate", SettingsPatch{MissionPools: &[]string{"indoor", "indoor"}}, ErrValidation},
 		{"poolsInvalid", SettingsPatch{MissionPools: &[]string{"space"}}, ErrValidation},
+		{"poolsTooMany", SettingsPatch{MissionPools: &[]string{"outdoor", "indoor", "motion", "extra"}}, ErrValidation},
 		{"difficultyHigh", SettingsPatch{MaxDifficulty: intP(4)}, ErrValidation},
 		{
 			"notEnoughMissions",
 			SettingsPatch{MissionPools: &[]string{"outdoor"}, MaxDifficulty: intP(1), RoundCount: intP(5), AllowRepeatMissions: boolP(false)},
+			ErrNotEnoughMissions,
+		},
+		{
+			"notEnoughMissionsMotion",
+			SettingsPatch{Preset: strP("motion"), RoundCount: intP(5), AllowRepeatMissions: boolP(false)},
 			ErrNotEnoughMissions,
 		},
 	}
@@ -152,6 +170,28 @@ func TestApplyPatchBoundsAndAtomicity(t *testing.T) {
 	if next.RoundCount != 4 || next.RoundDurationSec != 60 || next.IntermissionSec != 5 {
 		t.Fatalf("unexpected preset+override result: %+v", next)
 	}
+
+	// Motion preset + all 3 missionPools combined
+	next, err = ApplyPatch(base, SettingsPatch{
+		Preset: strP("motion"),
+	}, 1, cat)
+	if err != nil {
+		t.Fatalf("motion preset patch failed: %v", err)
+	}
+	if next.RoundCount != 4 || next.RoundDurationSec != 60 || next.IntermissionSec != 5 ||
+		next.MaxDifficulty != 3 || len(next.MissionPools) != 1 || next.MissionPools[0] != mission.PoolMotion {
+		t.Fatalf("unexpected motion preset result: %+v", next)
+	}
+
+	next, err = ApplyPatch(base, SettingsPatch{
+		MissionPools: &[]string{mission.PoolOutdoor, mission.PoolIndoor, " Motion "},
+	}, 1, cat)
+	if err != nil {
+		t.Fatalf("3-pool patch failed: %v", err)
+	}
+	if len(next.MissionPools) != 3 || next.MissionPools[2] != mission.PoolMotion {
+		t.Fatalf("unexpected 3-pool MissionPools: %v", next.MissionPools)
+	}
 }
 
 func TestSettingsSchemaFunc(t *testing.T) {
@@ -162,8 +202,20 @@ func TestSettingsSchemaFunc(t *testing.T) {
 	if len(schema.Settings) != 15 {
 		t.Fatalf("len(schema.Settings) = %d, want 15", len(schema.Settings))
 	}
-	if len(schema.Presets) != 3 {
-		t.Fatalf("len(schema.Presets) = %d, want 3", len(schema.Presets))
+	if len(schema.Presets) != 4 {
+		t.Fatalf("len(schema.Presets) = %d, want 4", len(schema.Presets))
+	}
+	presetsByID := make(map[PresetID]PresetDef, len(schema.Presets))
+	for _, p := range schema.Presets {
+		presetsByID[p.ID] = p
+	}
+	for _, wantID := range []PresetID{PresetClassic, PresetQuick, PresetDemo, PresetMotion} {
+		if _, ok := presetsByID[wantID]; !ok {
+			t.Fatalf("missing preset %q in schema.Presets", wantID)
+		}
+	}
+	if got := presetsByID[PresetMotion].Settings; got.RoundCount != 4 || len(got.MissionPools) != 1 || got.MissionPools[0] != mission.PoolMotion {
+		t.Fatalf("unexpected PresetMotion schema settings: %+v", got)
 	}
 
 	byKey := make(map[string]SettingDef, len(schema.Settings))
@@ -182,7 +234,11 @@ func TestSettingsSchemaFunc(t *testing.T) {
 		t.Fatalf("unexpected maxPoints.VisibleWhen: %+v", byKey["maxPoints"].VisibleWhen)
 	}
 	if byKey["missionPools"].MinItems == nil || *byKey["missionPools"].MinItems != 1 ||
-		byKey["missionPools"].MaxItems == nil || *byKey["missionPools"].MaxItems != 2 {
+		byKey["missionPools"].MaxItems == nil || *byKey["missionPools"].MaxItems != 3 {
 		t.Fatalf("unexpected missionPools item bounds: %+v", byKey["missionPools"])
+	}
+	if opts := byKey["missionPools"].Options; len(opts) != 3 ||
+		opts[0].Value != mission.PoolOutdoor || opts[1].Value != mission.PoolIndoor || opts[2].Value != mission.PoolMotion {
+		t.Fatalf("unexpected missionPools options: %+v", opts)
 	}
 }

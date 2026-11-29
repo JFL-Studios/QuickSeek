@@ -103,7 +103,10 @@ class _QsCodeInputState extends State<QsCodeInput> with SingleTickerProviderStat
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: List.generate(Rules.codeLength, (i) {
                 final char = i < code.length ? code[i] : '';
-                final active = focused && (i == code.length || (code.length == Rules.codeLength && i == Rules.codeLength - 1));
+                final active =
+                    focused &&
+                    (i == code.length ||
+                        (code.length == Rules.codeLength && i == Rules.codeLength - 1));
                 final borderColor = widget.hasError
                     ? c.beaconText
                     : active
@@ -111,14 +114,20 @@ class _QsCodeInputState extends State<QsCodeInput> with SingleTickerProviderStat
                     : c.kraft;
                 return Expanded(
                   child: Padding(
-                    padding: EdgeInsets.only(left: i == 0 ? 0 : QsSpace.xs, right: i == Rules.codeLength - 1 ? 0 : QsSpace.xs),
+                    padding: EdgeInsets.only(
+                      left: i == 0 ? 0 : QsSpace.xs,
+                      right: i == Rules.codeLength - 1 ? 0 : QsSpace.xs,
+                    ),
                     child: Container(
                       height: 58,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: c.sand,
                         borderRadius: BorderRadius.circular(QsRadii.small),
-                        border: Border.all(color: borderColor, width: active || widget.hasError ? 2 : 1.5),
+                        border: Border.all(
+                          color: borderColor,
+                          width: active || widget.hasError ? 2 : 1.5,
+                        ),
                       ),
                       child: char.isNotEmpty
                           ? Text(char, style: QsType.display(32, weight: 900, color: c.bark))

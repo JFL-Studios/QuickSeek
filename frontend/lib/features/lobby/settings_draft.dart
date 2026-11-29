@@ -43,8 +43,7 @@ class SettingsDraft {
     final preset = _preset;
     final base = preset == null ? _current : {..._current, ...preset.settings.toJson()};
     final presetChanges =
-        preset != null &&
-        base.entries.any((e) => !_same(e.value, _current[e.key]));
+        preset != null && base.entries.any((e) => !_same(e.value, _current[e.key]));
     final reference = presetChanges ? base : _current;
     return {
       if (presetChanges) 'preset': preset.id,

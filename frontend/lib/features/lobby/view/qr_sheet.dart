@@ -24,12 +24,7 @@ class QrSheet extends ConsumerWidget {
       if (next?.phase != SessionPhase.lobby) closeOwnSheet(context);
     });
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        QsSpace.screen,
-        QsSpace.s,
-        QsSpace.screen,
-        QsSpace.xl,
-      ),
+      padding: const EdgeInsets.fromLTRB(QsSpace.screen, QsSpace.s, QsSpace.screen, QsSpace.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

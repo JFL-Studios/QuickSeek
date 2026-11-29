@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'data/detection/recognition_engine.dart';
 import 'logic/providers.dart';
 
 Future<void> main() async {
@@ -20,11 +21,21 @@ Future<void> main() async {
   });
   final prefs = await SharedPreferences.getInstance();
   final language = PlatformDispatcher.instance.locale.languageCode == 'en' ? 'en' : 'fr';
+  final useLiveCamera =
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
   runApp(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         languageProvider.overrideWith((ref) => language),
+        if (useLiveCamera)
+          recognitionEngineProvider.overrideWith((ref) {
+            final engine = LiveRecognitionEngine();
+            ref.onDispose(engine.disposeEngine);
+            return engine;
+          }),
       ],
       child: const QuickSeekApp(),
     ),

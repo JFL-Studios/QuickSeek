@@ -18,13 +18,12 @@ func TestLoadEmbeddedCatalog(t *testing.T) {
 	}
 
 	all := cat.All()
-	if len(all) != 22 {
-		t.Fatalf("len(All()) = %d, want 22", len(all))
+	if len(all) != 29 {
+		t.Fatalf("len(All()) = %d, want 29", len(all))
 	}
 
 	idRe := regexp.MustCompile(`^m_[A-Z0-9]{8}$`)
 	poolDiffCounts := make(map[string]map[int]int)
-	classes := make(map[string]bool, len(all))
 	ids := make(map[string]bool, len(all))
 	targets := make(map[string]bool, len(all))
 
@@ -56,7 +55,6 @@ func TestLoadEmbeddedCatalog(t *testing.T) {
 			poolDiffCounts[m.Pool] = make(map[int]int)
 		}
 		poolDiffCounts[m.Pool][m.Difficulty]++
-		classes[m.ModelClass] = true
 
 		gotByID, ok := cat.ByID(m.ID)
 		if !ok || gotByID.TargetID != m.TargetID {
@@ -70,21 +68,34 @@ func TestLoadEmbeddedCatalog(t *testing.T) {
 			t.Errorf("outdoor difficulty %d count = %d, want %d", diff, got, want)
 		}
 	}
-	wantIndoor := map[int]int{1: 8, 2: 3, 3: 2}
+	wantIndoor := map[int]int{1: 9, 2: 4, 3: 3}
 	for diff, want := range wantIndoor {
 		if got := poolDiffCounts[mission.PoolIndoor][diff]; got != want {
 			t.Errorf("indoor difficulty %d count = %d, want %d", diff, got, want)
 		}
 	}
-
-	expectedClasses := []string{
-		"bicycle", "car", "stop sign", "traffic light", "bench", "bus", "dog", "fire hydrant", "parking meter",
-		"cup", "bottle", "chair", "laptop", "backpack", "book", "cell phone", "keyboard",
-		"potted plant", "clock", "umbrella", "scissors", "teddy bear",
+	wantMotion := map[int]int{1: 2, 2: 1, 3: 1}
+	for diff, want := range wantMotion {
+		if got := poolDiffCounts[mission.PoolMotion][diff]; got != want {
+			t.Errorf("motion difficulty %d count = %d, want %d", diff, got, want)
+		}
 	}
-	for _, cls := range expectedClasses {
-		if !classes[cls] {
-			t.Errorf("missing expected COCO modelClass %q", cls)
+
+	expectedTargets := []string{
+		// outdoor (9)
+		"bicycle", "car", "stop_sign", "traffic_light", "bench", "bus", "dog", "fire_hydrant", "parking_meter",
+		// indoor (16)
+		"cup", "bottle", "phone", "laptop", "keyboard", "computer_mouse", "book", "backpack", "pen",
+		"wallet", "banana", "fork", "spoon", "scissors", "clock", "potted_plant",
+		// motion (4)
+		"six_seven", "jumping_jacks", "jumps", "push_ups",
+	}
+	if len(expectedTargets) != len(all) {
+		t.Fatalf("len(expectedTargets) = %d, want %d", len(expectedTargets), len(all))
+	}
+	for _, target := range expectedTargets {
+		if !targets[target] {
+			t.Errorf("missing expected targetId %q", target)
 		}
 	}
 }
@@ -211,22 +222,35 @@ func TestFilterCountEligibleAndDefensiveCopies(t *testing.T) {
 	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 3); got != 9 {
 		t.Errorf("classic outdoor diff<=3 count = %d, want 9", got)
 	}
-	if got := cat.CountEligible([]string{mission.PoolIndoor}, 1); got != 8 {
-		t.Errorf("demo indoor diff<=1 count = %d, want 8", got)
+	if got := cat.CountEligible([]string{mission.PoolIndoor}, 1); got != 9 {
+		t.Errorf("demo indoor diff<=1 count = %d, want 9", got)
 	}
 	if got := cat.CountEligible([]string{mission.PoolOutdoor}, 1); got != 2 {
 		t.Errorf("outdoor diff<=1 count = %d, want 2", got)
 	}
-	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor}, 3); got != 22 {
-		t.Errorf("combined count = %d, want 22", got)
+	if got := cat.CountEligible([]string{mission.PoolMotion}, 3); got != 4 {
+		t.Errorf("motion diff<=3 count = %d, want 4", got)
+	}
+	if got := cat.CountEligible([]string{mission.PoolMotion}, 1); got != 2 {
+		t.Errorf("motion diff<=1 count = %d, want 2", got)
+	}
+	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor}, 3); got != 25 {
+		t.Errorf("outdoor+indoor count = %d, want 25", got)
+	}
+	if got := cat.CountEligible([]string{mission.PoolOutdoor, mission.PoolIndoor, mission.PoolMotion}, 3); got != 29 {
+		t.Errorf("all pools count = %d, want 29", got)
 	}
 	if got := cat.CountEligible([]string{}, 3); got != 0 {
 		t.Errorf("empty pools count = %d, want 0", got)
 	}
 
 	filtered := cat.Filter([]string{"  INDOOR "}, 1)
-	if len(filtered) != 8 {
-		t.Fatalf("Filter(indoor, 1) len = %d, want 8", len(filtered))
+	if len(filtered) != 9 {
+		t.Fatalf("Filter(indoor, 1) len = %d, want 9", len(filtered))
+	}
+	motionFiltered := cat.Filter([]string{"  MOTION "}, 3)
+	if len(motionFiltered) != 4 {
+		t.Fatalf("Filter(motion, 3) len = %d, want 4", len(motionFiltered))
 	}
 
 	// Mutating returned slice or AcceptedClasses must not affect catalog.
@@ -275,5 +299,13 @@ func TestNormalizeAndMatchesClass(t *testing.T) {
 	}
 	if !stopSign.MatchesClass("Stop_Sign") || !stopSign.MatchesClass(" stop sign ") {
 		t.Fatal("stop sign should match Stop_Sign and stop sign")
+	}
+
+	sixSeven, ok := cat.ByID("m_M67A1B2C")
+	if !ok {
+		t.Fatal("six_seven mission not found")
+	}
+	if !sixSeven.MatchesClass(" SIX_SEVEN ") || sixSeven.MatchesClass("jumps") {
+		t.Fatal("six_seven should match SIX_SEVEN and reject jumps")
 	}
 }

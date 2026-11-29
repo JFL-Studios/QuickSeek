@@ -29,10 +29,7 @@ class QsAvatar extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-        child: Text(
-          initials(name),
-          style: QsType.display(size * 0.44, weight: 800, color: fg),
-        ),
+        child: Text(initials(name), style: QsType.display(size * 0.44, weight: 800, color: fg)),
       ),
     );
   }

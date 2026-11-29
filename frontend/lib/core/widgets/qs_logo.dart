@@ -43,10 +43,8 @@ class _QsLogoState extends State<QsLogo> with SingleTickerProviderStateMixin {
     if (ctrl == null) return svg;
     return AnimatedBuilder(
       animation: ctrl,
-      builder: (_, child) => Transform.rotate(
-        angle: math.sin(ctrl.value * math.pi * 2) * 0.08,
-        child: child,
-      ),
+      builder: (_, child) =>
+          Transform.rotate(angle: math.sin(ctrl.value * math.pi * 2) * 0.08, child: child),
       child: svg,
     );
   }
