@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import 'frame_hub.dart';
+import 'hold_orientation.dart';
+import 'orientation_guard.dart';
 
 /// La caméra partagée par les modules de reconnaissance.
 ///
@@ -12,7 +15,9 @@ import 'frame_hub.dart';
 ///   correctement configuré pour la reconnaissance ;
 /// - brancher ce contrôleur sur le [hub] ;
 /// - libérer puis recréer la caméra quand l'application passe en arrière-plan
-///   ([pause] / [resume]) ou quand on change de caméra ([open]).
+///   ([pause] / [resume]) ou quand on change de caméra ([open]) ;
+/// - avec [lockedOrientation], suspendre la détection tant que le téléphone
+///   n'est pas tenu dans cette orientation ([isHeldCorrectly]).
 ///
 /// Les modules de reconnaissance ne connaissent que [hub] ; l'interface
 /// n'utilise que [controller] (pour `CameraPreview`).
@@ -20,16 +25,43 @@ import 'frame_hub.dart';
 /// Les opérations sont exécutées l'une après l'autre dans l'ordre d'appel :
 /// des appels rapprochés (cycle de vie, double tap) ne se chevauchent pas.
 class RecognitionCamera {
-  RecognitionCamera({this.resolution = ResolutionPreset.medium});
+  /// [gravitySource] remplace l'accéléromètre dans les tests.
+  RecognitionCamera({
+    this.resolution = ResolutionPreset.medium,
+    this.lockedOrientation,
+    @visibleForTesting Stream<GravityReading> Function()? gravitySource,
+  }) : _guard = switch (lockedOrientation) {
+         null => null,
+         final orientation => OrientationGuard(
+           expected: _holdOrientationOf(orientation),
+           gravity: gravitySource,
+         ),
+       } {
+    _guard?.isHeldCorrectly.addListener(_onHoldChanged);
+  }
 
   /// Résolution demandée. `medium` suffit : les modèles travaillent en
   /// 224 à 320 px, et une image plus petite coûte moins cher à convertir.
   final ResolutionPreset resolution;
 
+  /// Orientation imposée à la caméra, ou `null` pour suivre l'appareil.
+  ///
+  /// **À renseigner si l'interface de l'app est verrouillée** (par exemple
+  /// `DeviceOrientation.portraitUp` avec `SystemChrome.setPreferredOrientations`).
+  /// Sinon, sur iOS, la caméra suit la position physique du téléphone alors
+  /// que l'interface reste en portrait : tenu à l'horizontale, l'aperçu est
+  /// écrasé. Avec le verrouillage, l'aperçu et les images analysées restent
+  /// dans l'orientation de l'interface, comme sur Android.
+  ///
+  /// La détection est alors suspendue tant que le téléphone n'est pas tenu
+  /// dans cette orientation (voir [isHeldCorrectly]).
+  final DeviceOrientation? lockedOrientation;
+
   /// Diffuse les images aux modules. Les inscriptions survivent aux
   /// changements de caméra.
   final FrameHub hub = FrameHub();
 
+  final OrientationGuard? _guard;
   final ValueNotifier<CameraController?> _controller = ValueNotifier(null);
   CameraLensDirection? _requestedLens;
   Future<void> _pending = Future.value();
@@ -40,6 +72,13 @@ class RecognitionCamera {
   /// Il change à chaque [open], [pause] et [resume] : écoutez-le (par exemple
   /// avec un `ValueListenableBuilder`) pour reconstruire `CameraPreview`.
   ValueListenable<CameraController?> get controller => _controller;
+
+  /// `false` quand le téléphone n'est pas tenu dans [lockedOrientation] : les
+  /// images ne sont alors plus transmises aux modules. L'interface doit
+  /// afficher un message (par exemple « Tenez le téléphone à la verticale »).
+  /// Toujours `true` sans [lockedOrientation].
+  ValueListenable<bool> get isHeldCorrectly => _guard?.isHeldCorrectly ?? _alwaysHeldCorrectly;
+  static final _alwaysHeldCorrectly = ValueNotifier(true);
 
   /// La caméra demandée par le dernier [open], conservée pendant une pause.
   CameraLensDirection? get lensDirection => _requestedLens;
@@ -83,6 +122,8 @@ class RecognitionCamera {
     final closing = close();
     _isDisposed = true; // refuse toute nouvelle opération dès maintenant
     await closing;
+    _guard?.isHeldCorrectly.removeListener(_onHoldChanged);
+    await _guard?.dispose();
     _controller.dispose();
   }
 
@@ -96,7 +137,11 @@ class RecognitionCamera {
     );
     try {
       await controller.initialize();
+      if (lockedOrientation case final orientation?) {
+        await controller.lockCaptureOrientation(orientation);
+      }
       await hub.start(controller);
+      _guard?.start();
     } catch (_) {
       await controller.dispose();
       rethrow;
@@ -110,9 +155,18 @@ class RecognitionCamera {
     // Retirer le contrôleur de l'interface avant de le libérer : un
     // CameraPreview construit sur un contrôleur libéré lève une erreur.
     _controller.value = null;
+    await _guard?.stop();
     await hub.stop();
     await controller.dispose();
   }
+
+  void _onHoldChanged() => hub.isSuspended = !isHeldCorrectly.value;
+
+  static HoldOrientation _holdOrientationOf(DeviceOrientation orientation) => switch (orientation) {
+    DeviceOrientation.portraitUp || DeviceOrientation.portraitDown => HoldOrientation.portrait,
+    DeviceOrientation.landscapeLeft ||
+    DeviceOrientation.landscapeRight => HoldOrientation.landscape,
+  };
 
   Future<CameraDescription> _findCamera(CameraLensDirection lens) async {
     final cameras = await availableCameras();

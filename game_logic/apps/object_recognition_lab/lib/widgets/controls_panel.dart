@@ -55,7 +55,10 @@ class _TargetSelector extends StatelessWidget {
     },
     items: [
       for (final object in controller.catalog)
-        DropdownMenuItem(value: object, child: Text('${object.displayName} · ${object.modelId}')),
+        DropdownMenuItem(
+          value: object,
+          child: Text('${object.isEnabled ? '★ ' : ''}${object.displayName} · ${object.modelId}'),
+        ),
     ],
   );
 }

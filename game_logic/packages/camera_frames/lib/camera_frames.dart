@@ -4,6 +4,8 @@
 /// - [FrameHub] : diffuse chaque image aux modules inscrits.
 /// - [FrameConsumer] : interface implémentée par chaque module.
 /// - [CameraFrame] : l'image reçue par les modules.
+/// - [HoldOrientation] : comment le téléphone est tenu (voir
+///   `RecognitionCamera.isHeldCorrectly`).
 ///
 /// Voir le README pour l'intégration complète.
 library;
@@ -16,4 +18,5 @@ export 'package:camera/camera.dart'
 export 'src/camera_frame.dart';
 export 'src/frame_consumer.dart';
 export 'src/frame_hub.dart';
+export 'src/hold_orientation.dart' show GravityReading, HoldOrientation;
 export 'src/recognition_camera.dart';

@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>La caméra sert à tester la reconnaissance d’objets.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Les capteurs de mouvement servent à vérifier que le téléphone est tenu à la verticale.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

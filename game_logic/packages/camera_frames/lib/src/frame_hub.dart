@@ -35,6 +35,11 @@ class FrameHub {
   /// `true` tant qu'un contrôleur alimente le hub.
   bool get isStreaming => _controller != null;
 
+  /// Quand `true`, les images de la caméra sont ignorées sans être converties :
+  /// les modules ne reçoivent plus rien. `RecognitionCamera` s'en sert quand le
+  /// téléphone est mal tenu. [publish] n'est pas concerné.
+  bool isSuspended = false;
+
   bool get hasConsumers => _consumers.isNotEmpty;
 
   /// Inscrit un consommateur. Sans effet s'il est déjà inscrit.
@@ -98,8 +103,9 @@ class FrameHub {
 
   void _onCameraImage(CameraImage image) {
     final controller = _controller;
-    // Sans consommateur, l'image est ignorée avant toute conversion.
-    if (controller == null || _consumers.isEmpty) return;
+    // Sans consommateur, ou détection suspendue : l'image est ignorée avant
+    // toute conversion.
+    if (controller == null || isSuspended || _consumers.isEmpty) return;
     publish(_toFrame(image, controller));
   }
 

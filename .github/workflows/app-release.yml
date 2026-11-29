@@ -1,0 +1,84 @@
+name: Release Android APK
+
+on:
+  push:
+    branches: [prod]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la GitHub Release (ex: latest ou v1.0.0)"
+        required: false
+        default: "latest"
+      api_url:
+        description: "URL du backend intégrée dans l'APK"
+        required: false
+        default: "https://quickseek.fly.dev"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-app
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.38.9"
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build release APK
+        env:
+          API_URL: ${{ inputs.api_url || 'https://quickseek.fly.dev' }}
+        run: |
+          flutter build apk --release --dart-define=API_URL="$API_URL"
+          cp build/app/outputs/flutter-apk/app-release.apk quickseek.apk
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ inputs.api_url || 'https://quickseek.fly.dev' }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SHORT_SHA: ${{ github.sha }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="latest"
+          fi
+
+          # Keep the rolling `latest` tag pointing at the commit just built.
+          if [ "$TAG" = "latest" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -f "$TAG" "$SHORT_SHA"
+            git push origin "refs/tags/$TAG" --force
+          fi
+
+          NOTES=$(printf "APK Android QuickSeek\n\n- Commit : \`%s\`\n- Backend : \`%s\`\n- Installation : télécharge \`quickseek.apk\` sur ton téléphone Android et autorise les sources inconnues." "${SHORT_SHA:0:7}" "$API_URL")
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" quickseek.apk --clobber
+            gh release edit "$TAG" --title "QuickSeek Android ($TAG)" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" quickseek.apk --title "QuickSeek Android ($TAG)" --notes "$NOTES" --latest
+          fi

@@ -38,8 +38,16 @@ final class ObjectCatalog {
   static Future<ObjectCatalog> loadBundled({AssetBundle? bundle}) async =>
       ObjectCatalog.fromJsonString(await (bundle ?? rootBundle).loadString(bundledAssetKey));
 
-  /// Les objets, dans l'ordre du fichier.
+  /// Tous les objets, dans l'ordre du fichier, activés ou non. Le labo s'en
+  /// sert pour les essayer.
   final List<CatalogObject> objects;
+
+  /// La banque d'objets du jeu (`"enabled": true`) : **les seuls à proposer
+  /// dans les défis.**
+  List<CatalogObject> get enabledObjects => [
+    for (final object in objects)
+      if (object.isEnabled) object,
+  ];
 
   /// L'objet [id]. Lève une [ArgumentError] s'il n'existe pas.
   CatalogObject byId(String id) => objects.firstWhere(

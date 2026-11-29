@@ -28,6 +28,17 @@ void main() {
     expect(() => ObjectCatalog([catalogObject(), catalogObject()]), throwsArgumentError);
   });
 
+  test('enabledObjects ne garde que les objets activés, dans l’ordre', () {
+    final catalog = ObjectCatalog([
+      catalogObject(id: 'cup', isEnabled: true),
+      catalogObject(id: 'plate'),
+      catalogObject(id: 'phone', isEnabled: true),
+    ]);
+
+    expect([for (final object in catalog.enabledObjects) object.id], ['cup', 'phone']);
+    expect(catalog.objects, hasLength(3));
+  });
+
   test('byId signale un objet absent', () {
     expect(() => testCatalog().byId('unicorn'), throwsArgumentError);
   });
@@ -45,6 +56,10 @@ void main() {
       cocoModelId: modelLabels('coco.txt'),
       imageNetModelId: modelLabels('imagenet.txt'),
     };
+
+    test('active au moins un objet pour le jeu', () {
+      expect(catalog.enabledObjects, isNotEmpty);
+    });
 
     test('n’utilise que des modèles disponibles par défaut', () {
       expect(defaultRecognitionModels.keys, containsAll(catalog.modelIds));

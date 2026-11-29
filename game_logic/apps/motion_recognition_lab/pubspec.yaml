@@ -1,0 +1,39 @@
+name: motion_recognition_lab
+description: >-
+  Laboratoire de test de la reconnaissance de mouvements QuickSeek. Outil de
+  développement et de calibration : ce n'est pas l'application du jeu.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.44.0"
+
+# Résolu avec le workspace de la racine (voir /pubspec.yaml).
+resolution: workspace
+
+dependencies:
+  camera_frames:
+    path: ../../packages/camera_frames
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  motion_recognition:
+    path: ../../packages/motion_recognition
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # Modèle Pose Landmarker, écrit par `dart run mediapipe_core:bundle_models`.
+    - assets/mediapipe/
+
+# Lu par `dart run mediapipe_core:bundle_models`, lancé depuis ce dossier :
+# télécharge le modèle (SHA-256 vérifié) dans assets/mediapipe/.
+# Les tâches natives, elles, se déclarent dans le pubspec.yaml racine.
+hooks:
+  user_defines:
+    mediapipe_vision:
+      models: [pose_landmarker]

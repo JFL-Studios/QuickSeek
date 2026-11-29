@@ -15,6 +15,9 @@ class LiveResultsPanel extends StatelessWidget {
     if (controller.error case final error?) {
       return Text('Erreur : $error', style: TextStyle(color: Theme.of(context).colorScheme.error));
     }
+    if (!controller.camera.isHeldCorrectly.value) {
+      return const Text('Détection en pause : tenez le téléphone à la verticale.');
+    }
     final progress = controller.lastProgress;
     if (controller.isStarting || progress == null) {
       return const Text('En attente des premiers résultats…');
@@ -30,6 +33,8 @@ class LiveResultsPanel extends StatelessWidget {
           value: progress.confidence,
           threshold: controller.minConfidence,
         ),
+        const SizedBox(height: 8),
+        Text('Maximum observé depuis le démarrage : ${percent(controller.peakConfidence)}'),
         const SizedBox(height: 8),
         _Gauge(label: 'Stabilité', value: progress.stability),
         const SizedBox(height: 8),

@@ -4,7 +4,9 @@
 |---|---|
 | [`camera_frames`](#camera_frames) | Caméra partagée : ouverture, cycle de vie, diffusion des images aux modules |
 | [`object_recognition`](#object_recognition) | Défis « trouve l'objet » : catalogue, modèles COCO et ImageNet, validation |
-| [`apps/object_recognition_lab`](#laboratoire-de-reconnaissance-dobjets) | App de test sur téléphone (outil de développement, pas le jeu) |
+| [`motion_recognition`](#motion_recognition) | Défis de mouvements (Pose) : squelette 33 points, détecteurs sportifs/gestuels, overlay |
+| [`apps/object_recognition_lab`](#laboratoire-de-reconnaissance-dobjets) | App de test objets sur téléphone (outil de développement, pas le jeu) |
+| [`apps/motion_recognition_lab`](#laboratoire-de-reconnaissance-de-mouvements) | App de test et calibration mouvements sur téléphone (outil de développement) |
 
 # camera_frames
 
@@ -22,7 +24,7 @@ La partie **commune** aux modules de reconnaissance (objets, mouvements) : ouvri
 
 | Classe | Utilisée par | Rôle |
 |---|---|---|
-| `RecognitionCamera` | l'application | Ouvre, change et libère la caméra. Expose le `CameraController` pour l'aperçu. |
+| `RecognitionCamera` | l'application | Ouvre, change et libère la caméra. Expose le `CameraController` pour l'aperçu et `isHeldCorrectly` pour savoir si le téléphone est bien tenu. |
 | `FrameHub` | l'application, via `camera.hub` | Inscrit ou retire les modules du défi en cours. |
 | `FrameConsumer` | chaque module | Interface : une méthode, `addFrame(CameraFrame)`. |
 | `CameraFrame` | chaque module | L'image, avec sa rotation, son effet miroir, son horodatage et `toVisionImage()`. |
@@ -49,7 +51,7 @@ dependencies:
     path: ../packages/camera_frames   # chemin relatif à ce pubspec
 ```
 
-Le package dépend de `camera: ^0.12.2` et `mediapipe_vision: ^0.5.0`. Grâce au workspace, tous les modules utilisent **forcément les mêmes versions**. Les types utiles du plugin `camera` (`CameraPreview`, `CameraController`, `CameraLensDirection`, `ResolutionPreset`, `CameraException`) sont réexportés : `import 'package:camera_frames/camera_frames.dart';` suffit.
+Le package dépend de `camera: ^0.12.2`, `mediapipe_vision: ^0.5.0` et `sensors_plus: ^7.1.1`. Grâce au workspace, tous les modules utilisent **forcément les mêmes versions**. Les types utiles du plugin `camera` (`CameraPreview`, `CameraController`, `CameraLensDirection`, `ResolutionPreset`, `CameraException`) sont réexportés : `import 'package:camera_frames/camera_frames.dart';` suffit.
 
 ### Configuration des plateformes (dans l'application)
 
@@ -57,6 +59,9 @@ Le package dépend de `camera: ^0.12.2` et `mediapipe_vision: ^0.5.0`. Grâce au
   ```xml
   <key>NSCameraUsageDescription</key>
   <string>La caméra sert à valider les défis.</string>
+  <!-- Obligatoire avec lockedOrientation (accéléromètre via sensors_plus), sinon l'app plante. -->
+  <key>NSMotionUsageDescription</key>
+  <string>Les capteurs de mouvement servent à vérifier que le téléphone est tenu à la verticale.</string>
   ```
 - **Android** : `minSdk = 28` dans `android/app/build.gradle(.kts)`, car `mediapipe_vision` l'exige. La permission `CAMERA` est déclarée par le plugin `camera` lui-même.
 - **Modèles MediaPipe** : chaque module documente les modèles qu'il ajoute sous `hooks.user_defines.mediapipe_vision.models`.
@@ -65,7 +70,8 @@ Le package dépend de `camera: ^0.12.2` et `mediapipe_vision: ^0.5.0`. Grâce au
 
 ```dart
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
-  final camera = RecognitionCamera(); // ResolutionPreset.medium par défaut
+  // Si l'app est verrouillée en portrait, verrouillez aussi la caméra (voir plus bas).
+  final camera = RecognitionCamera(lockedOrientation: DeviceOrientation.portraitUp);
 
   @override
   void initState() {
@@ -154,16 +160,33 @@ Règles :
 | | iOS | Android |
 |---|---|---|
 | Format | BGRA, transmis sans conversion | NV21, converti en RGB en Dart (sur l'isolate principal) |
-| Rotation | 0 : `camera_avfoundation` oriente déjà la connexion vidéo | Calculée à partir de `sensorOrientation` et de l'orientation de l'appareil |
+| Rotation | 0 : `camera_avfoundation` oriente déjà la connexion vidéo selon la position physique du téléphone | Calculée à partir de `sensorOrientation` et de l'orientation **de l'interface** (c'est ce que fournit `camera_android_camerax`) |
 | Miroir | Caméra avant inversée | Jamais inversée |
 
 Ces règles ont été déduites du code source de `camera_avfoundation` 0.11.1 et de `camera_android_camerax` 0.7.6+2.
+
+**Si l'interface de l'app est verrouillée en orientation** (`SystemChrome.setPreferredOrientations`), passez la même orientation à `RecognitionCamera(lockedOrientation: …)`. Sinon, sur iOS, la caméra suit la position physique du téléphone alors que l'interface ne bouge pas : tenu à l'horizontale, l'aperçu est écrasé. Ce problème a été constaté sur iPhone. Avec le verrouillage, l'aperçu et les images analysées restent dans l'orientation de l'interface, sur iOS comme sur Android.
+
+**Téléphone mal tenu.** Dans une app verrouillée en portrait, un téléphone tenu à l'horizontale enverrait au modèle des images couchées, et la reconnaissance se tromperait. Avec `lockedOrientation`, `RecognitionCamera` lit donc l'accéléromètre (`sensors_plus`) :
+- quand le téléphone n'est pas tenu dans l'orientation verrouillée, **`camera.isHeldCorrectly` passe à `false` et les images ne sont plus transmises aux modules**. La détection est suspendue, sans faux résultat ;
+- **l'interface doit alors afficher un message** au joueur, par exemple « Tenez le téléphone à la verticale ». Le labo le fait avec `HoldUprightBanner` ;
+- **la détection reprend d'elle-même** quand le téléphone est redressé.
+
+```dart
+ValueListenableBuilder(
+  valueListenable: camera.isHeldCorrectly,
+  builder: (context, isHeldCorrectly, _) =>
+      isHeldCorrectly ? const SizedBox.shrink() : const Text('Tenez le téléphone à la verticale'),
+)
+```
+
+**Les seuils de bascule** : la détection est suspendue au-delà d'environ 56° d'inclinaison, et reprend en dessous d'environ 34°, pour ne pas clignoter autour de 45°. Téléphone posé à plat, l'état ne change pas. Le capteur n'est lu que lorsque la caméra est ouverte. Sans `lockedOrientation`, `isHeldCorrectly` vaut toujours `true`.
 
 ## État de validation
 
 | Élément | État |
 |---|---|
-| Logique (conversion, rotation, diffusion, cycle de vie) | 42 tests unitaires, avec une caméra simulée |
+| Logique (conversion, rotation, diffusion, cycle de vie, tenue du téléphone) | 57 tests unitaires, avec une caméra et un accéléromètre simulés |
 | Analyse statique | Aucun avertissement |
 | iPhone physique | **À valider** : orientation, miroir, fréquence d'images |
 | Android physique | **À valider** : orientation, miroir, coût de la conversion NV21 |
@@ -182,6 +205,8 @@ packages/camera_frames/
     src/
       recognition_camera.dart         cycle de vie du CameraController
       frame_hub.dart                  diffusion des images aux consommateurs
+      orientation_guard.dart          lecture de l'accéléromètre (téléphone bien tenu ?)
+      hold_orientation.dart           portrait ou paysage, d'après la gravité (logique pure)
       frame_consumer.dart             interface des modules
       camera_frame.dart               image neutre + conversion VisionImage
       camera_image_adapter.dart       CameraImage (plugin) → CameraFrame     (interne)
@@ -206,6 +231,7 @@ packages/camera_frames/
 dart analyze                                          # tout le repo, depuis la racine
 (cd packages/camera_frames && flutter test)           # tests de chaque package
 (cd packages/object_recognition && flutter test)
+(cd packages/motion_recognition && flutter test)
 ```
 
 # object_recognition
@@ -255,7 +281,7 @@ await recognizer.stopChallenge();
 await recognizer.dispose();
 ```
 
-- **`recognizer.catalog.objects`** donne la liste des objets qu'on peut demander, avec `id` et `displayName`. C'est là que le jeu tire les défis au hasard.
+- **`recognizer.catalog.enabledObjects`** donne la banque d'objets du jeu, avec `id` et `displayName`. C'est là que le jeu tire les défis au hasard. N'utilisez pas `catalog.objects` pour le jeu : cette liste contient aussi les objets désactivés, qui ne servent qu'à faire des essais dans le labo.
 - **Un défi se termine de lui-même** après `ObjectRecognized`. Il ignore ensuite les images, mais il faut quand même le retirer du hub.
 - **Démarrer un défi arrête le précédent.** Si les deux défis utilisent le même modèle, il n'est pas rechargé.
 
@@ -322,9 +348,12 @@ Le fichier `packages/object_recognition/assets/object_catalog.json` contient 63 
   "model": "imagenet",
   "labels": ["sunglasses", "sunglass"],
   "minConfidence": 0.35,
+  "enabled": true,
   "note": "facultatif : limites connues, calibrage…"
 }
 ```
+
+`enabled` est facultatif et vaut `false` par défaut. **Seuls les objets `"enabled": true` sont proposés au jeu** (`catalog.enabledObjects`).
 
 **Ajouter un objet ne demande aucun code :**
 1. Cherchez le label exact dans `model_labels/coco.txt` ou `model_labels/imagenet.txt`. Si le même objet correspond à plusieurs labels, mettez-les tous.
@@ -333,7 +362,25 @@ Le fichier `packages/object_recognition/assets/object_catalog.json` contient 63 
 
 Les clés inconnues sont refusées, pour qu'une faute de frappe comme `minConfidance` ne passe pas inaperçue.
 
-**Les seuils sont provisoires** : 0,5 pour COCO, 0,35 pour ImageNet. Ils doivent être calibrés objet par objet sur un vrai téléphone.
+**Les seuils non calibrés sont provisoires** : 0,5 pour COCO, 0,35 pour ImageNet.
+
+## La banque d'objets du jeu
+
+Pour la démo, **20 objets sont activés**. Ils ont été choisis parce qu'ils sont faciles à trouver, assez distincts les uns des autres, et désignés par un label exact du modèle :
+
+| Groupe | Objets |
+|---|---|
+| Bureau | Téléphone, Souris d'ordinateur, Clavier, Ordinateur portable, Télécommande, Stylo, Livre |
+| Accessoires | Lunettes de soleil, Portefeuille, Sac à dos, Chaussure, Chaussette, Parapluie |
+| Cuisine | Tasse, Gourde, Bouteille, Banane |
+| COCO | Fourchette, Cuillère, Ciseaux |
+
+Les premiers essais sur iPhone sont concluants avec ImageNet. Les seuils restent ceux par défaut : 0,35 pour ImageNet, 0,5 pour COCO. Avec la règle de stabilité (3 sur 5), un faux positif isolé ne suffit pas à valider un défi.
+
+- **Ajouter ou retirer un objet du jeu** : passez son `enabled` à `true` ou `false` dans le catalogue.
+- **Vérifier un objet avant de l'activer** : sélectionnez-le dans le labo (les objets activés ont un ★), montrez-le et vérifiez qu'il est reconnu. Montrez aussi un objet qui lui ressemble et vérifiez qu'il ne l'est pas.
+- **Si un objet est mal reconnu** : le *maximum observé* du labo aide à choisir un autre `minConfidence`. Par exemple, montez le seuil si un objet voisin valide le défi à tort.
+- **Confusions testées sur iPhone** : Clavier et Ordinateur portable (un portable ouvert contient un clavier), Tasse et boîte de jus, Gourde et Bouteille. À refaire si on change un seuil.
 
 ## Ajouter un modèle
 
@@ -347,11 +394,13 @@ Le service, la validation et le défi ne changent pas.
 
 | Élément | État |
 |---|---|
-| Catalogue, validation, défi, service, conversion des résultats, zone d'analyse | 60 tests unitaires, avec un modèle simulé |
+| Catalogue, validation, défi, service, conversion des résultats, zone d'analyse | 65 tests unitaires, avec un modèle simulé |
 | Labels du catalogue | Vérifiés automatiquement contre les listes des modèles |
 | Exécution réelle de MediaPipe sur iPhone | Fonctionne (premier essai dans le labo) |
 | Exécution réelle de MediaPipe sur Android | **À valider** |
-| Seuils de confiance, règle de stabilité, temps d'analyse | **À calibrer sur appareil** |
+| Seuils de confiance, règle de stabilité | Valeurs par défaut, essais concluants sur iPhone |
+| Confusions Clavier/Portable, Tasse/boîte de jus, Gourde/Bouteille | Testées sur iPhone |
+| Temps d'analyse (iPhone, `--profile`) | 17 ms par image |
 
 ## Organisation du code
 
@@ -384,7 +433,8 @@ packages/object_recognition/
 
 L'écran affiche :
 - l'aperçu de la caméra, avec un bouton pour basculer entre avant et arrière ;
-- un sélecteur parmi les 63 objets du catalogue, avec le modèle utilisé ;
+- le **maximum observé** pour l'objet cherché depuis le dernier *Recommencer*, utile pour ajuster un seuil ;
+- un sélecteur parmi les 63 objets du catalogue, avec le modèle utilisé (★ = objet de la banque du jeu) ;
 - pour un objet ImageNet, le cadre de la zone analysée, que l'objet doit remplir ;
 - le seuil de confiance, modifiable sans toucher au catalogue, et le seuil du catalogue pour comparer ;
 - la règle de validation (« 3 sur 5 »), modifiable ;
@@ -413,5 +463,150 @@ flutter run -d <iphone>        # `flutter devices` liste les appareils
 
 ## Lancer sur Android
 
-Même chose avec `flutter run -d <android>`. `minSdk` est fixé à 28, car `mediapipe_vision` l'exige.
+Il faut un téléphone sous **Android 9 ou plus** : `minSdk` est fixé à 28, car `mediapipe_vision` l'exige. L'APK compile et contient les bibliothèques MediaPipe (arm64, armv7, x86_64), les modèles et le catalogue.
+
+1. Sur le téléphone, activez les **options pour les développeurs** : Paramètres → À propos du téléphone → touchez 7 fois *Numéro de build*.
+2. Dans Paramètres → Options pour les développeurs, activez le **débogage USB**.
+3. Branchez le téléphone en USB et acceptez la demande d'autorisation du Mac.
+4. Vérifiez qu'il apparaît avec `flutter devices`, puis lancez `flutter run -d <id>` depuis `apps/object_recognition_lab`, ou `flutter run --profile -d <id>` pour mesurer la vitesse.
+
+**À vérifier en priorité sur Android :**
+
+| Vérification | Comment | Si ça ne va pas |
+|---|---|---|
+| Orientation des images | Montrez un objet bien reconnu sur iPhone (Tasse, Bouteille) : les scores doivent être comparables. | Des scores très bas ou des labels incohérents indiquent probablement une rotation fausse (`frame_orientation.dart`). |
+| Coût de la conversion NV21 → RGB | Temps d'analyse moyen en `--profile`. Sur iPhone, il est de 17 ms, sans conversion. | Au-delà d'environ 60 ms, passez à `RecognitionCamera(resolution: ResolutionPreset.low)`. |
+| Caméra avant | Bouton *Changer de caméra*, puis un objet. | — |
+| Cycle de vie | Mettre l'app en arrière-plan, puis revenir : l'aperçu et les résultats doivent reprendre. | — |
+| Objets COCO | Fourchette ou Cuillère, n'importe où dans l'image. | — |
+
+# motion_recognition
+
+Le module des défis de mouvements (sportifs et gestuels), basé sur **MediaPipe Pose Landmarker** (33 points). Il reçoit les images de `camera_frames`, transforme les landmarks dans le repère de l'aperçu, compte les répétitions via un détecteur de mouvement et signale au jeu quand le défi est accompli (avec `completedReps`, `basePoints` et `elapsed`).
+
+```
+MotionRecognizer ── startChallenge('jumping_jacks') ──► MotionChallenge (FrameConsumer)
+   │ charge PoseLandmarker une fois                        │ images ──► PoseModel (MediaPipePoseModel)
+   │                                                       │ landmarks ──► PoseTransform (repère aperçu)
+   └ MotionCatalog (4 mouvements + extensible)             │ poses ──► MotionDetector (répétitions)
+                                                           └ events : MotionChallengeProgress…, puis MotionCompleted
+```
+
+| Classe | Rôle |
+|---|---|
+| `MotionRecognizer` | Point d'entrée. Expose `catalog`, démarre un défi à la fois et réutilise la tâche `PoseLandmarker`. |
+| `MotionChallenge` | Un défi en cours (`FrameConsumer`). S'inscrit sur `camera.hub` et publie des `events`. |
+| `MotionCatalog`, `MotionDefinition` | Catalogue des mouvements : `id`, `displayName`, `defaultReps`, `basePoints`, fabrique de détecteur. |
+| `MotionDetector`, `MotionStep` | Interface pure Dart pour détecter un mouvement (sans caméra ni MediaPipe). |
+| `PoseTransform`, `PoseTransformConfig` | Transformation unique des coordonnées (quarts de tour + miroir), calibrable à chaud. |
+| `PoseOverlay` | Widget / `CustomPainter` qui superpose les 35 os et 33 points dans le `Stack` de l'aperçu. |
+
+## Utilisation côté application
+
+```dart
+final recognizer = await MotionRecognizer.create(
+  transformConfig: const PoseTransformConfig(lensDirection: CameraLensDirection.front),
+);
+
+// Pendant le décompte de la manche (facultatif : évite le délai ~0,4 s de chargement).
+await recognizer.prepare();
+
+final challenge = await recognizer.startChallenge(
+  DefaultMotionIds.jumpingJacks,
+  targetReps: 5, // facultatif : remplace defaultReps
+);
+camera.hub.addConsumer(challenge);
+
+challenge.events.listen((event) {
+  switch (event) {
+    case MotionChallengeProgress(:final completedReps, :final targetReps, :final pose):
+      // compteur, jauge (event.progress) et squelette (PoseOverlay(pose: pose))
+    case MotionCompleted(:final target, :final completedReps, :final basePoints, :final elapsed):
+      // défi réussi : le jeu attribue les points (basePoints + bonus de rapidité selon elapsed)
+  }
+});
+
+// Fin de manche
+camera.hub.removeConsumer(challenge);
+await recognizer.stopChallenge();
+
+// Fin de partie
+await recognizer.dispose();
+```
+
+## Mouvements inclus et ajout d'un nouveau mouvement
+
+Catalogue par défaut (`MotionCatalog.defaults()`) :
+
+| Id | Mouvement | Répétitions par défaut | Points de base | Critère principal |
+|---|---|---|---|---|
+| `jumping_jacks` | Jumping jacks | 5 | 100 | Bras levés + jambes écartées ↔ bras bas + jambes rapprochées |
+| `jumps` | Sauts | 5 | 100 | Élévation verticale du torse au-dessus d'une ligne de base calibrée |
+| `push_ups` | Push-ups | 5 | 150 | Angle des coudes (bras tendus → fléchis → tendus), profil ou 3/4 |
+| `six_seven` | Mouvement 6-7 | 6 | 80 | Alternance haut/bas des poignets gauche et droit devant le torse |
+
+**Ajouter un nouveau mouvement** ne demande aucune modification du service ni de MediaPipe :
+
+1. Implémenter `MotionDetector` (logique pure sur les 33 points orientés « tête en haut » de `PoseFrame.landmarks`).
+2. Ajouter une `MotionDefinition` via `MotionCatalog.defaults().withAdded([...])` et passer ce catalogue à `MotionRecognizer.create(catalog: ...)`.
+
+## Configuration dans l'application
+
+- **Racine du workspace** (`pubspec.yaml`) : `pose_landmarker` dans `hooks.user_defines.mediapipe_vision.tasks` (déjà ajouté).
+- **Application** (`pubspec.yaml`) : `models: [pose_landmarker]` et `flutter.assets: [assets/mediapipe/]`, puis `dart run mediapipe_core:bundle_models` depuis le dossier de l'app.
+- **Délégué Android** : CPU uniquement (Pose Landmarker n'a pas de support GPU sur Android avec MediaPipe 1.2.3).
+
+> **Note sur le miroir (`camera_frames`, règle 4)** : sur Android caméra avant, `frame.isMirrored` vaut `false` (le flux capteur n'est pas inversé) alors que `CameraPreview` est affiché en miroir. `PoseTransform.forFrame` applique donc `mirror = (lensDirection == front) XOR frame.isMirrored` (vrai sur Android avant, faux sur iOS avant). À confirmer sur iPhone, et le repère exact quand `rotationDegrees != 0` est envoyé à MediaPipe reste à trancher sur appareil via le labo.
+
+## État de validation
+
+| Élément | État |
+|---|---|
+| Transformation 4 rotations × miroir, détecteurs, catalogue, défi, service, overlay | 46 tests unitaires sans caméra (`flutter test`) |
+| Pose Landmarker sur Pixel 9 Pro (`apps/motion_recognition_lab`, mode `auto`, NV21) | Validé (correctif de troncature NV21 dans `camera_frames` inclus) |
+| Exécution réelle et miroir sur iPhone | **À valider** |
+
+## Organisation du code
+
+```
+packages/motion_recognition/
+  lib/
+    motion_recognition.dart             API publique (seuls exports)
+    src/
+      motion_recognizer.dart            service principal (opérations sérialisées)
+      catalog/
+        motion_definition.dart          métadonnées et fabrique d'un mouvement
+        motion_catalog.dart             registre extensible (4 mouvements par défaut)
+      challenge/
+        motion_challenge.dart           défi en cours (FrameConsumer)
+        motion_challenge_event.dart     MotionChallengeProgress, MotionCompleted
+      detectors/
+        motion_detector.dart            interface pure MotionDetector et MotionStep
+        pose_geometry.dart              indices MediaPipe, angles, échelle du torse
+        jumping_jacks_detector.dart     détecteur jumping jacks
+        jumps_detector.dart             détecteur sauts
+        push_ups_detector.dart          détecteur push-ups
+        six_seven_detector.dart         détecteur geste 6-7
+      models/
+        pose_model.dart                 interface commune des modèles de pose
+        pose_frame.dart                 points aperçu + bruts + métadonnées
+        pose_transform.dart             rotation par quarts de tour + miroir
+        pose_analysis_timer.dart        mesure du temps d'analyse
+        mediapipe_pose_model.dart       adaptateur PoseLandmarker liveStream
+      widgets/
+        pose_overlay.dart               superposition du squelette (35 os, 33 points)
+  test/
+    src/                                tests unitaires miroir de lib/src
+    support/                            faux modèle et générateurs de poses de test
+```
+
+# Laboratoire de reconnaissance de mouvements
+
+`apps/motion_recognition_lab` permet de tester les défis de mouvements et de **calibrer en direct** l'orientation et le miroir sur chaque téléphone.
+
+```bash
+cd game_logic && flutter pub get
+cd apps/motion_recognition_lab && dart run mediapipe_core:bundle_models
+flutter run --release -d <android>
+```
 
