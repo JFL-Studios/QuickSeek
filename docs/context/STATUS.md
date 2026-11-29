@@ -39,6 +39,7 @@ Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md
 - **Couche logique (`lib/logic/`)** : fonction pure `reduce`, `SessionControllerImpl`, `GameControllerImpl`, `MissionControllerImpl`, raccordement complet de `providers.dart`.
 - **Écrans de jeu manquants** : `CountdownScreen`, `MissionScreen` (phase 1 sans caméra, verrou 1 s `TOO_FAST`, menu « Plus »), `ResultsScreen` (variantes Trouvée & Fin de balise), `SummitScreen` (podium montagnes, cartes stats `fastestFind` et `stats.players`).
 - **Qualité** : nettoyage des imports redondants, ajout des tests (`reduce_test.dart`, `data_layer_test.dart`, `screens_test.dart`). `flutter analyze` = 0 problème, `flutter test` = 13/13 verts.
+- **CD Android** : ajout de `.github/workflows/app-release.yml` publiant automatiquement `quickseek.apk` sur GitHub Releases (push sur `prod`, tags `v*`, ou lancement manuel).
 
 ### 2026-11-29 — Session claude.ai (conception + backend)
 

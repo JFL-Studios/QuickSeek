@@ -104,13 +104,19 @@ go run ./cmd/fakeplayer -url https://quickseek.fly.dev -code K7QF3X -bots 3
 
 ---
 
-### Méthode 2 — Construire et installer un APK (pratique pour partager aux coéquipiers / jury)
+### Méthode 2 — Télécharger ou construire un APK (pratique pour partager aux coéquipiers / jury)
+
+**Option automatique (GitHub Releases)** — à chaque push sur `prod`, tag `v*`, ou lancement manuel du workflow **Release Android APK** (`.github/workflows/app-release.yml`), l'APK est compilé et publié automatiquement sur GitHub Releases à une URL fixe :
+
+- `https://github.com/jayson-poirier/QuickSeek/releases/latest/download/quickseek.apk`
+
+**Option manuelle en local** :
 
 ```powershell
 cd frontend
 flutter build apk --release --dart-define=API_URL=https://quickseek.fly.dev
 ```
 
-- L'APK généré se trouve dans : `frontend/build/app/outputs/flutter-apk/app-release.apk` (il est aussi produit automatiquement en artefact `quickseek-apk` par le workflow GitHub Actions `.github/workflows/app-ci.yml`).
-- Copie le fichier `.apk` sur ton téléphone Android (USB, Drive, Discord, etc.), ouvre-le et autorise l'installation depuis des sources inconnues.
+- L'APK généré se trouve dans : `frontend/build/app/outputs/flutter-apk/app-release.apk` (il est aussi produit en artefact `quickseek-apk` sur chaque PR par `.github/workflows/app-ci.yml`).
+- Ouvre le fichier `.apk` sur ton téléphone Android et autorise l'installation depuis des sources inconnues.
 - **Important** : en mode `--release`, Android bloque le HTTP non chiffré — utilise toujours une URL `https://...` (ex. `https://quickseek.fly.dev`).
