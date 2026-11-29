@@ -1,4 +1,5 @@
 import '../data/models/server_event.dart';
+import '../l10n/strings.dart';
 import '../data/models/session.dart';
 import 'game_state.dart';
 
@@ -123,8 +124,8 @@ GameState _applyMissionCompleted(GameState state, int seq, MissionCompleted e) {
     if (comp.playerId != state.myId)
       GameToast(
         id: '$seq-${comp.playerId}',
-        message: '${comp.nickname} a trouvé la balise !',
-        detail: e.completionsCount == 1 ? '1 trouvaille' : '${e.completionsCount} trouvailles',
+        message: S.current.completedToast(comp.nickname),
+        detail: S.current.completions(e.completionsCount),
       ),
   ];
   return state.copyWith(seq: seq, round: updatedRound, players: updatedPlayers, toasts: toasts);

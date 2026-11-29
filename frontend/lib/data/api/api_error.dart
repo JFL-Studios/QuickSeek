@@ -1,3 +1,5 @@
+import '../../l10n/strings.dart';
+
 enum ApiErrorCode {
   validationError('VALIDATION_ERROR'),
   unauthorized('UNAUTHORIZED'),
@@ -60,29 +62,30 @@ class ApiException implements Exception {
   bool get isTransient =>
       const {ApiErrorCode.network, ApiErrorCode.timeout, ApiErrorCode.internal}.contains(code);
 
-  /// Player-facing French text.
-  String get userMessage => switch (code) {
-    ApiErrorCode.sessionNotFound || ApiErrorCode.unauthorized => "Cette expédition n'existe plus",
-    ApiErrorCode.playerNotActive => 'Tu ne fais plus partie de cette expédition',
-    ApiErrorCode.validationError => 'Valeur non valide',
-    ApiErrorCode.nicknameTaken => 'Ce pseudonyme est déjà pris',
-    ApiErrorCode.sessionFull => 'Cette expédition est complète',
-    ApiErrorCode.gameInProgress => 'Cette expédition est déjà partie',
-    ApiErrorCode.sessionFinished => 'Cette expédition est terminée',
-    ApiErrorCode.notEnoughPlayers => 'Il manque des explorateurs pour partir',
-    ApiErrorCode.notEnoughMissions => "Pas assez d'objets pour ce nombre de balises",
-    ApiErrorCode.roundNotActive || ApiErrorCode.missionMismatch => 'Trop tard pour cette balise',
-    ApiErrorCode.wrongClass || ApiErrorCode.lowConfidence => 'Pas tout à fait, vise mieux',
-    ApiErrorCode.tooFast => 'Un instant…',
-    ApiErrorCode.rateLimited => 'Trop de demandes, patiente un peu',
-    ApiErrorCode.serverFull => 'Serveur plein, réessaie dans un moment',
-    ApiErrorCode.network || ApiErrorCode.timeout => 'Connexion impossible, réessaie',
-    ApiErrorCode.notHost => 'Action réservée au guide',
-    ApiErrorCode.playerNotFound => "Cet explorateur n'est plus là",
-    ApiErrorCode.invalidState ||
-    ApiErrorCode.internal ||
-    ApiErrorCode.unknown => 'Un problème est survenu, réessaie',
-  };
+  /// Player-facing text, in the app language.
+  String get userMessage {
+    final s = S.current;
+    return switch (code) {
+      ApiErrorCode.sessionNotFound || ApiErrorCode.unauthorized => s.errExpeditionGone,
+      ApiErrorCode.playerNotActive => s.errNotInExpedition,
+      ApiErrorCode.validationError => s.invalidValue,
+      ApiErrorCode.nicknameTaken => s.errNicknameTaken,
+      ApiErrorCode.sessionFull => s.errSessionFull,
+      ApiErrorCode.gameInProgress => s.errGameInProgress,
+      ApiErrorCode.sessionFinished => s.errSessionFinished,
+      ApiErrorCode.notEnoughPlayers => s.errNotEnoughPlayers,
+      ApiErrorCode.notEnoughMissions => s.errNotEnoughMissions,
+      ApiErrorCode.roundNotActive || ApiErrorCode.missionMismatch => s.errTooLate,
+      ApiErrorCode.wrongClass || ApiErrorCode.lowConfidence => s.errNotQuite,
+      ApiErrorCode.tooFast => s.errTooFast,
+      ApiErrorCode.rateLimited => s.errRateLimited,
+      ApiErrorCode.serverFull => s.errServerFull,
+      ApiErrorCode.network || ApiErrorCode.timeout => s.errNetwork,
+      ApiErrorCode.notHost => s.errNotHost,
+      ApiErrorCode.playerNotFound => s.errPlayerGone,
+      ApiErrorCode.invalidState || ApiErrorCode.internal || ApiErrorCode.unknown => s.errUnknown,
+    };
+  }
 
   @override
   String toString() => 'ApiException(${code.wire}, requestId: $requestId)';

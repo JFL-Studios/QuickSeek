@@ -125,7 +125,7 @@ class _IntEditor extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          tooltip: 'Diminuer : $label',
+          tooltip: context.l10n.decrease(label),
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           color: c.forest,
           icon: const Icon(LucideIcons.minus, size: 20),
@@ -140,12 +140,12 @@ class _IntEditor extends StatelessWidget {
             activeColor: c.forest,
             inactiveColor: c.kraft,
             label: _format(shown),
-            semanticFormatterCallback: (v) => '$label : ${_format(v.round())}',
+            semanticFormatterCallback: (v) => context.l10n.sliderValue(label, _format(v.round())),
             onChanged: (v) => change(min + ((v - min) / step).round() * step),
           ),
         ),
         IconButton(
-          tooltip: 'Augmenter : $label',
+          tooltip: context.l10n.increase(label),
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           color: c.forest,
           icon: const Icon(LucideIcons.plus, size: 20),
@@ -344,7 +344,7 @@ class _IntListEditorState extends State<_IntListEditor> {
               TextButton.icon(
                 style: style,
                 icon: const Icon(LucideIcons.plus, size: 18),
-                label: const Text('Ajouter un rang'),
+                label: Text(context.l10n.addRank),
                 onPressed: () => widget.onChanged([
                   ...widget.value,
                   widget.value.isEmpty ? def.min ?? 0 : widget.value.last,
@@ -354,7 +354,7 @@ class _IntListEditorState extends State<_IntListEditor> {
               TextButton.icon(
                 style: style,
                 icon: const Icon(LucideIcons.minus, size: 18),
-                label: const Text('Retirer le dernier'),
+                label: Text(context.l10n.removeLastRank),
                 onPressed: () => widget.onChanged(widget.value.sublist(0, widget.value.length - 1)),
               ),
           ],

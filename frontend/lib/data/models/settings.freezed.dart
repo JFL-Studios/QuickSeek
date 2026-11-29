@@ -223,7 +223,7 @@ return $default(_that.roundCount,_that.roundDurationSec,_that.intermissionSec,_t
 @JsonSerializable()
 
 class _Settings implements Settings {
-  const _Settings({this.roundCount = 5, this.roundDurationSec = 120, this.intermissionSec = 10, this.countdownSec = 3, this.minPlayers = 1, this.maxPlayers = 12, this.allowLateJoin = true, this.scoringMode = 'ranked', final  List<int> pointsByRank = const <int>[100, 75, 50], this.findPoints = 25, this.maxPoints = 100, this.endRoundWhenAllFound = true, final  List<String> missionPools = const <String>['outdoor'], this.maxDifficulty = 3, this.allowRepeatMissions = false}): _pointsByRank = pointsByRank,_missionPools = missionPools;
+  const _Settings({this.roundCount = 5, this.roundDurationSec = 120, this.intermissionSec = 5, this.countdownSec = 3, this.minPlayers = 1, this.maxPlayers = 12, this.allowLateJoin = true, this.scoringMode = 'ranked', final  List<int> pointsByRank = const <int>[100, 75, 50], this.findPoints = 25, this.maxPoints = 100, this.endRoundWhenAllFound = true, final  List<String> missionPools = const <String>['outdoor'], this.maxDifficulty = 3, this.allowRepeatMissions = false}): _pointsByRank = pointsByRank,_missionPools = missionPools;
   factory _Settings.fromJson(Map<String, dynamic> json) => _$SettingsFromJson(json);
 
 @override@JsonKey() final  int roundCount;

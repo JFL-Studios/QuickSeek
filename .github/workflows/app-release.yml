@@ -54,7 +54,7 @@ jobs:
         env:
           API_URL: ${{ inputs.api_url || 'https://quickseek.fly.dev' }}
         run: |
-          flutter build apk --release --no-pub --target-platform android-arm64 --dart-define=API_URL="$API_URL"
+          flutter build apk --release --target-platform android-arm64 --dart-define=API_URL="$API_URL"
           cp build/app/outputs/flutter-apk/app-release.apk quickseek.apk
       - name: Publish GitHub Release
         working-directory: frontend

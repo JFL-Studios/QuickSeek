@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
@@ -22,12 +23,19 @@ final lobbyShareProvider = Provider<Future<void> Function(ShareParams)>(
 
 String terrainLabel(List<String> pools) => switch (pools) {
   [] => '—',
-  ['outdoor'] => 'Extérieur',
-  ['indoor'] => 'Intérieur',
-  ['motion'] => 'Mouvements',
+  ['outdoor'] => S.current.terrainOutdoor,
+  ['indoor'] => S.current.terrainIndoor,
+  ['motion'] => S.current.terrainMotion,
   [final other] => other,
-  _ => 'Mixte',
+  _ => S.current.terrainMixed,
 };
+
+/// Puts only the expedition code in the clipboard, then confirms.
+Future<void> copyCode(BuildContext context, String code) async {
+  await Clipboard.setData(ClipboardData(text: code));
+  QsHaptics.light();
+  if (context.mounted) showQsMessage(context, context.l10n.codeCopied);
+}
 
 class LobbyScreen extends ConsumerStatefulWidget {
   const LobbyScreen({super.key});
@@ -88,9 +96,9 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
     try {
       final confirmed = await showQsConfirm(
         context,
-        title: "Quitter l'expédition ?",
-        message: "Tu quitteras le camp de base et ton équipe continuera sans toi.",
-        confirmLabel: 'Quitter',
+        title: context.l10n.leaveTitle,
+        message: context.l10n.leaveLobbyMessage,
+        confirmLabel: context.l10n.quit,
       );
       if (confirmed && mounted) await controller.leave();
     } catch (_) {
@@ -105,9 +113,9 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
   Future<void> _kick(Player player) async {
     final confirmed = await showQsConfirm(
       context,
-      title: 'Exclure ${player.nickname} ?',
-      message: "Cette personne sera retirée de l'expédition.",
-      confirmLabel: 'Exclure',
+      title: context.l10n.kickTitle(player.nickname),
+      message: context.l10n.kickMessage,
+      confirmLabel: context.l10n.kick,
     );
     if (!confirmed || !mounted) return;
     ApiException? failure;
@@ -128,7 +136,7 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
           SnackBar(
             content: Text(failure.userMessage),
             action: SnackBarAction(
-              label: 'Réessayer',
+              label: context.l10n.retry,
               onPressed: () {
                 if (mounted) _kick(player);
               },
@@ -146,14 +154,12 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
     try {
       await share(
         ShareParams(
-          text:
-              'Rejoins mon expédition QuickSeek avec le code $code\n'
-              '${joinLink(code)}',
+          text: context.l10n.shareInvite(code, joinLink(code)),
           sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
         ),
       );
     } catch (_) {
-      if (mounted) showQsMessage(context, 'Partage impossible sur ce téléphone');
+      if (mounted) showQsMessage(context, context.l10n.shareFailed);
     }
   }
 
@@ -201,12 +207,12 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
           children: [
             QsIconButton(
               icon: LucideIcons.logOut,
-              label: "Quitter l'expédition",
+              label: context.l10n.leaveExpedition,
               onPressed: _leave,
             ),
             const SizedBox(width: QsSpace.m),
             Expanded(
-              child: Semantics(header: true, child: Text('CAMP DE BASE', style: text.titleLarge)),
+              child: Semantics(header: true, child: Text(context.l10n.baseCamp, style: text.titleLarge)),
             ),
           ],
         ),
@@ -222,7 +228,7 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
           onTap: game.isHost ? () => showSettingsSheet(context) : null,
         ),
         const SizedBox(height: QsSpace.xl),
-        Text("L'ÉQUIPE · ${players.length}/${game.settings.maxPlayers}", style: text.titleLarge),
+        Text(context.l10n.team(players.length, game.settings.maxPlayers), style: text.titleLarge),
         const SizedBox(height: QsSpace.s),
         TeamList(
           players: players,
@@ -247,29 +253,52 @@ class _CodeCard extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("CODE DE L'EXPÉDITION", style: Theme.of(context).textTheme.labelSmall),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  code,
-                  semanticsLabel: code.split('').join(' '),
-                  style: QsType.display(54, weight: 900, color: context.qs.forest),
-                ),
+          // Tapping copies the bare code, nothing else (sharing keeps the full invite).
+          child: Semantics(
+            button: true,
+            label: '${context.l10n.copyCode} ${code.split('').join(' ')}',
+            excludeSemantics: true,
+            child: InkWell(
+              key: const ValueKey('copy-code'),
+              borderRadius: BorderRadius.circular(QsRadii.small),
+              onTap: () => copyCode(context, code),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.expeditionCode, style: Theme.of(context).textTheme.labelSmall),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      code,
+                      style: QsType.display(54, weight: 900, color: context.qs.forest),
+                    ),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(LucideIcons.copy, size: 14, color: context.qs.muted),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          context.l10n.tapToCopy,
+                          style: QsType.body(12, weight: 600, color: context.qs.muted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
         const SizedBox(width: QsSpace.s),
-        QsIconButton(icon: LucideIcons.qrCode, label: 'Afficher le code QR', onPressed: onQr),
+        QsIconButton(icon: LucideIcons.qrCode, label: context.l10n.showQr, onPressed: onQr),
         const SizedBox(width: QsSpace.s),
         Builder(
           builder: (context) => QsIconButton(
             icon: LucideIcons.share2,
-            label: 'Partager le code',
+            label: context.l10n.shareCode,
             onPressed: () => onShare(context),
           ),
         ),
@@ -291,24 +320,30 @@ class _SummaryTiles extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, (icon, label, value)) in [
-          (LucideIcons.flag, 'Balises', '${settings.roundCount}'),
+        for (final (index, (id, icon, label, value)) in [
+          ('objectives', LucideIcons.flag, context.l10n.summaryObjectives, '${settings.roundCount}'),
           (
+            'duration',
             LucideIcons.clock,
-            'Durée',
+            context.l10n.summaryDuration,
             formatDuration(Duration(seconds: settings.roundDurationSec)),
           ),
-          (LucideIcons.map, 'Terrain', terrainLabel(settings.missionPools)),
+          (
+            'terrain',
+            LucideIcons.map,
+            context.l10n.summaryTerrain,
+            terrainLabel(settings.missionPools),
+          ),
         ].indexed) ...[
           if (index > 0) const SizedBox(width: QsSpace.s),
           Expanded(
             child: Semantics(
               button: onTap != null,
-              label: onTap != null ? '$label : $value. Modifier' : '$label : $value',
+              label: context.l10n.summarySemantics(label, value, editable: onTap != null),
               excludeSemantics: true,
               onTap: onTap,
               child: QsCard(
-                key: ValueKey('summary-$label'),
+                key: ValueKey('summary-$id'),
                 padding: const EdgeInsets.all(QsSpace.m),
                 onTap: onTap,
                 child: Column(
@@ -358,7 +393,7 @@ class _StartArea extends StatelessWidget {
     final missing = game.settings.minPlayers - game.activePlayers.length;
     final failure = error;
     final reason = missing > 0
-        ? (missing == 1 ? 'Il manque 1 explorateur' : 'Il manque $missing explorateurs')
+        ? context.l10n.missingExplorers(missing)
         : (failure == null || failure.endsSession ? null : failure.userMessage);
     final needsSettings = missing <= 0 && failure?.code == ApiErrorCode.notEnoughMissions;
     return Column(
@@ -367,8 +402,8 @@ class _StartArea extends StatelessWidget {
       children: [
         QsPrimaryButton(
           label: missing <= 0 && (failure?.isTransient ?? false)
-              ? 'Réessayer'
-              : 'Partir en expédition',
+              ? context.l10n.retry
+              : context.l10n.setOff,
           icon: LucideIcons.compass,
           loading: loading,
           onPressed: missing > 0 ? null : onStart,
@@ -391,7 +426,7 @@ class _StartArea extends StatelessWidget {
               foregroundColor: context.qs.forest,
             ),
             onPressed: onOpenSettings,
-            child: const Text('Ouvrir les paramètres'),
+            child: Text(context.l10n.openSettings),
           ),
       ],
     );
@@ -405,7 +440,7 @@ class _WaitingForGuide extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: QsSpace.l),
     child: Text(
-      'En attente du guide…',
+      context.l10n.waitingForGuide,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.qs.muted),
     ),

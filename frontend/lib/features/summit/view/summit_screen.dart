@@ -33,17 +33,17 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
   Future<void> _share(List<ScoreEntry> scoreboard) async {
     final top = scoreboard
         .take(3)
-        .map((e) => '${ordinal(e.rank)} ${e.nickname} (${e.score} pts)')
+        .map((e) => '${ordinal(e.rank)} ${e.nickname} (${S.current.pts(e.score)})')
         .join('\n');
-    await SharePlus.instance.share(ShareParams(text: 'QuickSeek — Sommet atteint !\n$top'));
+    await SharePlus.instance.share(ShareParams(text: S.current.shareSummit(top)));
   }
 
   Future<void> _leave() async {
     final ok = await showQsConfirm(
       context,
-      title: "Quitter l'expédition ?",
-      message: "Tu reviendras à l'accueil.",
-      confirmLabel: 'Quitter',
+      title: context.l10n.leaveTitle,
+      message: context.l10n.leaveSummitMessage,
+      confirmLabel: context.l10n.quit,
     );
     if (ok && mounted) {
       await ref.read(sessionControllerProvider.notifier).leave();
@@ -89,14 +89,14 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
           children: [
             if (game.isHost)
               QsPrimaryButton(
-                label: 'Nouvelle expédition',
+                label: context.l10n.newExpedition,
                 icon: LucideIcons.rotateCcw,
                 loading: _restarting,
                 onPressed: _restart,
               )
             else
               Text(
-                'En attente du guide pour une nouvelle expédition…',
+                context.l10n.waitingNewExpedition,
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(color: c.muted),
               ),
@@ -105,7 +105,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
               children: [
                 Expanded(
                   child: QsSecondaryButton(
-                    label: 'Partager',
+                    label: context.l10n.share,
                     icon: LucideIcons.share2,
                     onPressed: () => _share(game.scoreboard),
                   ),
@@ -113,7 +113,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
                 const SizedBox(width: QsSpace.s),
                 Expanded(
                   child: QsSecondaryButton(
-                    label: 'Quitter',
+                    label: context.l10n.quit,
                     icon: LucideIcons.logOut,
                     onPressed: _leave,
                   ),
@@ -126,28 +126,28 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'EXPÉDITION TERMINÉE',
+              context.l10n.expeditionOver,
               textAlign: TextAlign.center,
               style: text.labelSmall?.copyWith(color: c.beaconText),
             ),
             const SizedBox(height: QsSpace.xs),
-            Text('SOMMET ATTEINT', textAlign: TextAlign.center, style: text.displayLarge),
+            Text(context.l10n.summitReached, textAlign: TextAlign.center, style: text.displayLarge),
             const SizedBox(height: QsSpace.l),
             QsMountains(
-              podium: [for (final e in podiumEntries.take(3)) (e.nickname, '${e.score} pts')],
+              podium: [for (final e in podiumEntries.take(3)) (e.nickname, context.l10n.pts(e.score))],
             ),
             if (rest.isNotEmpty) ...[
               const SizedBox(height: QsSpace.l),
-              Text('CLASSEMENT', style: text.labelSmall),
+              Text(context.l10n.ranking, style: text.labelSmall),
               const SizedBox(height: QsSpace.s),
               for (final e in rest)
                 Padding(
                   padding: const EdgeInsets.only(bottom: QsSpace.s),
                   child: QsScoreRow(
                     rank: e.rank,
-                    name: e.playerId == game.myId ? '${e.nickname} (toi)' : e.nickname,
-                    detail: e.status == PlayerStatus.active ? null : 'parti',
-                    value: '${e.score} pts',
+                    name: e.playerId == game.myId ? context.l10n.you(e.nickname) : e.nickname,
+                    detail: e.status == PlayerStatus.active ? null : context.l10n.playerLeft,
+                    value: context.l10n.pts(e.score),
                     highlight: e.playerId == game.myId,
                   ),
                 ),
@@ -159,7 +159,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'BALISE LA PLUS RAPIDE',
+                      context.l10n.fastestObjective,
                       style: text.labelSmall?.copyWith(color: c.beaconText),
                     ),
                     const SizedBox(height: QsSpace.xs),
@@ -183,7 +183,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('TES TROUVAILLES', style: text.labelSmall),
+                        Text(context.l10n.yourFinds, style: text.labelSmall),
                         const SizedBox(height: QsSpace.xs),
                         Text(
                           '${myStats?.missionsFound ?? game.myScore?.missionsFound ?? 0}',
@@ -196,7 +196,7 @@ class _SummitScreenState extends ConsumerState<SummitScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('MEILLEUR RANG', style: text.labelSmall),
+                        Text(context.l10n.bestRank, style: text.labelSmall),
                         const SizedBox(height: QsSpace.xs),
                         Text(
                           myStats?.bestRank != null ? ordinal(myStats!.bestRank!) : '—',

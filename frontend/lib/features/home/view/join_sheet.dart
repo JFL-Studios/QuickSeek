@@ -125,9 +125,9 @@ class _JoinSheetState extends ConsumerState<JoinSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('REJOINDRE UNE ÉQUIPE', style: text.titleLarge),
+          Text(context.l10n.joinTitle, style: text.titleLarge),
           const SizedBox(height: QsSpace.xs),
-          Text("Entre le code de l'expédition.", style: text.bodyMedium?.copyWith(color: c.muted)),
+          Text(context.l10n.joinHint, style: text.bodyMedium?.copyWith(color: c.muted)),
           const SizedBox(height: QsSpace.l),
           AbsorbPointer(
             absorbing: _busy,
@@ -153,7 +153,7 @@ class _JoinSheetState extends ConsumerState<JoinSheet> {
         Semantics(
           liveRegion: true,
           child: Text(
-            "Recherche de l'expédition…",
+            context.l10n.searching,
             textAlign: TextAlign.center,
             style: text.bodyMedium?.copyWith(color: c.muted),
           ),
@@ -166,7 +166,7 @@ class _JoinSheetState extends ConsumerState<JoinSheet> {
         if (!error.endsSession) ...[
           const SizedBox(height: QsSpace.m),
           QsSecondaryButton(
-            label: 'Réessayer',
+            label: context.l10n.retry,
             icon: LucideIcons.rotateCcw,
             loading: false,
             onPressed: _load,
@@ -179,7 +179,7 @@ class _JoinSheetState extends ConsumerState<JoinSheet> {
     final reason = notJoinableReason(preview);
     return [
       Text(
-        'Expédition de ${preview.hostNickname} · ${preview.playerCount}/${preview.maxPlayers}',
+        context.l10n.previewLine(preview.hostNickname, preview.playerCount, preview.maxPlayers),
         textAlign: TextAlign.center,
         style: text.titleMedium,
       ),
@@ -191,7 +191,7 @@ class _JoinSheetState extends ConsumerState<JoinSheet> {
           key: ValueKey(preview.code),
           controller: _nickname,
           autofocus: true,
-          submitLabel: "Rejoindre l'équipe",
+          submitLabel: context.l10n.joinTheTeam,
           submitIcon: LucideIcons.users,
           onBusyChanged: (busy) => setState(() => _busy = busy),
           onSubmit: (nickname) =>

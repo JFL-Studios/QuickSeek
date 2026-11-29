@@ -1,3 +1,5 @@
+import '../../l10n/strings.dart';
+
 abstract final class WsCloseCodes {
   static const normal = 1000;
   static const goingAway = 1001;
@@ -34,9 +36,9 @@ final class StopSession extends CloseDecision {
 CloseDecision decideClose(int? code) => switch (code) {
   WsCloseCodes.normal || WsCloseCodes.replaced => const IgnoreClose(),
   WsCloseCodes.slowConsumer => const ReconnectImmediately(),
-  WsCloseCodes.kicked => const StopSession("Tu as été retiré de l'expédition"),
+  WsCloseCodes.kicked => StopSession(S.current.errKicked),
   WsCloseCodes.unauthorized ||
   WsCloseCodes.sessionNotFound ||
-  WsCloseCodes.sessionClosed => const StopSession("Cette expédition n'existe plus"),
+  WsCloseCodes.sessionClosed => StopSession(S.current.errExpeditionGone),
   _ => const ReconnectBackoff(),
 };

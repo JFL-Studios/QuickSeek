@@ -24,8 +24,9 @@ class QuickSeekApp extends ConsumerWidget {
       title: 'QuickSeek',
       debugShowCheckedModeBanner: false,
       theme: buildQsTheme(),
-      locale: const Locale('fr'),
-      supportedLocales: const [Locale('fr')],
+      // One language for the interface and for the server's texts.
+      locale: Locale(ref.watch(languageProvider)),
+      supportedLocales: S.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => Stack(

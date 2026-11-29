@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:camera_frames/camera_frames.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quickseek/core/theme/qs_theme.dart';
@@ -190,14 +189,14 @@ void main() {
     );
 
     // At +200ms, button tap does not trigger validate.
-    await tester.tap(find.text('Valider la trouvaille'));
+    await tester.tap(find.text("Valider l'objectif"));
     await tester.pump();
     expect(missionCtrl.validateCalls, 0);
 
     // Advance past 1s and let unlock timer fire.
     now = startedAt.add(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Valider la trouvaille'));
+    await tester.tap(find.text("Valider l'objectif"));
     await tester.pump();
     expect(missionCtrl.validateCalls, 1);
   });
@@ -244,7 +243,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
 
     expect(find.text('SOMMET ATTEINT'), findsOneWidget);
-    expect(find.text('BALISE LA PLUS RAPIDE'), findsOneWidget);
+    expect(find.text('OBJECTIF LE PLUS RAPIDE'), findsOneWidget);
     expect(find.text('Nouvelle expédition'), findsOneWidget);
     expect(find.text('1er'), findsOneWidget);
   });
@@ -339,48 +338,20 @@ void main() {
 
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey('summary-Terrain')),
+        of: find.byKey(const ValueKey('summary-terrain')),
         matching: find.text('MOUVEMENTS'),
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('CreateSheet renders dynamic schema presets and submits chosen preset', (
+  testWidgets('CreateSheet asks only for a nickname and creates with the default settings', (
     tester,
   ) async {
     final fakeSession = _FakeSessionController();
-    const schema = SettingsSchema(
-      presets: [
-        Preset(
-          id: 'classic',
-          label: LocalizedText(fr: 'Classique', en: 'Classic'),
-          description: LocalizedText(fr: '5 manches en extérieur.', en: '5 outdoor rounds.'),
-        ),
-        Preset(
-          id: 'quick',
-          label: LocalizedText(fr: 'Rapide', en: 'Quick'),
-          description: LocalizedText(fr: '3 manches rapides.', en: '3 quick rounds.'),
-        ),
-        Preset(
-          id: 'demo',
-          label: LocalizedText(fr: 'Démo', en: 'Demo'),
-          description: LocalizedText(fr: '3 manches faciles.', en: '3 easy rounds.'),
-        ),
-        Preset(
-          id: 'motion',
-          label: LocalizedText(fr: 'Mouvements', en: 'Motion'),
-          description: LocalizedText(fr: '4 défis gestuels.', en: '4 motion challenges.'),
-        ),
-      ],
-    );
-
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sessionControllerProvider.overrideWith(() => fakeSession),
-          settingsSchemaProvider.overrideWith((ref) async => schema),
-        ],
+        overrides: [sessionControllerProvider.overrideWith(() => fakeSession)],
         child: MaterialApp(
           theme: buildQsTheme(),
           home: Scaffold(
@@ -398,15 +369,9 @@ void main() {
     await tester.tap(find.text('Ouvrir'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(ChoiceChip, 'Classique'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Rapide'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Démo'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Mouvements'), findsOneWidget);
-    expect(find.text('5 manches en extérieur.'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Mouvements'));
-    await tester.pump();
-    expect(find.text('4 défis gestuels.'), findsOneWidget);
+    // No game settings at creation: they are set in the base camp.
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('MODE DE JEU'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'Alice');
     await tester.tap(find.text('Monter le camp'));
@@ -414,113 +379,63 @@ void main() {
 
     expect(fakeSession.createCalls, 1);
     expect(fakeSession.createdNickname, 'Alice');
-    expect(fakeSession.createdPreset, 'motion');
+    expect(fakeSession.createdPreset, 'classic');
   });
 
-  testWidgets('CreateSheet falls back to 4 built-in presets on schema error', (tester) async {
-    final fakeSessionError = _FakeSessionController();
+  testWidgets('LobbyScreen copies only the code when it is tapped', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'Clipboard.setData') {
+        copied.add((call.arguments as Map)['text'] as String);
+      }
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final state = GameState(
+      code: 'K7QF3X',
+      phase: SessionPhase.lobby,
+      hostId: 'p1',
+      myId: 'p1',
+      settings: const Settings(),
+      players: const [Player(id: 'p1', nickname: 'Alice')],
+      scoreboard: const [ScoreEntry(rank: 1, playerId: 'p1', nickname: 'Alice', score: 0)],
+      seq: 1,
+    );
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          sessionControllerProvider.overrideWith(() => fakeSessionError),
-          settingsSchemaProvider.overrideWith(
-            (ref) => Future<SettingsSchema>.error(Exception('offline')),
-          ),
-        ],
-        child: MaterialApp(
-          theme: buildQsTheme(),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () => showCreateSheet(context),
-                child: const Text('Ouvrir'),
-              ),
-            ),
-          ),
-        ),
+        overrides: [gameControllerProvider.overrideWith(() => _FakeGameController(state))],
+        child: MaterialApp(theme: buildQsTheme(), home: const LobbyScreen()),
       ),
     );
-
-    await tester.tap(find.text('Ouvrir'));
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(ChoiceChip, 'Classique'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Rapide'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Démo'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Mouvements'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Rapide'));
     await tester.pump();
-    await tester.enterText(find.byType(TextField), 'Bob');
-    await tester.tap(find.text('Monter le camp'));
-    await tester.pumpAndSettle();
 
-    expect(fakeSessionError.createCalls, 1);
-    expect(fakeSessionError.createdNickname, 'Bob');
-    expect(fakeSessionError.createdPreset, 'quick');
-  });
-
-  testWidgets('CreateSheet falls back while loading and reconciles removed presets', (
-    tester,
-  ) async {
-    final fakeSessionLoading = _FakeSessionController();
-    final completer = Completer<SettingsSchema>();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sessionControllerProvider.overrideWith(() => fakeSessionLoading),
-          settingsSchemaProvider.overrideWith((ref) => completer.future),
-        ],
-        child: MaterialApp(
-          theme: buildQsTheme(),
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () => showCreateSheet(context),
-                child: const Text('Ouvrir'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('Ouvrir'));
+    expect(find.text('Touche pour copier le code'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('copy-code')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.widgetWithText(ChoiceChip, 'Mouvements'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Mouvements'));
-    await tester.pump();
+    expect(copied, ['K7QF3X']);
+    expect(find.text('Code copié'), findsOneWidget);
+  });
 
-    // Simulate an older backend returning only 3 presets; selection reconciles to first preset.
-    completer.complete(
-      const SettingsSchema(
-        presets: [
-          Preset(
-            id: 'classic',
-            label: LocalizedText(fr: 'Classique', en: 'Classic'),
-          ),
-          Preset(
-            id: 'quick',
-            label: LocalizedText(fr: 'Rapide', en: 'Quick'),
-          ),
-          Preset(
-            id: 'demo',
-            label: LocalizedText(fr: 'Démo', en: 'Demo'),
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byType(TextField), 'Clara');
-    await tester.tap(find.text('Monter le camp'));
-    await tester.pumpAndSettle();
-
-    expect(fakeSessionLoading.createCalls, 1);
-    expect(fakeSessionLoading.createdNickname, 'Clara');
-    expect(fakeSessionLoading.createdPreset, 'classic');
+  test('Strings follow the chosen language', () {
+    addTearDown(() => S.load('fr'));
+    expect(S.load('en'), 'en');
+    expect(S.current.howToPlay, 'HOW TO PLAY');
+    expect(S.current.objectiveProgress(2, 5), 'OBJECTIVE 2 / 5');
+    expect(S.current.ordinal(1), '1st');
+    expect(S.current.ordinal(12), '12th');
+    expect(terrainLabel(const ['indoor']), 'Indoor');
+    expect(S.load('de'), 'fr');
+    expect(S.current.howToPlay, 'COMMENT JOUER');
+    expect(S.current.ordinal(1), '1er');
   });
 }

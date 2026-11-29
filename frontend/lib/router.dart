@@ -97,7 +97,7 @@ class _LoadingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => QsScreen(
     scroll: false,
     bottom: QsSecondaryButton(
-      label: "Retour à l'accueil",
+      label: context.l10n.backHome,
       onPressed: () => ref.read(sessionControllerProvider.notifier).endLocally(null),
     ),
     child: const Center(child: QsLogo(size: 96)),

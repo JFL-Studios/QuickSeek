@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:motion_recognition/motion_recognition.dart';
 import 'package:object_recognition/object_recognition.dart';
 
+import '../../l10n/strings.dart';
 import '../models/mission.dart';
 import 'object_detector.dart';
 
@@ -302,8 +303,8 @@ class LiveRecognitionEngine extends RecognitionEngine {
     } on CameraException catch (e) {
       if (!_isCurrent(gen)) return;
       final message = e.code == 'CameraAccessDenied'
-          ? 'Autorise l’accès à la caméra dans les réglages pour détecter les balises.'
-          : 'Impossible d’ouvrir la caméra (${e.description ?? e.code}).';
+          ? S.current.cameraDenied
+          : S.current.cameraOpenFailed(e.description ?? e.code);
       _setState(
         LiveRecognitionState(mode: RecognitionMode.error, isStarting: false, errorMessage: message),
       );
@@ -313,7 +314,7 @@ class LiveRecognitionEngine extends RecognitionEngine {
         LiveRecognitionState(
           mode: RecognitionMode.error,
           isStarting: false,
-          errorMessage: 'Erreur de détection : $e',
+          errorMessage: S.current.detectionError(e),
         ),
       );
     }
@@ -346,7 +347,7 @@ class LiveRecognitionEngine extends RecognitionEngine {
       await _lockPortraitCapture();
     } catch (e) {
       if (!_isDisposed) {
-        _setState(_state.copyWith(errorMessage: () => 'Changement de caméra impossible : $e'));
+        _setState(_state.copyWith(errorMessage: () => S.current.cameraSwitchFailed(e)));
       }
     }
   }
@@ -441,7 +442,7 @@ class LiveRecognitionEngine extends RecognitionEngine {
         _setState(
           _state.copyWith(
             mode: RecognitionMode.error,
-            errorMessage: () => 'Erreur reconnaissance objet : $err',
+            errorMessage: () => S.current.objectRecognitionError(err),
           ),
         );
       },
@@ -517,7 +518,7 @@ class LiveRecognitionEngine extends RecognitionEngine {
         _setState(
           _state.copyWith(
             mode: RecognitionMode.error,
-            errorMessage: () => 'Erreur reconnaissance mouvement : $err',
+            errorMessage: () => S.current.motionRecognitionError(err),
           ),
         );
       },

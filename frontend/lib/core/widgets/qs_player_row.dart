@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../theme/tokens.dart';
 import 'qs_avatar.dart';
 
@@ -25,7 +26,7 @@ class QsPlayerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.qs;
     final text = Theme.of(context).textTheme;
-    final displayName = isMe ? '$name (toi)' : name;
+    final displayName = isMe ? S.current.you(name) : name;
 
     return InkWell(
       onLongPress: onLongPress,
@@ -47,7 +48,7 @@ class QsPlayerRow extends StatelessWidget {
                     style: text.titleMedium?.copyWith(color: connected ? c.bark : c.muted),
                   ),
                   if (!connected)
-                    Text('déconnecté', style: text.bodySmall?.copyWith(color: c.muted)),
+                    Text(S.current.disconnected, style: text.bodySmall?.copyWith(color: c.muted)),
                 ],
               ),
             ),
@@ -58,7 +59,7 @@ class QsPlayerRow extends StatelessWidget {
                   color: c.forest,
                   borderRadius: BorderRadius.circular(QsRadii.small),
                 ),
-                child: Text('GUIDE', style: text.labelSmall?.copyWith(color: c.linen)),
+                child: Text(S.current.guide, style: text.labelSmall?.copyWith(color: c.linen)),
               ),
               const SizedBox(width: QsSpace.s),
             ],

@@ -28,13 +28,13 @@ class QrSheet extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text("REJOINS L'EXPÉDITION", style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.qrTitle, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: QsSpace.l),
           QrImageView(
             data: joinLink(code),
             size: 220,
             backgroundColor: c.linen,
-            semanticsLabel: "Code QR de l'expédition ${code.split('').join(' ')}",
+            semanticsLabel: context.l10n.qrSemantics(code.split('').join(' ')),
             eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: c.bark),
             dataModuleStyle: QrDataModuleStyle(
               dataModuleShape: QrDataModuleShape.square,

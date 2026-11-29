@@ -11,6 +11,10 @@ import '../settings_draft.dart';
 import 'setting_fields.dart';
 import 'sheet_utils.dart';
 
+/// Settings an older server may still describe but that the app no longer
+/// offers: there is only one scoring mode ("Classement").
+const hiddenSettingKeys = {'scoringMode', 'maxPoints'};
+
 Future<void> showSettingsSheet(BuildContext context) =>
     showQsSheet<void>(context, builder: (_) => const SettingsSheet());
 
@@ -47,17 +51,17 @@ class _Placeholder extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('PARAMÈTRES', style: Theme.of(context).textTheme.titleLarge),
+        Text(context.l10n.settingsTitle, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: QsSpace.l),
         Text(
           onRetry == null
-              ? 'Chargement des paramètres…'
+              ? context.l10n.loadingSettings
               : const ApiException(ApiErrorCode.network).userMessage,
         ),
         if (onRetry != null) ...[
           const SizedBox(height: QsSpace.l),
           QsSecondaryButton(
-            label: 'Réessayer',
+            label: context.l10n.retry,
             icon: LucideIcons.rotateCcw,
             loading: false,
             onPressed: onRetry,
@@ -171,7 +175,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('PARAMÈTRES', style: text.titleLarge),
+                      Text(context.l10n.settingsTitle, style: text.titleLarge),
                       const SizedBox(height: QsSpace.m),
                       Wrap(
                         spacing: QsSpace.s,
@@ -211,7 +215,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (final def in widget.schema.settings)
-                              if (_draft.isVisible(def))
+                              if (_draft.isVisible(def) && !hiddenSettingKeys.contains(def.key))
                                 KeyedSubtree(
                                   key: _keys.putIfAbsent(def.key, GlobalKey.new),
                                   child: SettingField(
@@ -257,7 +261,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                       const SizedBox(height: QsSpace.s),
                     ],
                     QsPrimaryButton(
-                      label: _canRetry ? 'Réessayer' : 'Enregistrer',
+                      label: _canRetry ? context.l10n.retry : context.l10n.save,
                       loading: _saving,
                       onPressed: _draft.isValid ? _save : null,
                     ),

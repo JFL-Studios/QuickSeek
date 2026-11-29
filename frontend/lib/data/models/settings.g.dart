@@ -9,7 +9,7 @@ part of 'settings.dart';
 _Settings _$SettingsFromJson(Map<String, dynamic> json) => _Settings(
   roundCount: (json['roundCount'] as num?)?.toInt() ?? 5,
   roundDurationSec: (json['roundDurationSec'] as num?)?.toInt() ?? 120,
-  intermissionSec: (json['intermissionSec'] as num?)?.toInt() ?? 10,
+  intermissionSec: (json['intermissionSec'] as num?)?.toInt() ?? 5,
   countdownSec: (json['countdownSec'] as num?)?.toInt() ?? 3,
   minPlayers: (json['minPlayers'] as num?)?.toInt() ?? 1,
   maxPlayers: (json['maxPlayers'] as num?)?.toInt() ?? 12,

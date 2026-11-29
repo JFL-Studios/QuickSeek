@@ -1,3 +1,4 @@
+export '../../l10n/strings.dart';
 export '../theme/tokens.dart';
 export '../theme/typography.dart';
 export '../utils/format.dart';
@@ -10,7 +11,6 @@ export 'qs_countdown_text.dart';
 export 'qs_icon_button.dart';
 export 'qs_leaves.dart';
 export 'qs_logo.dart';
-export 'qs_marquee.dart';
 export 'qs_message.dart';
 export 'qs_mountains.dart';
 export 'qs_player_row.dart';

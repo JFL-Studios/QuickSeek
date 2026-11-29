@@ -15,13 +15,7 @@
 
 ## Changements en attente
 
-- [`docs/changes/2026-11-29-retours-design.md`](../changes/2026-11-29-retours-design.md) : retours sur le design, **à implémenter** (frontend + backend). Le canvas est déjà à jour. Contenu :
-  - accueil sans titre ni bandeau d'objets ;
-  - « balise » devient « objectif » ;
-  - traduction de l'interface (fr/en) ;
-  - copie du code au toucher ;
-  - un seul mode de score ;
-  - entracte de 5 s par défaut.
+Aucun. Les retours sur le design (`docs/changes/2026-11-29-retours-design.md`) sont implémentés ; reste à lancer `flutter analyze && flutter test` dans `frontend/` (non exécuté, pas de Flutter dans l'environnement de l'agent).
 
 ## Questions ouvertes
 
@@ -34,6 +28,11 @@ Chaque question à trancher par l'équipe ; noter la réponse dans `DECISIONS.md
 5. **Logo final** : à choisir sur le canvas de design.
 
 ## Journal
+
+### 2026-11-29 — Retours sur le design implémentés (session claude.ai)
+
+- Backend : un seul mode de score (`ranked`), `maxPoints` et `first_found` retirés, entracte 5 s par défaut, libellés du schéma en « objectif ». Tests Go verts (`game`, `mission`, `config`).
+- Frontend : accueil avec grand logo, sans titre ni bandeau ; « Comment jouer » en 4 étapes (objets et mouvements) ; « balise » → « objectif » ; traduction fr/en (`lib/l10n/strings.dart`) ; toucher le code le copie ; création sans réglages ; entracte 5 s. **À vérifier avec `flutter analyze && flutter test`.**
 
 ### 2026-11-29 — Retours sur le design (session claude.ai)
 

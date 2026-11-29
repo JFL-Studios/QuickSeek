@@ -4,6 +4,7 @@ import '../core/utils/clock_offset.dart';
 import '../data/api/api_error.dart';
 import '../data/models/server_event.dart';
 import '../data/socket/game_socket.dart';
+import '../l10n/strings.dart';
 import 'contracts.dart';
 import 'game_state.dart';
 import 'providers.dart';
@@ -64,7 +65,7 @@ class GameControllerImpl extends GameController {
     state = next;
 
     if (event is SessionClosed) {
-      ref.read(sessionControllerProvider.notifier).endLocally("Cette expédition est terminée");
+      ref.read(sessionControllerProvider.notifier).endLocally(S.current.errSessionFinished);
       return;
     }
 

@@ -67,7 +67,7 @@ class _TeamListState extends State<TeamList> {
                 width: QsSpace.minTap,
                 height: QsSpace.minTap,
               ),
-              tooltip: 'Exclure ${player.nickname}',
+              tooltip: context.l10n.kickTooltip(player.nickname),
               icon: Icon(LucideIcons.userMinus, size: 20, color: context.qs.muted),
               onPressed: () => kick(player),
             )

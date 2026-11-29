@@ -22,31 +22,9 @@ func TestComputePointsModes(t *testing.T) {
 		t.Fatalf("ranked rank 4 = %d, want 25", got)
 	}
 
-	// First-only mode
-	s.ScoringMode = ScoringFirstOnly
-	s.MaxPoints = 150
-	if got := ComputePoints(s, 1, 5000); got != 150 {
-		t.Fatalf("first_only rank 1 = %d, want 150", got)
-	}
-	if got := ComputePoints(s, 2, 5000); got != 0 {
-		t.Fatalf("first_only rank 2 = %d, want 0", got)
-	}
-
-	// Time-based mode: max(10, round(maxPoints * remaining / duration))
-	s.ScoringMode = ScoringTimeBased
-	s.RoundDurationSec = 100
-	s.MaxPoints = 100
-	if got := ComputePoints(s, 1, 0); got != 100 {
-		t.Fatalf("time_based elapsed=0 = %d, want 100", got)
-	}
-	if got := ComputePoints(s, 1, 50000); got != 50 {
-		t.Fatalf("time_based half = %d, want 50", got)
-	}
-	if got := ComputePoints(s, 1, 99000); got != 10 {
-		t.Fatalf("time_based near-end clamp = %d, want 10", got)
-	}
-	if got := ComputePoints(s, 1, 120000); got != 10 {
-		t.Fatalf("time_based over-duration clamp = %d, want 10", got)
+	// Elapsed time never changes the points: ranked is the only mode.
+	if got := ComputePoints(s, 1, 119000); got != 100 {
+		t.Fatalf("ranked rank 1 late = %d, want 100", got)
 	}
 }
 

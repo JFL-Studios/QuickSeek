@@ -26,10 +26,10 @@ func TestDefaultSettingsAndPresets(t *testing.T) {
 	if err := def.ValidateCatalog(cat); err != nil {
 		t.Fatalf("DefaultSettings().ValidateCatalog() = %v", err)
 	}
-	if def.RoundCount != 5 || def.RoundDurationSec != 120 || def.IntermissionSec != 10 ||
+	if def.RoundCount != 5 || def.RoundDurationSec != 120 || def.IntermissionSec != 5 ||
 		def.CountdownSec != 3 || def.MinPlayers != 1 || def.MaxPlayers != 12 ||
 		!def.AllowLateJoin || def.ScoringMode != ScoringRanked || def.FindPoints != 25 ||
-		def.MaxPoints != 100 || !def.EndRoundWhenAllFound || def.MaxDifficulty != 3 ||
+		!def.EndRoundWhenAllFound || def.MaxDifficulty != 3 ||
 		def.AllowRepeatMissions {
 		t.Fatalf("unexpected DefaultSettings: %+v", def)
 	}
@@ -103,7 +103,7 @@ func TestApplyPatchBoundsAndAtomicity(t *testing.T) {
 		{"pointsOutOfRange", SettingsPatch{PointsByRank: &[]int{1001}}, ErrValidation},
 		{"pointsIncreasing", SettingsPatch{PointsByRank: &[]int{50, 100}}, ErrValidation},
 		{"findPointsNegative", SettingsPatch{FindPoints: intP(-1)}, ErrValidation},
-		{"maxPointsLow", SettingsPatch{MaxPoints: intP(9)}, ErrValidation},
+		{"removedScoringMode", SettingsPatch{ScoringMode: modeP("first_only")}, ErrValidation},
 		{"poolsEmpty", SettingsPatch{MissionPools: &[]string{}}, ErrValidation},
 		{"poolsDuplicate", SettingsPatch{MissionPools: &[]string{"indoor", "indoor"}}, ErrValidation},
 		{"poolsInvalid", SettingsPatch{MissionPools: &[]string{"space"}}, ErrValidation},
@@ -199,8 +199,8 @@ func TestSettingsSchemaFunc(t *testing.T) {
 	if schema.Version != 1 {
 		t.Fatalf("schema.Version = %d, want 1", schema.Version)
 	}
-	if len(schema.Settings) != 15 {
-		t.Fatalf("len(schema.Settings) = %d, want 15", len(schema.Settings))
+	if len(schema.Settings) != 13 {
+		t.Fatalf("len(schema.Settings) = %d, want 13", len(schema.Settings))
 	}
 	if len(schema.Presets) != 4 {
 		t.Fatalf("len(schema.Presets) = %d, want 4", len(schema.Presets))
@@ -223,15 +223,20 @@ func TestSettingsSchemaFunc(t *testing.T) {
 		byKey[s.Key] = s
 	}
 
-	if got := byKey["pointsByRank"].VisibleWhen["scoringMode"]; len(got) != 1 || got[0] != "ranked" {
-		t.Fatalf("unexpected pointsByRank.VisibleWhen: %+v", byKey["pointsByRank"].VisibleWhen)
+	if len(byKey["pointsByRank"].VisibleWhen) != 0 || len(byKey["findPoints"].VisibleWhen) != 0 {
+		t.Fatalf("points settings must always be visible: %+v / %+v", byKey["pointsByRank"], byKey["findPoints"])
+	}
+	for _, removed := range []string{"scoringMode", "maxPoints"} {
+		if _, ok := byKey[removed]; ok {
+			t.Fatalf("schema must not expose %q any more", removed)
+		}
+	}
+	if byKey["intermissionSec"].Default != 5 {
+		t.Fatalf("intermissionSec default = %v, want 5", byKey["intermissionSec"].Default)
 	}
 	if byKey["pointsByRank"].MinItems == nil || *byKey["pointsByRank"].MinItems != 1 ||
 		byKey["pointsByRank"].MaxItems == nil || *byKey["pointsByRank"].MaxItems != 5 {
 		t.Fatalf("unexpected pointsByRank item bounds: %+v", byKey["pointsByRank"])
-	}
-	if got := byKey["maxPoints"].VisibleWhen["scoringMode"]; len(got) != 2 {
-		t.Fatalf("unexpected maxPoints.VisibleWhen: %+v", byKey["maxPoints"].VisibleWhen)
 	}
 	if byKey["missionPools"].MinItems == nil || *byKey["missionPools"].MinItems != 1 ||
 		byKey["missionPools"].MaxItems == nil || *byKey["missionPools"].MaxItems != 3 {
