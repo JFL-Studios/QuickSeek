@@ -48,6 +48,18 @@ type GameStats struct {
 	TotalCompletions  int          `json:"totalCompletions"`
 	FastestFind       *FastestFind `json:"fastestFind"`
 	AverageFindMs     int64        `json:"averageFindMs"`
+	// Players lists every player of the game (left/kicked included) in join order.
+	Players []PlayerGameStats `json:"players"`
+}
+
+// PlayerGameStats holds one player's results for a finished game.
+// BestRank and AverageFindMs are null when the player found nothing.
+type PlayerGameStats struct {
+	PlayerID      string `json:"playerId"`
+	Nickname      string `json:"nickname"`
+	MissionsFound int    `json:"missionsFound"`
+	BestRank      *int   `json:"bestRank"`
+	AverageFindMs *int64 `json:"averageFindMs"`
 }
 
 // GameSummary holds end-of-game summary data for finished sessions.

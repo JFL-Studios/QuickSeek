@@ -52,11 +52,14 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.AbandonedTTL != 5*time.Minute {
 		t.Errorf("AbandonedTTL = %v, want 5m", cfg.AbandonedTTL)
 	}
-	if cfg.LobbyDisconnectGrace != 2*time.Minute {
-		t.Errorf("LobbyDisconnectGrace = %v, want 2m", cfg.LobbyDisconnectGrace)
+	if cfg.LobbyDisconnectGrace != 10*time.Minute {
+		t.Errorf("LobbyDisconnectGrace = %v, want 10m", cfg.LobbyDisconnectGrace)
 	}
 	if cfg.HostGrace != 30*time.Second {
 		t.Errorf("HostGrace = %v, want 30s", cfg.HostGrace)
+	}
+	if cfg.LobbyHostGrace != 3*time.Minute {
+		t.Errorf("LobbyHostGrace = %v, want 3m", cfg.LobbyHostGrace)
 	}
 	if cfg.CleanupInterval != 30*time.Second {
 		t.Errorf("CleanupInterval = %v, want 30s", cfg.CleanupInterval)
@@ -101,6 +104,7 @@ func TestLoadOverrides(t *testing.T) {
 		"ABANDONED_TTL":                     "8m",
 		"LOBBY_DISCONNECT_GRACE":            "90s",
 		"HOST_GRACE":                        "45s",
+		"LOBBY_HOST_GRACE":                  "2m",
 		"CLEANUP_INTERVAL":                  "15s",
 		"SHUTDOWN_TIMEOUT":                  "12s",
 		"WS_PING_INTERVAL":                  "20s",
@@ -151,6 +155,9 @@ func TestLoadOverrides(t *testing.T) {
 	}
 	if cfg.LobbyDisconnectGrace != 90*time.Second || cfg.HostGrace != 45*time.Second || cfg.CleanupInterval != 15*time.Second || cfg.ShutdownTimeout != 12*time.Second {
 		t.Errorf("Grace/cleanup overrides mismatch: %+v", cfg)
+	}
+	if cfg.LobbyHostGrace != 2*time.Minute {
+		t.Errorf("LobbyHostGrace = %v, want 2m", cfg.LobbyHostGrace)
 	}
 	if cfg.WSPingInterval != 20*time.Second || cfg.WSPongTimeout != 11*time.Second || cfg.WSWriteTimeout != 6*time.Second || cfg.WSSendQueueSize != 128 {
 		t.Errorf("WS overrides mismatch: %+v", cfg)

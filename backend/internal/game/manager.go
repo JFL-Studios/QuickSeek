@@ -20,6 +20,7 @@ type ManagerConfig struct {
 	AbandonedTTL         time.Duration
 	LobbyDisconnectGrace time.Duration
 	HostGrace            time.Duration
+	LobbyHostGrace       time.Duration
 	MinCompletionDelay   time.Duration
 	ActorCommandTimeout  time.Duration
 	MaxGlobalSessions    int
@@ -33,8 +34,9 @@ func DefaultManagerConfig() ManagerConfig {
 		FinishedTTL:          10 * time.Minute,
 		LobbyIdleTTL:         30 * time.Minute,
 		AbandonedTTL:         5 * time.Minute,
-		LobbyDisconnectGrace: 2 * time.Minute,
+		LobbyDisconnectGrace: 10 * time.Minute,
 		HostGrace:            30 * time.Second,
+		LobbyHostGrace:       3 * time.Minute,
 		MinCompletionDelay:   1 * time.Second,
 		ActorCommandTimeout:  2 * time.Second,
 		MaxGlobalSessions:    1000,
@@ -87,6 +89,9 @@ func NewManager(clk clock.Clock, cat *mission.Catalog, cfg ManagerConfig) *Manag
 	}
 	if cfg.HostGrace <= 0 {
 		cfg.HostGrace = def.HostGrace
+	}
+	if cfg.LobbyHostGrace <= 0 {
+		cfg.LobbyHostGrace = def.LobbyHostGrace
 	}
 	if cfg.MinCompletionDelay < 0 {
 		cfg.MinCompletionDelay = 0

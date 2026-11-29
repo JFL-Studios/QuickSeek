@@ -95,7 +95,11 @@ func TestLobbyDisconnectGraceAndHostGrace(t *testing.T) {
 	cat := loadTestCatalog(t)
 	start := time.Date(2026, 11, 29, 15, 0, 0, 0, time.UTC)
 	clk := clock.NewFake(start)
-	mgr := NewManager(clk, cat, DefaultManagerConfig())
+	// Short explicit windows keep this test focused on the transfer/removal mechanics.
+	cfg := DefaultManagerConfig()
+	cfg.LobbyHostGrace = 30 * time.Second
+	cfg.LobbyDisconnectGrace = 2 * time.Minute
+	mgr := NewManager(clk, cat, cfg)
 	defer func() { _ = mgr.Shutdown(context.Background()) }()
 
 	sess, hostRes, _ := mgr.CreateSession(context.Background(), "Host", nil)
@@ -231,5 +235,72 @@ func TestManagerTTLsMaxSessionsAndCleanShutdown(t *testing.T) {
 	}
 	if clk.Pending() != 0 {
 		t.Fatalf("expected 0 pending timers on Fake clock after shutdown, got %d", clk.Pending())
+	}
+}
+
+// Lobby defaults tolerate a locked phone: a player keeps their spot for 10 min
+// and the host keeps the role for 3 min. Once the game starts, the host role
+// moves after the regular 30 s HOST_GRACE.
+func TestLobbyDefaultsTolerateLockedPhonesButGameHostGraceStaysShort(t *testing.T) {
+	cat := loadTestCatalog(t)
+	start := time.Date(2026, 11, 29, 15, 0, 0, 0, time.UTC)
+	clk := clock.NewFake(start)
+	mgr := NewManager(clk, cat, DefaultManagerConfig())
+	defer func() { _ = mgr.Shutdown(context.Background()) }()
+
+	sess, hostRes, _ := mgr.CreateSession(context.Background(), "Host", nil)
+	_, p2Res, _ := mgr.Join(context.Background(), sess.Code(), "Player2")
+	_, p3Res, _ := mgr.Join(context.Background(), sess.Code(), "Player3")
+
+	subHost := &mockSubscriber{}
+	subP2 := &mockSubscriber{}
+	subP3 := &mockSubscriber{}
+	_, _ = sess.Attach(context.Background(), hostRes.PlayerToken, subHost)
+	_, _ = sess.Attach(context.Background(), p2Res.PlayerToken, subP2)
+	_, _ = sess.Attach(context.Background(), p3Res.PlayerToken, subP3)
+
+	// Host locks the phone for 2 min 50 s in the lobby: still host.
+	sess.Detach(hostRes.PlayerID, subHost)
+	clk.Advance(2*time.Minute + 50*time.Second)
+	snap, _ := sess.Snapshot(context.Background(), p2Res.PlayerToken)
+	if snap.HostID != hostRes.PlayerID {
+		t.Fatalf("lobby host lost role before 3 min: host=%s", snap.HostID)
+	}
+	// At 3 min the role moves to the earliest connected player.
+	clk.Advance(10 * time.Second)
+	snap, _ = sess.Snapshot(context.Background(), p2Res.PlayerToken)
+	if snap.HostID != p2Res.PlayerID {
+		t.Fatalf("hostId = %s after LOBBY_HOST_GRACE, want Player2", snap.HostID)
+	}
+
+	// Player3 locks the phone for 9 min: still in the lobby, and can come back.
+	sess.Detach(p3Res.PlayerID, subP3)
+	clk.Advance(9 * time.Minute)
+	snap, _ = sess.Snapshot(context.Background(), p2Res.PlayerToken)
+	found := false
+	for _, p := range snap.Players {
+		if p.ID == p3Res.PlayerID {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("Player3 removed before LOBBY_DISCONNECT_GRACE (10 min)")
+	}
+	subP3b := &mockSubscriber{}
+	if _, err := sess.Attach(context.Background(), p3Res.PlayerToken, subP3b); err != nil {
+		t.Fatalf("Player3 could not come back after 9 min: %v", err)
+	}
+
+	// Host reconnects too, then the game starts: host grace drops back to 30 s.
+	subHost2 := &mockSubscriber{}
+	_, _ = sess.Attach(context.Background(), hostRes.PlayerToken, subHost2)
+	if err := sess.Start(context.Background(), p2Res.PlayerToken); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	sess.Detach(p2Res.PlayerID, subP2)
+	clk.Advance(30 * time.Second)
+	snap, _ = sess.Snapshot(context.Background(), p3Res.PlayerToken)
+	if snap.HostID == p2Res.PlayerID {
+		t.Fatalf("in-game host kept role after 30 s HOST_GRACE (state=%s)", snap.State)
 	}
 }
