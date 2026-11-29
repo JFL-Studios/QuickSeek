@@ -1,0 +1,64 @@
+# Repo-wide ignores (frontend/, game_logic/ and the Android/iOS folders keep
+# their own .gitignore for platform-specific files).
+
+# --- Dart / Flutter build output ---------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+**/doc/api/
+*.dill
+app.*.symbols
+app.*.map.json
+**/ios/Flutter/.last_build_id
+
+# Downloaded MediaPipe models (`dart run mediapipe_core:bundle_models`)
+**/assets/mediapipe/
+
+# --- Android build output ----------------------------------------------------
+**/android/.gradle/
+**/android/app/.cxx/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+**/android/captures/
+**/android/local.properties
+**/android/key.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# --- iOS / macOS build output ------------------------------------------------
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/DerivedData/
+xcuserdata/
+*.ipa
+*.dSYM.zip
+
+# --- Go backend build output -------------------------------------------------
+backend/bin/
+*.exe
+*.test
+*.out
+coverage.html
+
+# --- Editors, OS, logs -------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+*.iml
+*.ipr
+*.iws
+.idea/
+.history/
+.claude/settings.local.json
