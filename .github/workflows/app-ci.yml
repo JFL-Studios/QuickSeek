@@ -11,21 +11,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: app-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: "3.50.1"
           cache: true
       - run: flutter pub get --enforce-lockfile
+      # frontend/pubspec.yaml declares assets/mediapipe/ (gitignored): it must exist.
       - name: Bundle MediaPipe models
         working-directory: frontend
         run: dart run mediapipe_core:bundle_models
@@ -33,17 +34,9 @@ jobs:
         run: dart analyze frontend game_logic/packages/camera_frames game_logic/packages/object_recognition game_logic/packages/motion_recognition
       - name: Test frontend
         working-directory: frontend
-        run: flutter test
+        run: flutter test --no-pub
       - name: Test recognition packages
         run: |
-          (cd game_logic/packages/camera_frames && flutter test)
-          (cd game_logic/packages/object_recognition && flutter test)
-          (cd game_logic/packages/motion_recognition && flutter test)
-      # Signed with the debug key: enough for test phones, not for a store.
-      - name: Build release APK
-        working-directory: frontend
-        run: flutter build apk --release --dart-define=API_URL=https://quickseek.fly.dev
-      - uses: actions/upload-artifact@v4
-        with:
-          name: quickseek-apk
-          path: frontend/build/app/outputs/flutter-apk/app-release.apk
+          (cd game_logic/packages/camera_frames && flutter test --no-pub)
+          (cd game_logic/packages/object_recognition && flutter test --no-pub)
+          (cd game_logic/packages/motion_recognition && flutter test --no-pub)
