@@ -324,8 +324,14 @@ Ensuite, depuis le dossier de l'application, lancez `dart run mediapipe_core:bun
 
 | Id dans le catalogue | Modèle | Classes | Objets du catalogue | Ce qu'il faut savoir |
 |---|---|---|---|---|
-| `imagenet` | EfficientNet-Lite0 (classifieur) | 1 000 | 57 | N'analyse qu'un **carré au centre de l'image**, de côté 70 % du plus petit côté (`imageNetAnalysisRegionFraction`). **L'objet doit remplir ce carré**, que l'interface doit montrer au joueur. |
+| `imagenet` | EfficientNet-Lite0 (classifieur) | 1 000 | 67 | N'analyse qu'un **carré au centre de l'image**, de côté 70 % du plus petit côté (`imageNetAnalysisRegionFraction`). **L'objet doit remplir ce carré**, que l'interface doit montrer au joueur. |
 | `coco` | EfficientDet-Lite0 (détecteur) | 80 | 6 | Localise les objets dans toute l'image. Il sert pour la fourchette, le couteau, la cuillère, les ciseaux, la brosse à dents et le panneau STOP, qui sont absents d'ImageNet (ImageNet n'a qu'une cuillère en bois). |
+
+**Un objet peut correspondre à plusieurs labels** (Téléphone : `cellular telephone` et `iPod`). Sa confiance se calcule différemment selon le modèle :
+- **ImageNet (classifieur)** : les scores sont des probabilités qui se partagent entre les labels. Ils sont donc **additionnés**, avec un plafond de 100 %. Par exemple, 30 % `iPod` + 25 % `cellular telephone` = 55 % Téléphone. Sans cette addition, un objet que le modèle hésite à nommer serait pénalisé.
+- **COCO (détecteur)** : chaque score décrit un objet détecté séparément. On garde donc le **meilleur**.
+
+C'est le modèle qui l'indique, avec `RecognitionResult.scoresShareProbability`. Le catalogue n'a rien à configurer.
 
 **Pourquoi ce choix.** Ces modèles ont un vocabulaire fermé : face à un objet qu'ils ne connaissent pas, ils choisissent la classe connue la plus proche. Sur iPhone, COCO a ainsi répondu `dining table` pour une assiette, `person` pour un soulier et `cup` pour une boîte de jus. ImageNet connaît beaucoup plus d'objets du quotidien, ce qui réduit ces confusions. Analyser seulement le centre de l'image donne aussi moins de poids au décor (bureau, mur).
 
@@ -333,13 +339,14 @@ Ce sont les modèles officiels épinglés par `mediapipe_vision` 0.5.0. Leur SHA
 
 **Limites connues :**
 - **Le casque d'écoute n'existe dans aucun des deux modèles.** Il est donc absent du catalogue.
-- **ImageNet n'a pas de manette de console.** L'objet `game_controller` utilise `joystick`, la classe la plus proche, à valider sur appareil.
+- **ImageNet n'a pas de manette de console.** L'objet `game_controller` utilise `joystick`, la classe la plus proche. Il a été validé à la main avec une manette.
 - **ImageNet ne connaît que la pomme verte** (`Granny Smith`). Son `plate` désigne souvent une assiette garnie. Ces deux objets sont à valider sur appareil.
+- **ImageNet date d'avant les téléphones intelligents** : il voit souvent un téléphone comme un `iPod`. Les deux labels sont donc dans l'objet Téléphone.
 - **Les deux modèles ont leurs propres noms** : `cellular telephone`, `book jacket`, `teddy`, `pot` (pot de fleurs), `notebook` (ordinateur portable)…
 
 ## Le catalogue
 
-Le fichier `packages/object_recognition/assets/object_catalog.json` contient 63 objets : 57 ImageNet et 6 COCO. Un même label n'est jamais utilisé par deux objets ; sinon, montrer un sac à main pourrait valider « portefeuille ».
+Le fichier `packages/object_recognition/assets/object_catalog.json` contient 73 objets : 67 ImageNet et 6 COCO. Un même label n'est jamais utilisé par deux objets ; sinon, montrer un sac à main pourrait valider « portefeuille ».
 
 ```json
 {
@@ -366,16 +373,20 @@ Les clés inconnues sont refusées, pour qu'une faute de frappe comme `minConfid
 
 ## La banque d'objets du jeu
 
-Pour la démo, **20 objets sont activés**. Ils ont été choisis parce qu'ils sont faciles à trouver, assez distincts les uns des autres, et désignés par un label exact du modèle :
+Pour la démo, **25 objets sont activés**. Ce sont les seuls que le jeu propose. Ils ont été vérifiés à la main sur appareil : chacun est reconnu quand on le montre.
 
 | Groupe | Objets |
 |---|---|
-| Bureau | Téléphone, Souris d'ordinateur, Clavier, Ordinateur portable, Télécommande, Stylo, Livre |
-| Accessoires | Lunettes de soleil, Portefeuille, Sac à dos, Chaussure, Chaussette, Parapluie |
-| Cuisine | Tasse, Gourde, Bouteille, Banane |
-| COCO | Fourchette, Cuillère, Ciseaux |
+| Électronique | Téléphone, Ordinateur portable, Clavier, Télécommande, Télévision, Manette de jeu |
+| Accessoires | Portefeuille, Montre, Lunettes de soleil, Chaussure, Chaussette, Stylo, Sac à dos, Parapluie |
+| Maison | Livre, Horloge, Chaise, Marteau, Papier de toilette, Tasse, Gourde |
+| COCO | Fourchette, Cuillère, Ciseaux, Panneau STOP |
 
-Les premiers essais sur iPhone sont concluants avec ImageNet. Les seuils restent ceux par défaut : 0,35 pour ImageNet, 0,5 pour COCO. Avec la règle de stabilité (3 sur 5), un faux positif isolé ne suffit pas à valider un défi.
+Les seuils restent ceux par défaut : 0,35 pour ImageNet, 0,5 pour COCO. Avec la règle de stabilité (3 sur 5), un faux positif isolé ne suffit pas à valider un défi.
+
+Les autres objets du catalogue sont désactivés. Ils restent disponibles dans le labo pour des essais, par exemple Bouteille, Bol, Cadenas, Rouge à lèvres, ou les objets ajoutés récemment : Chaîne, Bureau, Lave-vaisselle, Jeans, Jeep, Boîte aux lettres, Micro-ondes, Parfum, Débouchoir, Radio.
+
+L'horloge numérique (`digital clock`) n'est pas un objet séparé : le label fait déjà partie de l'objet Horloge.
 
 - **Ajouter ou retirer un objet du jeu** : passez son `enabled` à `true` ou `false` dans le catalogue.
 - **Vérifier un objet avant de l'activer** : sélectionnez-le dans le labo (les objets activés ont un ★), montrez-le et vérifiez qu'il est reconnu. Montrez aussi un objet qui lui ressemble et vérifiez qu'il ne l'est pas.
@@ -394,7 +405,7 @@ Le service, la validation et le défi ne changent pas.
 
 | Élément | État |
 |---|---|
-| Catalogue, validation, défi, service, conversion des résultats, zone d'analyse | 65 tests unitaires, avec un modèle simulé |
+| Catalogue, validation, défi, service, conversion des résultats, zone d'analyse | 68 tests unitaires, avec un modèle simulé |
 | Labels du catalogue | Vérifiés automatiquement contre les listes des modèles |
 | Exécution réelle de MediaPipe sur iPhone | Fonctionne (premier essai dans le labo) |
 | Exécution réelle de MediaPipe sur Android | **À valider** |
@@ -434,7 +445,7 @@ packages/object_recognition/
 L'écran affiche :
 - l'aperçu de la caméra, avec un bouton pour basculer entre avant et arrière ;
 - le **maximum observé** pour l'objet cherché depuis le dernier *Recommencer*, utile pour ajuster un seuil ;
-- un sélecteur parmi les 63 objets du catalogue, avec le modèle utilisé (★ = objet de la banque du jeu) ;
+- un sélecteur parmi les 73 objets du catalogue, avec le modèle utilisé (★ = objet de la banque du jeu) ;
 - pour un objet ImageNet, le cadre de la zone analysée, que l'objet doit remplir ;
 - le seuil de confiance, modifiable sans toucher au catalogue, et le seuil du catalogue pour comparer ;
 - la règle de validation (« 3 sur 5 »), modifiable ;

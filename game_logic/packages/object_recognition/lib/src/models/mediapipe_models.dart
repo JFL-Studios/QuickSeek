@@ -76,6 +76,8 @@ Future<RecognitionModel> createImageNetClassifierModel() async {
     taskResults: classifier.results,
     toRecognitions: recognitionsFromClassification,
     disposeTask: classifier.dispose,
+    // Un classifieur répartit une probabilité entre ses 1 000 classes.
+    scoresShareProbability: true,
   );
 }
 

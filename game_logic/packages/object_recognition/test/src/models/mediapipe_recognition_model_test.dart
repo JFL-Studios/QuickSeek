@@ -64,6 +64,24 @@ void main() {
 
     expect(result.recognitions, const [Recognition('fork', 0.9)]);
     expect(result.analysisTime, const Duration(milliseconds: 40));
+    expect(result.scoresShareProbability, isFalse);
+  });
+
+  test('indique dans chaque résultat si les scores se partagent une probabilité', () async {
+    final classifierTask = FakeLiveTask();
+    final classifier = MediaPipeRecognitionModel<ObjectDetectorResult>(
+      submit: classifierTask.submit,
+      taskResults: classifierTask.results.stream,
+      toRecognitions: (_) => const [],
+      disposeTask: classifierTask.dispose,
+      scoresShareProbability: true,
+    );
+    addTearDown(classifier.dispose);
+    final received = classifier.results.first;
+
+    classifierTask.emit(1);
+
+    expect((await received).scoresShareProbability, isTrue);
   });
 
   test('transmet les erreurs de la tâche', () async {

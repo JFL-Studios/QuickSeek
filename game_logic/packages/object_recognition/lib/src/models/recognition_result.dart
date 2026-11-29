@@ -24,8 +24,11 @@ final class Recognition {
 /// C'est le format uniforme qui isole le reste du module des particularités
 /// de chaque modèle (détection COCO, classification ImageNet…).
 final class RecognitionResult {
-  RecognitionResult({required List<Recognition> recognitions, required this.analysisTime})
-    : recognitions = List.unmodifiable(recognitions);
+  RecognitionResult({
+    required List<Recognition> recognitions,
+    required this.analysisTime,
+    this.scoresShareProbability = false,
+  }) : recognitions = List.unmodifiable(recognitions);
 
   /// Les labels reconnus, triés du plus au moins confiant, un seul par label.
   final List<Recognition> recognitions;
@@ -33,6 +36,14 @@ final class RecognitionResult {
   /// Durée entre l'envoi de l'image au modèle et la réception du résultat
   /// (conversion, attente et inférence comprises).
   final Duration analysisTime;
+
+  /// `true` si les scores sont les probabilités de labels qui s'excluent pour
+  /// toute l'image (classifieur) : la probabilité qu'un objet désigné par
+  /// plusieurs labels soit présent est alors leur **somme**.
+  ///
+  /// `false` si chaque score décrit un objet détecté séparément (détecteur) :
+  /// on garde alors le **meilleur** score.
+  final bool scoresShareProbability;
 
   @override
   String toString() => 'RecognitionResult($recognitions, ${analysisTime.inMilliseconds} ms)';

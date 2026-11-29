@@ -21,7 +21,6 @@
         "wine bottle"
       ],
       "minConfidence": 0.35,
-      "enabled": true,
       "note": "Les bouteilles d'eau réutilisables sont dans « Gourde » (water bottle)."
     },
     {
@@ -50,10 +49,12 @@
       "displayName": "Téléphone",
       "model": "imagenet",
       "labels": [
-        "cellular telephone"
+        "cellular telephone",
+        "iPod"
       ],
       "minConfidence": 0.35,
-      "enabled": true
+      "enabled": true,
+      "note": "ImageNet date d'avant les téléphones intelligents : il voit souvent un téléphone comme un « iPod »."
     },
     {
       "id": "laptop",
@@ -74,8 +75,7 @@
       "labels": [
         "mouse"
       ],
-      "minConfidence": 0.35,
-      "enabled": true
+      "minConfidence": 0.35
     },
     {
       "id": "remote",
@@ -156,8 +156,7 @@
       "labels": [
         "banana"
       ],
-      "minConfidence": 0.35,
-      "enabled": true
+      "minConfidence": 0.35
     },
     {
       "id": "apple",
@@ -196,7 +195,8 @@
         "wall clock",
         "digital clock"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "potted_plant",
@@ -217,7 +217,8 @@
         "rocking chair",
         "barber chair"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "vase",
@@ -237,7 +238,8 @@
         "monitor",
         "screen"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "sunglasses",
@@ -269,7 +271,8 @@
         "joystick"
       ],
       "minConfidence": 0.35,
-      "note": "ImageNet n'a pas de classe « manette de console » : « joystick » est la plus proche. À valider sur appareil."
+      "enabled": true,
+      "note": "ImageNet n'a pas de classe « manette de console » : « joystick » est la plus proche."
     },
     {
       "id": "shoe",
@@ -378,7 +381,8 @@
       "labels": [
         "toilet tissue"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "pillow",
@@ -415,7 +419,8 @@
       "labels": [
         "hammer"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "frying_pan",
@@ -442,7 +447,8 @@
       "labels": [
         "digital watch"
       ],
-      "minConfidence": 0.35
+      "minConfidence": 0.35,
+      "enabled": true
     },
     {
       "id": "lipstick",
@@ -565,6 +571,100 @@
       "note": "Dans ImageNet, « plate » désigne souvent une assiette garnie. À valider avec une assiette vide."
     },
     {
+      "id": "chain",
+      "displayName": "Chaîne",
+      "model": "imagenet",
+      "labels": [
+        "chain"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "desk",
+      "displayName": "Bureau",
+      "model": "imagenet",
+      "labels": [
+        "desk"
+      ],
+      "minConfidence": 0.35,
+      "note": "Le meuble de travail. « desktop computer » est une classe distincte."
+    },
+    {
+      "id": "dishwasher",
+      "displayName": "Lave-vaisselle",
+      "model": "imagenet",
+      "labels": [
+        "dishwasher"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "jeans",
+      "displayName": "Jeans",
+      "model": "imagenet",
+      "labels": [
+        "jean"
+      ],
+      "minConfidence": 0.35,
+      "note": "Dans ImageNet, « jean » désigne un pantalon en denim."
+    },
+    {
+      "id": "jeep",
+      "displayName": "Jeep",
+      "model": "imagenet",
+      "labels": [
+        "jeep"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "mailbox",
+      "displayName": "Boîte aux lettres",
+      "model": "imagenet",
+      "labels": [
+        "mailbox"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "microwave",
+      "displayName": "Micro-ondes",
+      "model": "imagenet",
+      "labels": [
+        "microwave"
+      ],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "perfume",
+      "displayName": "Parfum",
+      "model": "imagenet",
+      "labels": [
+        "perfume"
+      ],
+      "minConfidence": 0.35,
+      "note": "Un flacon de parfum."
+    },
+    {
+      "id": "plunger",
+      "displayName": "Débouchoir",
+      "model": "imagenet",
+      "labels": [
+        "plunger"
+      ],
+      "minConfidence": 0.35,
+      "note": "Le débouchoir à ventouse."
+    },
+    {
+      "id": "radio",
+      "displayName": "Radio",
+      "model": "imagenet",
+      "labels": [
+        "radio"
+      ],
+      "minConfidence": 0.35
+    },
+    {
       "id": "fork",
       "displayName": "Fourchette",
       "model": "coco",
@@ -625,6 +725,7 @@
         "stop sign"
       ],
       "minConfidence": 0.5,
+      "enabled": true,
       "note": "Absent d'ImageNet : reconnu par le détecteur COCO."
     }
   ]
