@@ -10,14 +10,16 @@ abstract class Settings with _$Settings {
   const factory Settings({
     @Default(5) int roundCount,
     @Default(120) int roundDurationSec,
-    @Default(10) int intermissionSec,
+    @Default(5) int intermissionSec,
     @Default(3) int countdownSec,
     @Default(1) int minPlayers,
     @Default(12) int maxPlayers,
     @Default(true) bool allowLateJoin,
+    // Always 'ranked' now; kept so the server's JSON still decodes.
     @Default('ranked') String scoringMode,
     @Default(<int>[100, 75, 50]) List<int> pointsByRank,
     @Default(25) int findPoints,
+    // No longer sent by the server (only for the removed scoring modes).
     @Default(100) int maxPoints,
     @Default(true) bool endRoundWhenAllFound,
     @Default(<String>['outdoor']) List<String> missionPools,

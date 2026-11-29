@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../theme/tokens.dart';
 import 'qs_primary_button.dart';
 import 'qs_secondary_button.dart';
@@ -25,7 +26,7 @@ Future<bool> showQsConfirm(
           children: [
             Expanded(
               child: QsSecondaryButton(
-                label: 'Annuler',
+                label: S.current.cancel,
                 onPressed: () => Navigator.of(ctx).pop(false),
               ),
             ),

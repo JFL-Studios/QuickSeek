@@ -8,12 +8,11 @@ import (
 )
 
 // ScoringMode determines how points are awarded for mission completions.
+// Only "ranked" remains: the field is kept in the JSON for compatibility.
 type ScoringMode string
 
 const (
-	ScoringRanked    ScoringMode = "ranked"
-	ScoringFirstOnly ScoringMode = "first_only"
-	ScoringTimeBased ScoringMode = "time_based"
+	ScoringRanked ScoringMode = "ranked"
 )
 
 // PresetID identifies a built-in settings preset.
@@ -43,13 +42,11 @@ const (
 	maxRankPoints       = 1000
 	minFindPoints       = 0
 	maxFindPoints       = 1000
-	minMaxPoints        = 10
-	maxMaxPoints        = 1000
 	minDifficulty       = 1
 	maxDifficultyLimit  = 3
 )
 
-// Settings configures all 15 gameplay parameters of a session.
+// Settings configures the gameplay parameters of a session.
 type Settings struct {
 	RoundCount           int         `json:"roundCount"`
 	RoundDurationSec     int         `json:"roundDurationSec"`
@@ -61,7 +58,6 @@ type Settings struct {
 	ScoringMode          ScoringMode `json:"scoringMode"`
 	PointsByRank         []int       `json:"pointsByRank"`
 	FindPoints           int         `json:"findPoints"`
-	MaxPoints            int         `json:"maxPoints"`
 	EndRoundWhenAllFound bool        `json:"endRoundWhenAllFound"`
 	MissionPools         []string    `json:"missionPools"`
 	MaxDifficulty        int         `json:"maxDifficulty"`
@@ -73,7 +69,7 @@ func DefaultSettings() Settings {
 	return Settings{
 		RoundCount:           5,
 		RoundDurationSec:     120,
-		IntermissionSec:      10,
+		IntermissionSec:      5,
 		CountdownSec:         3,
 		MinPlayers:           1,
 		MaxPlayers:           12,
@@ -81,7 +77,6 @@ func DefaultSettings() Settings {
 		ScoringMode:          ScoringRanked,
 		PointsByRank:         []int{100, 75, 50},
 		FindPoints:           25,
-		MaxPoints:            100,
 		EndRoundWhenAllFound: true,
 		MissionPools:         []string{mission.PoolOutdoor},
 		MaxDifficulty:        3,
@@ -158,9 +153,9 @@ func (s Settings) Validate() error {
 		return validationErr("minPlayers", "minPlayers must not exceed maxPlayers")
 	}
 	switch s.ScoringMode {
-	case ScoringRanked, ScoringFirstOnly, ScoringTimeBased:
+	case ScoringRanked:
 	default:
-		return validationErr("scoringMode", "scoringMode must be ranked, first_only, or time_based")
+		return validationErr("scoringMode", "scoringMode must be ranked")
 	}
 	if len(s.PointsByRank) < minPointsByRankLen || len(s.PointsByRank) > maxPointsByRankLen {
 		return validationErr("pointsByRank", "pointsByRank must contain between 1 and 5 entries")
@@ -175,9 +170,6 @@ func (s Settings) Validate() error {
 	}
 	if s.FindPoints < minFindPoints || s.FindPoints > maxFindPoints {
 		return validationErr("findPoints", "findPoints must be between 0 and 1000")
-	}
-	if s.MaxPoints < minMaxPoints || s.MaxPoints > maxMaxPoints {
-		return validationErr("maxPoints", "maxPoints must be between 10 and 1000")
 	}
 	if len(s.MissionPools) < 1 || len(s.MissionPools) > 3 {
 		return validationErr("missionPools", "missionPools must contain between 1 and 3 pools")
@@ -226,7 +218,6 @@ type SettingsPatch struct {
 	ScoringMode          *ScoringMode `json:"scoringMode,omitempty"`
 	PointsByRank         *[]int       `json:"pointsByRank,omitempty"`
 	FindPoints           *int         `json:"findPoints,omitempty"`
-	MaxPoints            *int         `json:"maxPoints,omitempty"`
 	EndRoundWhenAllFound *bool        `json:"endRoundWhenAllFound,omitempty"`
 	MissionPools         *[]string    `json:"missionPools,omitempty"`
 	MaxDifficulty        *int         `json:"maxDifficulty,omitempty"`
@@ -277,9 +268,6 @@ func ApplyPatch(current Settings, patch SettingsPatch, activePlayers int, cat *m
 	}
 	if patch.FindPoints != nil {
 		next.FindPoints = *patch.FindPoints
-	}
-	if patch.MaxPoints != nil {
-		next.MaxPoints = *patch.MaxPoints
 	}
 	if patch.EndRoundWhenAllFound != nil {
 		next.EndRoundWhenAllFound = *patch.EndRoundWhenAllFound
@@ -367,8 +355,8 @@ func SettingsSchemaFunc() SettingsSchema {
 			{
 				Key:         "roundCount",
 				Type:        "int",
-				Label:       mission.LocalizedText{FR: "Nombre de manches", EN: "Round count"},
-				Description: mission.LocalizedText{FR: "Nombre total de manches dans la partie.", EN: "Total number of rounds in the game."},
+				Label:       mission.LocalizedText{FR: "Nombre d'objectifs", EN: "Number of objectives"},
+				Description: mission.LocalizedText{FR: "Nombre total d'objectifs dans la partie.", EN: "Total number of objectives in the game."},
 				Default:     defaults.RoundCount,
 				Min:         intPtr(minRoundCount),
 				Max:         intPtr(maxRoundCount),
@@ -376,8 +364,8 @@ func SettingsSchemaFunc() SettingsSchema {
 			{
 				Key:         "roundDurationSec",
 				Type:        "int",
-				Label:       mission.LocalizedText{FR: "Durée d'une manche (s)", EN: "Round duration (s)"},
-				Description: mission.LocalizedText{FR: "Temps disponible pour trouver l'objet de la manche.", EN: "Time available to find each round's target."},
+				Label:       mission.LocalizedText{FR: "Durée par objectif (s)", EN: "Time per objective (s)"},
+				Description: mission.LocalizedText{FR: "Temps disponible pour réussir chaque objectif.", EN: "Time available to complete each objective."},
 				Default:     defaults.RoundDurationSec,
 				Min:         intPtr(minRoundDurationSec),
 				Max:         intPtr(maxRoundDurationSec),
@@ -386,7 +374,7 @@ func SettingsSchemaFunc() SettingsSchema {
 				Key:         "intermissionSec",
 				Type:        "int",
 				Label:       mission.LocalizedText{FR: "Entracte (s)", EN: "Intermission (s)"},
-				Description: mission.LocalizedText{FR: "Pause entre deux manches.", EN: "Pause between rounds."},
+				Description: mission.LocalizedText{FR: "Pause entre deux objectifs.", EN: "Pause between objectives."},
 				Default:     defaults.IntermissionSec,
 				Min:         intPtr(minIntermissionSec),
 				Max:         intPtr(maxIntermissionSec),
@@ -395,7 +383,7 @@ func SettingsSchemaFunc() SettingsSchema {
 				Key:         "countdownSec",
 				Type:        "int",
 				Label:       mission.LocalizedText{FR: "Compte à rebours (s)", EN: "Countdown (s)"},
-				Description: mission.LocalizedText{FR: "Compte à rebours avant le début de la première manche.", EN: "Countdown before the first round begins."},
+				Description: mission.LocalizedText{FR: "Compte à rebours avant le premier objectif.", EN: "Countdown before the first objective."},
 				Default:     defaults.CountdownSec,
 				Min:         intPtr(minCountdownSec),
 				Max:         intPtr(maxCountdownSec),
@@ -426,28 +414,15 @@ func SettingsSchemaFunc() SettingsSchema {
 				Default:     defaults.AllowLateJoin,
 			},
 			{
-				Key:         "scoringMode",
-				Type:        "enum",
-				Label:       mission.LocalizedText{FR: "Mode de score", EN: "Scoring mode"},
-				Description: mission.LocalizedText{FR: "Méthode de calcul des points à chaque manche.", EN: "Method used to award points each round."},
-				Default:     string(defaults.ScoringMode),
-				Options: []SettingOption{
-					{Value: string(ScoringRanked), Label: mission.LocalizedText{FR: "Classement", EN: "Ranked"}},
-					{Value: string(ScoringFirstOnly), Label: mission.LocalizedText{FR: "Premier seulement", EN: "First only"}},
-					{Value: string(ScoringTimeBased), Label: mission.LocalizedText{FR: "Basé sur le temps", EN: "Time-based"}},
-				},
-			},
-			{
 				Key:         "pointsByRank",
 				Type:        "int_list",
 				Label:       mission.LocalizedText{FR: "Points par rang", EN: "Points by rank"},
-				Description: mission.LocalizedText{FR: "Points attribués aux premiers joueurs ayant trouvé l'objet.", EN: "Points awarded to the first finishers in ranked mode."},
+				Description: mission.LocalizedText{FR: "Points attribués aux premiers joueurs qui réussissent l'objectif.", EN: "Points awarded to the first players to complete the objective."},
 				Default:     slices.Clone(defaults.PointsByRank),
 				Min:         intPtr(minRankPoints),
 				Max:         intPtr(maxRankPoints),
 				MinItems:    intPtr(minPointsByRankLen),
 				MaxItems:    intPtr(maxPointsByRankLen),
-				VisibleWhen: map[string][]string{"scoringMode": {string(ScoringRanked)}},
 			},
 			{
 				Key:         "findPoints",
@@ -457,30 +432,19 @@ func SettingsSchemaFunc() SettingsSchema {
 				Default:     defaults.FindPoints,
 				Min:         intPtr(minFindPoints),
 				Max:         intPtr(maxFindPoints),
-				VisibleWhen: map[string][]string{"scoringMode": {string(ScoringRanked)}},
-			},
-			{
-				Key:         "maxPoints",
-				Type:        "int",
-				Label:       mission.LocalizedText{FR: "Points maximum", EN: "Max points"},
-				Description: mission.LocalizedText{FR: "Points maximum attribués en mode premier ou temps.", EN: "Maximum points awarded in first-only or time-based mode."},
-				Default:     defaults.MaxPoints,
-				Min:         intPtr(minMaxPoints),
-				Max:         intPtr(maxMaxPoints),
-				VisibleWhen: map[string][]string{"scoringMode": {string(ScoringFirstOnly), string(ScoringTimeBased)}},
 			},
 			{
 				Key:         "endRoundWhenAllFound",
 				Type:        "bool",
-				Label:       mission.LocalizedText{FR: "Finir quand tous ont trouvé", EN: "End round when all found"},
-				Description: mission.LocalizedText{FR: "Termine la manche dès que tous les joueurs connectés ont trouvé l'objet.", EN: "Ends the round once all connected active players have found the target."},
+				Label:       mission.LocalizedText{FR: "Finir quand tous ont réussi", EN: "End when everyone is done"},
+				Description: mission.LocalizedText{FR: "Termine l'objectif dès que tous les joueurs connectés l'ont réussi.", EN: "Ends the objective once every connected player has completed it."},
 				Default:     defaults.EndRoundWhenAllFound,
 			},
 			{
 				Key:         "missionPools",
 				Type:        "enum_list",
-				Label:       mission.LocalizedText{FR: "Environnements des missions", EN: "Mission pools"},
-				Description: mission.LocalizedText{FR: "Catégories utilisées pour tirer les missions (lieux et mouvements).", EN: "Environment and motion pools eligible for mission selection."},
+				Label:       mission.LocalizedText{FR: "Types d'objectifs", EN: "Objective types"},
+				Description: mission.LocalizedText{FR: "Catégories utilisées pour tirer les objectifs (lieux et mouvements).", EN: "Categories used to pick objectives (places and movements)."},
 				Default:     slices.Clone(defaults.MissionPools),
 				MinItems:    intPtr(1),
 				MaxItems:    intPtr(3),
@@ -494,7 +458,7 @@ func SettingsSchemaFunc() SettingsSchema {
 				Key:         "maxDifficulty",
 				Type:        "int",
 				Label:       mission.LocalizedText{FR: "Difficulté maximale", EN: "Max difficulty"},
-				Description: mission.LocalizedText{FR: "Niveau de difficulté maximal des missions tirées.", EN: "Maximum difficulty level for selected missions."},
+				Description: mission.LocalizedText{FR: "Niveau de difficulté maximal des objectifs tirés.", EN: "Maximum difficulty of the objectives picked."},
 				Default:     defaults.MaxDifficulty,
 				Min:         intPtr(minDifficulty),
 				Max:         intPtr(maxDifficultyLimit),
@@ -502,8 +466,8 @@ func SettingsSchemaFunc() SettingsSchema {
 			{
 				Key:         "allowRepeatMissions",
 				Type:        "bool",
-				Label:       mission.LocalizedText{FR: "Autoriser les répétitions", EN: "Allow repeat missions"},
-				Description: mission.LocalizedText{FR: "Autorise la réutilisation d'un même objet dans une partie.", EN: "Allows repeating targets within the same game."},
+				Label:       mission.LocalizedText{FR: "Autoriser les répétitions", EN: "Allow repeats"},
+				Description: mission.LocalizedText{FR: "Autorise le même objectif plusieurs fois dans une partie.", EN: "Allows the same objective more than once in a game."},
 				Default:     defaults.AllowRepeatMissions,
 			},
 		},
@@ -511,19 +475,19 @@ func SettingsSchemaFunc() SettingsSchema {
 			{
 				ID:          PresetClassic,
 				Label:       mission.LocalizedText{FR: "Classique", EN: "Classic"},
-				Description: mission.LocalizedText{FR: "5 manches en extérieur de 120 secondes.", EN: "5 outdoor rounds of 120 seconds."},
+				Description: mission.LocalizedText{FR: "5 objectifs en extérieur de 120 secondes.", EN: "5 outdoor objectives of 120 seconds."},
 				Settings:    classic,
 			},
 			{
 				ID:          PresetQuick,
 				Label:       mission.LocalizedText{FR: "Rapide", EN: "Quick"},
-				Description: mission.LocalizedText{FR: "3 manches de 60 secondes avec entracte court.", EN: "3 rounds of 60 seconds with a short intermission."},
+				Description: mission.LocalizedText{FR: "3 objectifs de 60 secondes.", EN: "3 objectives of 60 seconds."},
 				Settings:    quick,
 			},
 			{
 				ID:          PresetDemo,
 				Label:       mission.LocalizedText{FR: "Démo", EN: "Demo"},
-				Description: mission.LocalizedText{FR: "3 manches en intérieur faciles de 45 secondes.", EN: "3 easy indoor rounds of 45 seconds."},
+				Description: mission.LocalizedText{FR: "3 objectifs faciles en intérieur de 45 secondes.", EN: "3 easy indoor objectives of 45 seconds."},
 				Settings:    demo,
 			},
 			{

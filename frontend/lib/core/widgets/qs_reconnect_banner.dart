@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../theme/tokens.dart';
 
 class QsReconnectBanner extends StatelessWidget {
@@ -33,7 +34,7 @@ class QsReconnectBanner extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2, color: c.beacon),
                   ),
                   const SizedBox(width: QsSpace.s),
-                  Text('Reconnexion…', style: text.labelLarge?.copyWith(color: c.linen)),
+                  Text(S.current.reconnecting, style: text.labelLarge?.copyWith(color: c.linen)),
                 ],
               ),
             ),

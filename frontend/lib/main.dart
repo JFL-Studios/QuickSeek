@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'data/detection/recognition_engine.dart';
+import 'l10n/strings.dart';
 import 'logic/providers.dart';
 
 Future<void> main() async {
@@ -20,7 +21,8 @@ Future<void> main() async {
     }
   });
   final prefs = await SharedPreferences.getInstance();
-  final language = PlatformDispatcher.instance.locale.languageCode == 'en' ? 'en' : 'fr';
+  // French unless the phone is in English; sets S.current for the whole app.
+  final language = S.load(PlatformDispatcher.instance.locale.languageCode);
   final useLiveCamera =
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||

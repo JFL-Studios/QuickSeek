@@ -69,15 +69,3 @@ abstract class MissionController extends Notifier<MissionState> {
 /// Now on the server's clock (UTC).
 typedef ServerNow = DateTime Function();
 
-/// Bundled fallback for the home marquee, French labels.
-const fallbackObjects = <String>[
-  'Vélo',
-  'Panneau stop',
-  'Banc',
-  'Tasse',
-  'Livre',
-  'Parapluie',
-  'Horloge',
-  'Plante',
-  'Feu de circulation',
-];

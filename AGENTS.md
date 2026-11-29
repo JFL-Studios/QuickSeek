@@ -114,6 +114,6 @@ cd apps/object_recognition_lab && dart run mediapipe_core:bundle_models && flutt
 | Expédition | session (`code` à 6 caractères) |
 | Camp de base | lobby (`state: lobby`) |
 | Guide | hôte (`hostId`) |
-| Balise | mission / manche (`round`, `mission`) |
+| Objectif (anciennement « balise ») | mission / manche (`round`, `mission`) : un objet à trouver ou un mouvement à faire |
 | Trouvaille | validation (`completion`) |
 | Sommet | fin de partie (`finished`, `game_ended`) |

@@ -6,7 +6,7 @@ import '../data/models/settings.dart';
 
 part 'game_state.freezed.dart';
 
-/// A short-lived notification ("Léo a trouvé la balise !").
+/// A short-lived notification ("Léo a réussi l’objectif !").
 @freezed
 abstract class GameToast with _$GameToast {
   const factory GameToast({required String id, required String message, String? detail}) =

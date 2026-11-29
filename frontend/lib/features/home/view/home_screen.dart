@@ -5,7 +5,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/api/api_error.dart';
 import '../../../data/models/session.dart';
-import '../../../logic/contracts.dart';
 import '../../../logic/providers.dart';
 import 'create_sheet.dart';
 import 'join_sheet.dart';
@@ -94,9 +93,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final controller = ref.read(sessionControllerProvider.notifier);
     final confirmed = await showQsConfirm(
       context,
-      title: "Abandonner l'expédition ?",
-      message: "Tu quitteras l'équipe ${session.code} pour de bon.",
-      confirmLabel: 'Abandonner',
+      title: context.l10n.abandonTitle,
+      message: context.l10n.abandonMessage(session.code),
+      confirmLabel: context.l10n.abandon,
     );
     if (!confirmed || !mounted) return;
     setState(() => _discarding = true);
@@ -121,34 +120,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (next != null) _afterFrame(_consumePendingCode);
     });
     final c = context.qs;
-    final text = Theme.of(context).textTheme;
-    final language = ref.watch(languageProvider);
-    final catalog = ref.watch(catalogProvider).valueOrNull ?? const [];
-    final labels = {
-      for (final m in catalog)
-        if (m.label.of(language).isNotEmpty) m.label.of(language),
-    }.toList();
+    final l10n = context.l10n;
 
     return QsScreen(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const QsLogo(),
-              const SizedBox(width: QsSpace.m),
-              Expanded(
-                child: Text('QUICKSEEK', style: QsType.display(28, weight: 900, color: c.bark)),
-              ),
-            ],
-          ),
-          const SizedBox(height: QsSpace.xl),
+          // Big centred logo and name, no title or object banner.
+          const SizedBox(height: QsSpace.s),
+          const Center(child: QsLogo(size: 112)),
+          const SizedBox(height: QsSpace.m),
           Semantics(
             header: true,
-            child: Text("OÙ PART-ON\nEXPLORER\nAUJOURD'HUI ?", style: text.displayLarge),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  const TextSpan(text: 'QUICK'),
+                  TextSpan(
+                    text: 'SEEK',
+                    style: TextStyle(color: c.forest),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+              style: QsType.display(68, weight: 900, color: c.bark, height: 0.9),
+            ),
           ),
-          const SizedBox(height: QsSpace.l),
-          QsMarquee(items: labels.isEmpty ? fallbackObjects : labels),
           const SizedBox(height: QsSpace.xl),
           if (_resumable case final session?) ...[
             _ResumeCard(
@@ -162,15 +159,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ],
           QsTile(
             primary: true,
-            title: 'Lancer une expédition',
-            subtitle: 'Tu es le guide',
+            title: l10n.startExpedition,
+            subtitle: l10n.startExpeditionSubtitle,
             icon: LucideIcons.flag,
             onTap: () => showCreateSheet(context),
           ),
           const SizedBox(height: QsSpace.m),
           QsTile(
-            title: 'Rejoindre une équipe',
-            subtitle: 'Avec un code à 6 caractères',
+            title: l10n.joinTeam,
+            subtitle: l10n.joinTeamSubtitle,
             icon: LucideIcons.users,
             onTap: () => showJoinSheet(context),
           ),
@@ -202,10 +199,10 @@ class _ResumeCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('EXPÉDITION $code EN COURS', style: Theme.of(context).textTheme.titleLarge),
+        Text(context.l10n.resumeTitle(code), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: QsSpace.m),
         QsSecondaryButton(
-          label: "Reprendre l'expédition $code",
+          label: context.l10n.resumeButton(code),
           icon: LucideIcons.play,
           loading: resuming,
           onPressed: discarding ? null : onResume,
@@ -216,7 +213,7 @@ class _ResumeCard extends StatelessWidget {
             foregroundColor: context.qs.muted,
           ),
           onPressed: resuming || discarding ? null : onDiscard,
-          child: const Text('Abandonner'),
+          child: Text(context.l10n.abandon),
         ),
       ],
     ),
@@ -226,41 +223,93 @@ class _ResumeCard extends StatelessWidget {
 class _HowToPlay extends StatelessWidget {
   const _HowToPlay();
 
-  static const _steps = [
-    (LucideIcons.search, 'Repère', "Découvre l'objet à trouver."),
-    (LucideIcons.binoculars, 'Scanne', 'Cherche-le, puis valide ta trouvaille.'),
-    (LucideIcons.trophy, 'Gagne', 'Le plus rapide prend les points.'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final c = context.qs;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final steps = [
+      (l10n.step1Title, l10n.step1Text, false),
+      (l10n.step2Title, l10n.step2Text, true),
+      (l10n.step3Title, l10n.step3Text, false),
+      (l10n.step4Title, l10n.step4Text, false),
+    ];
     return QsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('COMMENT JOUER', style: text.titleLarge),
-          for (final (icon, title, detail) in _steps) ...[
+          Text(l10n.howToPlay, style: text.titleLarge),
+          for (final (index, (title, detail, showKinds)) in steps.indexed) ...[
             const SizedBox(height: QsSpace.m),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(icon, size: 22, color: c.bark),
+                Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: c.beacon,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    '${index + 1}',
+                    style: QsType.display(18, weight: 900, color: c.bark),
+                  ),
+                ),
                 const SizedBox(width: QsSpace.m),
                 Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '$title. ', style: text.titleMedium),
-                        TextSpan(text: detail),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: text.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(detail, style: text.bodyMedium?.copyWith(color: c.muted)),
+                      if (showKinds) ...[
+                        const SizedBox(height: QsSpace.s),
+                        Wrap(
+                          spacing: QsSpace.s,
+                          runSpacing: QsSpace.s,
+                          children: [
+                            _KindChip(icon: LucideIcons.search, label: l10n.objectiveKindObject),
+                            _KindChip(
+                              icon: LucideIcons.personStanding,
+                              label: l10n.objectiveKindMovement,
+                            ),
+                          ],
+                        ),
                       ],
-                    ),
-                    style: text.bodyMedium,
+                    ],
                   ),
                 ),
               ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Un objet à trouver" / "Un mouvement à faire" under step 2.
+class _KindChip extends StatelessWidget {
+  const _KindChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.qs;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: c.sand, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: c.beaconText),
+          const SizedBox(width: 6),
+          Text(label, style: QsType.body(12, weight: 600, color: c.bark)),
         ],
       ),
     );

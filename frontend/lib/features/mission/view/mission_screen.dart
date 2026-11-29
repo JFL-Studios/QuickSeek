@@ -114,19 +114,19 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('OPTIONS', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(context.l10n.options, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: QsSpace.l),
             if (game.isHost) ...[
               QsSecondaryButton(
-                label: 'Passer la balise',
+                label: context.l10n.skipObjective,
                 icon: LucideIcons.skipForward,
                 onPressed: () async {
                   Navigator.of(ctx).pop();
                   final ok = await showQsConfirm(
                     context,
-                    title: 'Passer la balise ?',
-                    message: 'Cette balise se terminera immédiatement pour toute l’équipe.',
-                    confirmLabel: 'Passer',
+                    title: context.l10n.skipTitle,
+                    message: context.l10n.skipMessage,
+                    confirmLabel: context.l10n.skip,
                   );
                   if (!ok || !mounted) return;
                   try {
@@ -138,15 +138,15 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
               ),
               const SizedBox(height: QsSpace.s),
               QsSecondaryButton(
-                label: "Terminer l'expédition",
+                label: context.l10n.endExpedition,
                 icon: LucideIcons.flag,
                 onPressed: () async {
                   Navigator.of(ctx).pop();
                   final ok = await showQsConfirm(
                     context,
-                    title: "Terminer l'expédition ?",
-                    message: 'La partie prendra fin immédiatement et affichera le sommet.',
-                    confirmLabel: 'Terminer',
+                    title: context.l10n.endTitle,
+                    message: context.l10n.endMessage,
+                    confirmLabel: context.l10n.end,
                   );
                   if (!ok || !mounted) return;
                   try {
@@ -159,15 +159,15 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
               const SizedBox(height: QsSpace.s),
             ],
             QsSecondaryButton(
-              label: "Quitter l'expédition",
+              label: context.l10n.leaveExpedition,
               icon: LucideIcons.logOut,
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 final ok = await showQsConfirm(
                   context,
-                  title: "Quitter l'expédition ?",
-                  message: "Tu quitteras la partie en cours.",
-                  confirmLabel: 'Quitter',
+                  title: context.l10n.leaveTitle,
+                  message: context.l10n.leaveGameMessage,
+                  confirmLabel: context.l10n.quit,
                 );
                 if (ok && mounted) {
                   await ref.read(sessionControllerProvider.notifier).leave();
@@ -233,7 +233,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
                       border: Border.all(color: c.kraft, width: 1.5),
                     ),
                     child: Text(
-                      'BALISE ${round.number} / ${round.totalRounds}',
+                      context.l10n.objectiveProgress(round.number, round.totalRounds),
                       style: QsType.display(18, weight: 800, color: c.bark),
                     ),
                   ),
@@ -253,14 +253,14 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
                       border: Border.all(color: c.kraft, width: 1.5),
                     ),
                     child: Text(
-                      '$myPoints PTS',
+                      context.l10n.ptsUpper(myPoints),
                       style: QsType.display(18, weight: 800, color: c.beaconText),
                     ),
                   ),
                   const SizedBox(width: QsSpace.s),
                   QsIconButton(
                     icon: LucideIcons.ellipsisVertical,
-                    label: 'Plus',
+                    label: context.l10n.more,
                     onPressed: () => _openMoreSheet(game),
                   ),
                 ],
@@ -291,7 +291,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
                                 Icon(LucideIcons.compass, size: 40, color: c.muted),
                                 const SizedBox(height: QsSpace.s),
                                 Text(
-                                  'Trouve-le autour de toi',
+                                  context.l10n.findItAround,
                                   style: text.bodyLarge?.copyWith(color: c.muted),
                                 ),
                               ],
@@ -340,7 +340,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
                   Row(
                     children: [
                       Text(
-                        isMotionMission ? 'DÉFI MOUVEMENT' : 'PROCHAINE BALISE',
+                        isMotionMission ? context.l10n.movementChallenge : context.l10n.currentObjective,
                         style: text.labelSmall?.copyWith(color: c.beaconText),
                       ),
                       const Spacer(),
@@ -390,9 +390,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
                           ),
                         const SizedBox(width: QsSpace.xs),
                         Text(
-                          round.completions.length == 1
-                              ? '1 trouvaille'
-                              : '${round.completions.length} trouvailles',
+                          context.l10n.completions(round.completions.length),
                           style: text.bodySmall,
                         ),
                       ],
@@ -415,8 +413,8 @@ class _MissionScreenState extends ConsumerState<MissionScreen> with WidgetsBindi
                   else
                     QsPrimaryButton(
                       label: missionState.status == MissionSubmitStatus.sending
-                          ? 'Envoi de ta trouvaille…'
-                          : 'Valider la trouvaille',
+                          ? context.l10n.sendingFind
+                          : context.l10n.validateFind,
                       icon: LucideIcons.check,
                       loading: missionState.status == MissionSubmitStatus.sending,
                       onPressed: canSubmit
@@ -445,26 +443,26 @@ class _AutoDetectionStatus extends StatelessWidget {
     final (IconData icon, String label, Color bg, Color fg) = switch (missionStatus) {
       MissionSubmitStatus.sending => (
         LucideIcons.loader,
-        'Envoi de ta trouvaille…',
+        context.l10n.sendingFind,
         c.forest,
         c.linen,
       ),
       MissionSubmitStatus.accepted => (
         LucideIcons.circleCheck,
-        'Trouvaille validée !',
+        context.l10n.findValidated,
         c.forest,
         c.linen,
       ),
       _ =>
         engineState.isStarting
-            ? (LucideIcons.camera, 'Démarrage de la caméra…', c.sand, c.bark)
+            ? (LucideIcons.camera, context.l10n.startingCamera, c.sand, c.bark)
             : (
                 engineState.mode == RecognitionMode.motion
                     ? LucideIcons.activity
                     : LucideIcons.scanSearch,
                 engineState.mode == RecognitionMode.motion
-                    ? 'Validation automatique dès les répétitions complétées'
-                    : 'Validation automatique dès que l’objet est reconnu',
+                    ? context.l10n.autoValidateMotion
+                    : context.l10n.autoValidateObject,
                 c.sand,
                 c.bark,
               ),

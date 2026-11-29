@@ -45,7 +45,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('DÉPART IMMINENT', style: text.labelSmall?.copyWith(color: c.beaconText)),
+            Text(context.l10n.startingSoon, style: text.labelSmall?.copyWith(color: c.beaconText)),
             const SizedBox(height: QsSpace.l),
             QsCountdownText(
               target: target,
@@ -55,7 +55,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                     ? 0
                     : (remaining.inMilliseconds / 1000).ceil();
                 _hapticOnTick(secs);
-                final label = secs > 0 ? '$secs' : 'GO!';
+                final label = secs > 0 ? '$secs' : context.l10n.go;
                 return AnimatedSwitcher(
                   duration: const Duration(milliseconds: 180),
                   child: Text(
@@ -68,7 +68,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
             ),
             const SizedBox(height: QsSpace.l),
             Text(
-              "Tiens-toi prêt à explorer",
+              context.l10n.getReady,
               textAlign: TextAlign.center,
               style: text.bodyLarge?.copyWith(color: c.muted),
             ),

@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../l10n/strings.dart';
+
 /// "1:05". Rounds up so that "0:00" is only shown once the time is over.
 String formatDuration(Duration value) {
   final seconds = value <= Duration.zero ? 0 : (value.inMilliseconds / 1000).ceil();
@@ -11,13 +13,15 @@ String formatElapsed(int ms) {
   final safe = ms < 0 ? 0 : ms;
   if (safe < 60000) {
     final tenths = safe ~/ 100;
-    return '${tenths ~/ 10},${tenths % 10} s';
+    final separator = S.current.code == 'en' ? '.' : ',';
+    return '${tenths ~/ 10}$separator${tenths % 10} s';
   }
   final seconds = safe ~/ 1000;
   return '${seconds ~/ 60} min ${(seconds % 60).toString().padLeft(2, '0')} s';
 }
 
-String ordinal(int value) => value == 1 ? '1er' : '${value}e';
+/// "1er" / "1st", in the app language.
+String ordinal(int value) => S.current.ordinal(value);
 
 /// One or two uppercase initials, "?" for a blank name. Grapheme safe.
 String initials(String name) {

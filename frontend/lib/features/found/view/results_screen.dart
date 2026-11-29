@@ -20,19 +20,19 @@ class ResultsScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('OPTIONS', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(context.l10n.options, style: Theme.of(ctx).textTheme.titleLarge),
             const SizedBox(height: QsSpace.l),
             if (game.isHost) ...[
               QsSecondaryButton(
-                label: "Terminer l'expédition",
+                label: context.l10n.endExpedition,
                 icon: LucideIcons.flag,
                 onPressed: () async {
                   Navigator.of(ctx).pop();
                   final ok = await showQsConfirm(
                     context,
-                    title: "Terminer l'expédition ?",
-                    message: 'La partie prendra fin immédiatement et affichera le sommet.',
-                    confirmLabel: 'Terminer',
+                    title: context.l10n.endTitle,
+                    message: context.l10n.endMessage,
+                    confirmLabel: context.l10n.end,
                   );
                   if (!ok || !context.mounted) return;
                   try {
@@ -45,15 +45,15 @@ class ResultsScreen extends ConsumerWidget {
               const SizedBox(height: QsSpace.s),
             ],
             QsSecondaryButton(
-              label: "Quitter l'expédition",
+              label: context.l10n.leaveExpedition,
               icon: LucideIcons.logOut,
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 final ok = await showQsConfirm(
                   context,
-                  title: "Quitter l'expédition ?",
-                  message: "Tu quitteras la partie en cours.",
-                  confirmLabel: 'Quitter',
+                  title: context.l10n.leaveTitle,
+                  message: context.l10n.leaveGameMessage,
+                  confirmLabel: context.l10n.quit,
                 );
                 if (ok && context.mounted) {
                   await ref.read(sessionControllerProvider.notifier).leave();
@@ -111,8 +111,8 @@ class ResultsScreen extends ConsumerWidget {
                         ? 0
                         : (remaining.inMilliseconds / 1000).ceil();
                     final label = isRoundEnded
-                        ? 'Balise suivante dans $secs s'
-                        : 'Fin de la balise dans ${formatDuration(remaining)}';
+                        ? context.l10n.nextObjectiveIn(secs)
+                        : context.l10n.objectiveEndsIn(formatDuration(remaining));
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -148,12 +148,12 @@ class ResultsScreen extends ConsumerWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'BALISE ${round.number} / ${round.totalRounds}',
+                              context.l10n.objectiveProgress(round.number, round.totalRounds),
                               style: text.labelSmall?.copyWith(color: found ? c.bark : c.muted),
                             ),
                             QsIconButton(
                               icon: LucideIcons.ellipsisVertical,
-                              label: 'Plus',
+                              label: context.l10n.more,
                               onPressed: () => _openMoreSheet(context, ref, game),
                             ),
                           ],
@@ -161,12 +161,12 @@ class ResultsScreen extends ConsumerWidget {
                         const SizedBox(height: QsSpace.s),
                         if (found) ...[
                           Text(
-                            'BALISE TROUVÉE !',
+                            context.l10n.objectiveDone,
                             style: QsType.display(36, weight: 900, color: c.bark),
                           ),
                           const SizedBox(height: QsSpace.xs),
                           Text(
-                            '+${myComp.points} PTS',
+                            context.l10n.plusPtsUpper(myComp.points),
                             style: QsType.display(52, weight: 900, color: c.bark),
                           ),
                           Text(
@@ -175,7 +175,9 @@ class ResultsScreen extends ConsumerWidget {
                           ),
                         ] else ...[
                           Text(
-                            round.endReason == 'host_skipped' ? 'BALISE PASSÉE' : 'TEMPS ÉCOULÉ',
+                            round.endReason == 'host_skipped'
+                                ? context.l10n.objectiveSkipped
+                                : context.l10n.timeUp,
                             style: QsType.display(38, weight: 900, color: c.bark),
                           ),
                           const SizedBox(height: QsSpace.xs),
@@ -193,12 +195,12 @@ class ResultsScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.all(QsSpace.screen),
                 children: [
-                  Text('CLASSEMENT DE LA BALISE', style: text.labelSmall),
+                  Text(context.l10n.objectiveRanking, style: text.labelSmall),
                   const SizedBox(height: QsSpace.s),
                   if (sortedCompletions.isEmpty)
                     QsCard(
                       child: Text(
-                        "Personne n'a trouvé cette balise.",
+                        context.l10n.nobodyCompleted,
                         style: text.bodyMedium?.copyWith(color: c.muted),
                       ),
                     )
@@ -209,10 +211,10 @@ class ResultsScreen extends ConsumerWidget {
                         child: QsScoreRow(
                           rank: comp.rank,
                           name: comp.playerId == game.myId
-                              ? '${comp.nickname} (toi)'
+                              ? context.l10n.you(comp.nickname)
                               : comp.nickname,
                           detail: formatElapsed(comp.elapsedMs),
-                          value: '+${comp.points} pts',
+                          value: context.l10n.plusPts(comp.points),
                           highlight: comp.playerId == game.myId,
                         ),
                       ),
@@ -222,9 +224,9 @@ class ResultsScreen extends ConsumerWidget {
                         padding: const EdgeInsets.only(bottom: QsSpace.s),
                         child: QsScoreRow(
                           rank: sortedCompletions.length + 1,
-                          name: p.id == game.myId ? '${p.nickname} (toi)' : p.nickname,
-                          detail: 'Non trouvé',
-                          value: '0 pts',
+                          name: p.id == game.myId ? context.l10n.you(p.nickname) : p.nickname,
+                          detail: context.l10n.notCompleted,
+                          value: context.l10n.pts(0),
                           highlight: p.id == game.myId,
                         ),
                       ),

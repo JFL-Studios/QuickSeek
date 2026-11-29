@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/settings.dart';
+import '../../l10n/strings.dart';
 
 /// Edited copy of the settings. Pure logic behind the settings sheet.
 class SettingsDraft {
@@ -52,25 +53,25 @@ class SettingsDraft {
     };
   }
 
-  /// French message for a value the server would refuse, else null.
+  /// Message (app language) for a value the server would refuse, else null.
   String? error(SettingDef def) {
     final current = value(def);
     if (def.type == 'int_list' && current is List) {
       final min = def.min ?? 0, max = def.max ?? 1000;
       if (current.length < (def.minItems ?? 1) || current.length > (def.maxItems ?? 5)) {
-        return 'De ${def.minItems ?? 1} à ${def.maxItems ?? 5} valeurs';
+        return S.current.valueCount(def.minItems ?? 1, def.maxItems ?? 5);
       }
       if (current.any((v) => v is! int || v < min || v > max)) {
-        return 'Chaque valeur doit être entre $min et $max';
+        return S.current.valueRange(min, max);
       }
       for (var i = 1; i < current.length; i++) {
         if ((current[i] as int) > (current[i - 1] as int)) {
-          return 'Les points doivent aller en diminuant';
+          return S.current.pointsMustDecrease;
         }
       }
     }
     if (def.type == 'enum_list' && current is List && current.length < (def.minItems ?? 1)) {
-      return 'Choisis au moins une option';
+      return S.current.chooseAtLeastOne;
     }
     return null;
   }
@@ -84,12 +85,12 @@ class SettingsDraft {
       a is List && b is List ? listEquals<Object?>(a, b) : a == b;
 }
 
-/// French message under the field refused by the server (whose own message is
-/// in English).
+/// Message under the field refused by the server (whose own message is
+/// always in English).
 String serverFieldMessage(SettingDef def) => switch (def.key) {
-  'minPlayers' => 'Ne doit pas dépasser le maximum de joueurs',
-  'maxPlayers' => "Trop bas pour l'équipe ou pour le minimum de joueurs",
+  'minPlayers' => S.current.minPlayersTooHigh,
+  'maxPlayers' => S.current.maxPlayersTooLow,
   _ when def.type == 'int' && def.min != null && def.max != null =>
-    'Choisis une valeur entre ${def.min} et ${def.max}',
-  _ => 'Valeur non valide',
+    S.current.chooseBetween(def.min!, def.max!),
+  _ => S.current.invalidValue,
 };

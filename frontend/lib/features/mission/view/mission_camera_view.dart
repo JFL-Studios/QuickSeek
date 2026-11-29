@@ -36,7 +36,7 @@ class MissionCameraView extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (state.mode == RecognitionMode.error)
-                _CameraError(message: state.errorMessage ?? 'Erreur caméra.', onRetry: onRetry)
+                _CameraError(message: state.errorMessage ?? context.l10n.cameraError, onRetry: onRetry)
               else
                 ValueListenableBuilder(
                   valueListenable: engine.cameraController,
@@ -77,7 +77,7 @@ class MissionCameraView extends StatelessWidget {
                     color: c.bark.withValues(alpha: 0.65),
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: 'Changer de caméra',
+                      tooltip: context.l10n.switchCamera,
                       icon: Icon(LucideIcons.switchCamera, color: c.linen, size: 20),
                       onPressed: engine.switchLens,
                     ),
@@ -135,7 +135,7 @@ class _AnalysisSquareOverlay extends StatelessWidget {
                   borderRadius: BorderRadius.circular(QsRadii.small),
                 ),
                 child: Text(
-                  'Remplis le carré',
+                  context.l10n.fillSquare,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.linen),
                 ),
               ),
@@ -173,7 +173,7 @@ class _MotionStatusPill extends StatelessWidget {
                     background: c.forest.withValues(alpha: 0.92),
                     foreground: c.linen,
                     icon: LucideIcons.circleCheck,
-                    text: 'Tu es bien détecté !',
+                    text: context.l10n.youAreDetected,
                   )
                 : (showHint
                       ? _PillBody(
@@ -278,7 +278,7 @@ class _CameraError extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.linen),
             ),
             const SizedBox(height: QsSpace.l),
-            QsSecondaryButton(label: 'Réessayer', icon: LucideIcons.refreshCw, onPressed: onRetry),
+            QsSecondaryButton(label: context.l10n.retry, icon: LucideIcons.refreshCw, onPressed: onRetry),
           ],
         ),
       ),

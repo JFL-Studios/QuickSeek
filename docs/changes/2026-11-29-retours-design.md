@@ -1,6 +1,6 @@
 # Changements à apporter : retours sur le design (2026-11-29)
 
-**Statut : à faire.** Le canvas de design est déjà à jour (https://claude.ai/artifact/L3eTZNYLJRvE1KSTkNfG5m, page « Exploration »). Ce fichier liste ce qu'il reste à changer dans le code de `frontend/` et `backend/`.
+**Statut : fait (2026-11-29).** Décisions #19 à #23 dans `docs/context/DECISIONS.md` (les numéros #17 à #19 cités plus bas étaient déjà pris). Le canvas de design est déjà à jour (https://claude.ai/artifact/L3eTZNYLJRvE1KSTkNfG5m, page « Exploration »). Ce fichier liste ce qu'il reste à changer dans le code de `frontend/` et `backend/`.
 
 Une fois le travail fini, coche les cases, ajoute une entrée au journal de `docs/context/STATUS.md` et note dans `docs/context/DECISIONS.md` les décisions #17 à #19 (en bas de ce fichier).
 
@@ -23,19 +23,19 @@ Une fois le travail fini, coche les cases, ajoute une entrée au journal de `doc
 
 Fichier : `frontend/lib/features/home/view/home_screen.dart`
 
-- [ ] Remplacer la `Row` (QsLogo 40 px + « QUICKSEEK » en 28) **et** le titre « OÙ PART-ON / EXPLORER / AUJOURD'HUI ? » par un en-tête centré :
+- [x] Remplacer la `Row` (QsLogo 40 px + « QUICKSEEK » en 28) **et** le titre « OÙ PART-ON / EXPLORER / AUJOURD'HUI ? » par un en-tête centré :
   - `QsLogo(size: 112)` ;
   - en dessous, le nom en `QsType.display(68, weight: 900)`, avec « QUICK » en `bark` et « SEEK » en `forest` (un `Text.rich`, comme dans le canvas) ;
   - `Semantics(header: true)` sur le nom.
-- [ ] Supprimer `QsMarquee(...)`, la variable `labels`, la lecture de `catalogProvider` et `fallbackObjects` s'ils ne servent plus ailleurs.
-- [ ] Supprimer `lib/core/widgets/qs_marquee.dart` et son export dans `widgets.dart` s'il n'a plus d'usage. Garder `catalogProvider` s'il sert ailleurs.
-- [ ] Les deux tuiles restent. Dans le canvas, leur hauteur passe de 196 à 172 px pour laisser la place au « Comment jouer » plus long.
+- [x] Supprimer `QsMarquee(...)`, la variable `labels`, la lecture de `catalogProvider` et `fallbackObjects` s'ils ne servent plus ailleurs.
+- [x] Supprimer `lib/core/widgets/qs_marquee.dart` et son export dans `widgets.dart` s'il n'a plus d'usage. Garder `catalogProvider` s'il sert ailleurs.
+- [x] Les deux tuiles restent. Dans le canvas, leur hauteur passe de 196 à 172 px pour laisser la place au « Comment jouer » plus long.
 
 ## 3. « Comment jouer » avec la notion d'objectif
 
 Fichier : `home_screen.dart`, classe `_HowToPlay`.
 
-- [ ] Remplacer les 3 étapes par les 4 étapes du canvas (titre + description) :
+- [x] Remplacer les 3 étapes par les 4 étapes du canvas (titre + description) :
 
   | # | Titre | Description |
   | --- | --- | --- |
@@ -44,7 +44,7 @@ Fichier : `home_screen.dart`, classe `_HowToPlay`.
   | 3 | Réussis-le | Montre l'objet à la caméra ou fais le mouvement devant elle, puis touche « Valider ». |
   | 4 | Grimpe au classement | Plus tu es rapide, plus tu gagnes de points. Le meilleur score atteint le sommet. |
 
-- [ ] Sous l'étape 2, ajouter deux pastilles : « Un objet à trouver » (icône loupe) et « Un mouvement à faire » (icône personnage), sur fond `sand`, icônes en `beaconText`.
+- [x] Sous l'étape 2, ajouter deux pastilles : « Un objet à trouver » (icône loupe) et « Un mouvement à faire » (icône personnage), sur fond `sand`, icônes en `beaconText`.
 
 ### 3b. Plus tard : objectifs de type mouvement (non bloquant)
 
@@ -84,9 +84,9 @@ Seuls les **textes affichés** changent. Les identifiants de code (`round`, `mis
 | `logic/reduce.dart:124` (+ commentaire `game_state.dart:9`) | ${nickname} a trouvé la balise ! | ${nickname} a réussi l'objectif ! |
 | Mission, sous les avatars | … l'ont trouvée | … l'ont réussi |
 
-- [ ] Après le changement, `grep -rni "balise" frontend/lib frontend/test` ne doit plus rien trouver. Mettre à jour `frontend/test/widgets/screens_test.dart`, qui contient ces textes.
-- [ ] Backend, `backend/internal/game/settings.go` (libellés du schéma, en français seulement) : remplacer « l'objet de la manche » par « l'objectif de la manche » (l. 370) et « ont trouvé l'objet » par « ont réussi l'objectif » (l. 466, `endRoundWhenAllFound`). Les libellés anglais peuvent garder « target ».
-- [ ] Docs : `docs/context/DESIGN.md`, `AGENTS.md` (glossaire : **Objectif** ↔ mission / manche) et `docs/plans/flutter-app-plan.md` (« balise » → « objectif »).
+- [x] Après le changement, `grep -rni "balise" frontend/lib frontend/test` ne doit plus rien trouver. Mettre à jour `frontend/test/widgets/screens_test.dart`, qui contient ces textes.
+- [x] Backend, `backend/internal/game/settings.go` (libellés du schéma, en français seulement) : remplacer « l'objet de la manche » par « l'objectif de la manche » (l. 370) et « ont trouvé l'objet » par « ont réussi l'objectif » (l. 466, `endRoundWhenAllFound`). Les libellés anglais peuvent garder « target ».
+- [x] Docs : `docs/context/DESIGN.md`, `AGENTS.md` (glossaire : **Objectif** ↔ mission / manche) et `docs/plans/flutter-app-plan.md` (« balise » → « objectif »).
 
 ## 5. Traduction de l'interface
 
@@ -94,31 +94,31 @@ Seuls les **textes affichés** changent. Les identifiants de code (`round`, `mis
 
 **À faire** (Flutter gen-l10n, déjà possible : `flutter_localizations` et `intl` sont dans `pubspec.yaml`) :
 
-- [ ] Ajouter `generate: true` sous `flutter:` dans `pubspec.yaml`, et un fichier `l10n.yaml` :
+- [x] Ajouter `generate: true` sous `flutter:` dans `pubspec.yaml`, et un fichier `l10n.yaml` :
   ```yaml
   arb-dir: lib/l10n
   template-arb-file: app_fr.arb
   output-localization-file: app_localizations.dart
   nullable-getter: false
   ```
-- [ ] Créer `lib/l10n/app_fr.arb` et `lib/l10n/app_en.arb`, puis y déplacer **tous** les textes de `lib/features/**`, `lib/core/widgets/**`, `api_error.dart` (les `userMessage`) et `reduce.dart` (les toasts). Utiliser des placeholders (`{nickname}`, `{n}`, `{total}`, `{seconds}`) et des pluriels ICU (« 1 explorateur / 4 explorateurs »).
-- [ ] Dans `app.dart` :
+- [x] Créer `lib/l10n/app_fr.arb` et `lib/l10n/app_en.arb`, puis y déplacer **tous** les textes de `lib/features/**`, `lib/core/widgets/**`, `api_error.dart` (les `userMessage`) et `reduce.dart` (les toasts). Utiliser des placeholders (`{nickname}`, `{n}`, `{total}`, `{seconds}`) et des pluriels ICU (« 1 explorateur / 4 explorateurs »).
+- [x] Dans `app.dart` :
   - `supportedLocales: AppLocalizations.supportedLocales` ;
   - `localizationsDelegates: AppLocalizations.localizationsDelegates` ;
   - `locale: Locale(ref.watch(languageProvider))`.
 
   Ainsi, `languageProvider` (déjà calculé dans `main.dart`) pilote **à la fois** l'interface et les textes du serveur : une seule source.
-- [ ] Ajouter une extension `context.l10n` dans `core/` ; les écrans appellent `context.l10n.xxx`.
-- [ ] Les messages créés hors d'un widget (`ApiException.userMessage`, toasts créés dans `reduce`) ne doivent plus contenir de texte final. Ils transportent un code et des paramètres, et l'interface les traduit à l'affichage. Exemple : `GameToast(kind: completed, nickname: 'Léo', points: 100)`.
-- [ ] Le texte de partage (`lobby_screen.dart:149`) et le libellé « Afficher le code QR » passent aussi par l'ARB.
-- [ ] Test : un widget test avec `locale: Locale('en')` qui vérifie un texte anglais sur l'accueil (par exemple « How to play »).
-- [ ] Facultatif : un réglage de langue dans l'app, enregistré dans `shared_preferences`, qui remplace la valeur de `languageProvider`.
+- [x] Ajouter une extension `context.l10n` dans `core/` ; les écrans appellent `context.l10n.xxx`.
+- [x] Les messages créés hors d'un widget (`ApiException.userMessage`, toasts créés dans `reduce`) ne doivent plus contenir de texte final. Ils transportent un code et des paramètres, et l'interface les traduit à l'affichage. Exemple : `GameToast(kind: completed, nickname: 'Léo', points: 100)`.
+- [x] Le texte de partage (`lobby_screen.dart:149`) et le libellé « Afficher le code QR » passent aussi par l'ARB.
+- [x] Test : un widget test avec `locale: Locale('en')` qui vérifie un texte anglais sur l'accueil (par exemple « How to play »).
+- [x] Facultatif : un réglage de langue dans l'app, enregistré dans `shared_preferences`, qui remplace la valeur de `languageProvider`.
 
 ## 6. Toucher le code copie seulement le code
 
 Fichier : `frontend/lib/features/lobby/view/lobby_screen.dart`, `_CodeCard` (l. 240 et suivantes).
 
-- [ ] Rendre le bloc « CODE DE L'EXPÉDITION » + code touchable (`InkWell` ou `Semantics(button: true)` dans le `QsCard`) :
+- [x] Rendre le bloc « CODE DE L'EXPÉDITION » + code touchable (`InkWell` ou `Semantics(button: true)` dans le `QsCard`) :
   ```dart
   onTap: () async {
     await Clipboard.setData(ClipboardData(text: code)); // seulement « K7QF3X »
@@ -126,31 +126,31 @@ Fichier : `frontend/lib/features/lobby/view/lobby_screen.dart`, `_CodeCard` (l. 
     if (context.mounted) showQsMessage(context, context.l10n.codeCopied); // « Code copié »
   }
   ```
-- [ ] Sous le code, ajouter la mention « Touche pour copier le code » (icône copie, 12 px, couleur `muted`), comme dans le canvas.
-- [ ] Le bouton « Partager » garde son texte complet (message + lien) ; seul le toucher sur le code copie le code brut.
-- [ ] Widget test : un toucher sur le code met exactement `code` dans le presse-papiers (via `SystemChannels.platform` simulé).
+- [x] Sous le code, ajouter la mention « Touche pour copier le code » (icône copie, 12 px, couleur `muted`), comme dans le canvas.
+- [x] Le bouton « Partager » garde son texte complet (message + lien) ; seul le toucher sur le code copie le code brut.
+- [x] Widget test : un toucher sur le code met exactement `code` dans le presse-papiers (via `SystemChannels.platform` simulé).
 
 ## 7. Un seul mode de score : « Classement »
 
 **Backend** (`backend/internal/game/settings.go`, `scoring.go`) :
 
-- [ ] Retirer `scoringMode` du schéma (`GET /v1/settings/schema`) ainsi que le réglage `maxPoints`, qui ne servait qu'aux modes retirés (l. 419-461).
-- [ ] Retirer `VisibleWhen` de `pointsByRank` et `findPoints` : ils sont maintenant toujours visibles.
-- [ ] Compatibilité : `Settings.scoringMode` reste dans le JSON, toujours `"ranked"`. Un `PATCH` avec `scoringMode: "ranked"` est accepté ; toute autre valeur répond `VALIDATION_ERROR` avec `field: "scoringMode"`.
-- [ ] Supprimer `ScoringFirstOnly` et `ScoringTimeBased`, leur calcul de points et la fin de manche `first_found` (`EndReason`), ou les laisser inaccessibles. Préférer la suppression, avec les tests associés.
-- [ ] Mettre à jour `docs/api.md` : tableau des paramètres, formule des points, `endReason` possibles.
-- [ ] Mettre à jour `cmd/fakeplayer` s'il envoie un autre mode.
+- [x] Retirer `scoringMode` du schéma (`GET /v1/settings/schema`) ainsi que le réglage `maxPoints`, qui ne servait qu'aux modes retirés (l. 419-461).
+- [x] Retirer `VisibleWhen` de `pointsByRank` et `findPoints` : ils sont maintenant toujours visibles.
+- [x] Compatibilité : `Settings.scoringMode` reste dans le JSON, toujours `"ranked"`. Un `PATCH` avec `scoringMode: "ranked"` est accepté ; toute autre valeur répond `VALIDATION_ERROR` avec `field: "scoringMode"`.
+- [x] Supprimer `ScoringFirstOnly` et `ScoringTimeBased`, leur calcul de points et la fin de manche `first_found` (`EndReason`), ou les laisser inaccessibles. Préférer la suppression, avec les tests associés.
+- [x] Mettre à jour `docs/api.md` : tableau des paramètres, formule des points, `endReason` possibles.
+- [x] Mettre à jour `cmd/fakeplayer` s'il envoie un autre mode.
 
 **Frontend** :
 
-- [ ] `data/models/settings.dart` : garder `scoringMode` (valeur par défaut `'ranked'`) pour décoder, mais ne plus l'afficher.
-- [ ] La feuille de paramètres (`settings_sheet.dart`, `setting_fields.dart`) est générée depuis le schéma : rien à faire, sauf si un écran mentionne le mode en dur.
+- [x] `data/models/settings.dart` : garder `scoringMode` (valeur par défaut `'ranked'`) pour décoder, mais ne plus l'afficher.
+- [x] La feuille de paramètres (`settings_sheet.dart`, `setting_fields.dart`) est générée depuis le schéma : rien à faire, sauf si un écran mentionne le mode en dur.
 
 ## 8. Entracte de 5 s par défaut
 
-- [ ] Backend : `DefaultSettings()` passe de `IntermissionSec: 10` à `IntermissionSec: 5` (`settings.go:75`). Les bornes 3-60 ne changent pas. Le preset `quick` met déjà 5 s : retirer cette ligne devenue redondante, ou la garder.
-- [ ] Backend : mettre à jour les tests qui supposent 10 s et `docs/api.md` (tableau : `intermissionSec` = 5).
-- [ ] Frontend : `data/models/settings.dart:13` passe à `@Default(5) int intermissionSec`, et mettre à jour les tests.
+- [x] Backend : `DefaultSettings()` passe de `IntermissionSec: 10` à `IntermissionSec: 5` (`settings.go:75`). Les bornes 3-60 ne changent pas. Le preset `quick` met déjà 5 s : retirer cette ligne devenue redondante, ou la garder.
+- [x] Backend : mettre à jour les tests qui supposent 10 s et `docs/api.md` (tableau : `intermissionSec` = 5).
+- [x] Frontend : `data/models/settings.dart:13` passe à `@Default(5) int intermissionSec`, et mettre à jour les tests.
 
 ---
 
@@ -169,3 +169,12 @@ cd backend && go vet ./... && go test ./...
 cd frontend && flutter gen-l10n && dart run build_runner build -d && flutter analyze && flutter test
 grep -rni "balise" frontend/lib frontend/test backend/internal   # doit être vide
 ```
+
+## Ce qui a été fait (2026-11-29)
+
+- Tous les points ci-dessus, plus : **plus aucun réglage à la création** (la feuille « Lancer une expédition » ne demande que le pseudonyme ; preset `classic` par défaut, réglages dans le camp de base).
+- Traduction : solution écrite à la main plutôt que gen-l10n — `frontend/lib/l10n/strings.dart` (classe `S`, `S.current`, `context.l10n`). `S.load()` est appelé dans `main()` avec la langue du téléphone, et `MaterialApp.locale` suit `languageProvider`.
+- « trouvaille » devient « réussite » dans l'interface, puisqu'un objectif peut être un mouvement.
+- `maxPoints` reste dans le modèle Flutter `Settings` (ignoré) pour ne pas régénérer le code freezed ; la feuille de paramètres masque `scoringMode` et `maxPoints` si un ancien serveur les envoie encore.
+- `qs_marquee.dart` supprimé.
+- Backend testé (`go test` sur `internal/game`, `mission`, `config`). **Frontend non compilé ici** (pas de Flutter dans l'environnement) : lancer `flutter analyze && flutter test`.

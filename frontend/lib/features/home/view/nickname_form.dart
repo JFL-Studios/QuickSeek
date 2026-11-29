@@ -150,7 +150,7 @@ class _NicknameFormState extends State<NicknameForm> {
           onChanged: _onChanged,
           onSubmitted: (_) => _submit(),
           decoration: InputDecoration(
-            labelText: 'Ton pseudonyme',
+            labelText: context.l10n.nicknameLabel,
             errorText: _fieldError,
             errorMaxLines: 2,
           ),
@@ -167,7 +167,7 @@ class _NicknameFormState extends State<NicknameForm> {
                 widget.controller.text = suggestion;
                 _onChanged(suggestion);
               },
-              child: Text('Essayer « $suggestion »'),
+              child: Text(context.l10n.trySuggestion(suggestion)),
             ),
           ),
         if (_generalError case final message?) ...[
@@ -179,7 +179,7 @@ class _NicknameFormState extends State<NicknameForm> {
         ],
         const SizedBox(height: QsSpace.l),
         QsPrimaryButton(
-          label: _canRetry ? 'Réessayer' : widget.submitLabel,
+          label: _canRetry ? context.l10n.retry : widget.submitLabel,
           icon: widget.submitIcon,
           loading: _busy,
           onPressed: _submit,
