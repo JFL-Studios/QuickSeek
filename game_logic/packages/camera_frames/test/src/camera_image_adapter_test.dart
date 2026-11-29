@@ -37,6 +37,21 @@ void main() {
     expect(adapt(image).format, FramePixelFormat.nv21);
   });
 
+  test('NV21 : retire les octets superflus en fin de tampon (camera_android_camerax)', () {
+    final image = singlePlaneCameraImage(
+      ImageFormatGroup.nv21,
+      width: 720,
+      height: 480,
+      bytesPerRow: 720,
+      length: 541392, // taille livrée par Pixel 9 Pro (ySize avec padding + VU)
+    );
+
+    final frame = adapt(image);
+
+    expect(frame.format, FramePixelFormat.nv21);
+    expect(frame.bytes.length, 518400);
+  });
+
   test('transmet rotation, miroir et horodatage', () {
     final image = singlePlaneCameraImage(
       ImageFormatGroup.nv21,
