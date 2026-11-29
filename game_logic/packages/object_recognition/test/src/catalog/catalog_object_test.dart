@@ -85,10 +85,27 @@ void main() {
   group('confidenceIn', () {
     final sunglasses = catalogObject(labels: ['sunglasses', 'sunglass']);
 
-    test('retourne le meilleur score parmi les labels de l’objet', () {
+    test('détecteur : garde le meilleur score parmi les labels de l’objet', () {
       final result = resultOf({'sunglass': 0.3, 'sunglasses': 0.6, 'mask': 0.9});
 
       expect(sunglasses.confidenceIn(result), 0.6);
+    });
+
+    test('classifieur : additionne les scores des labels de l’objet', () {
+      final phone = catalogObject(labels: ['cellular telephone', 'iPod']);
+      final result = resultOf({
+        'iPod': 0.3,
+        'cellular telephone': 0.25,
+        'remote control': 0.2,
+      }, fromClassifier: true);
+
+      expect(phone.confidenceIn(result), closeTo(0.55, 1e-9));
+    });
+
+    test('classifieur : la somme ne dépasse jamais 1', () {
+      final result = resultOf({'sunglass': 0.7, 'sunglasses': 0.6}, fromClassifier: true);
+
+      expect(sunglasses.confidenceIn(result), 1);
     });
 
     test('retourne 0 si aucun label de l’objet n’est présent', () {

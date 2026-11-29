@@ -24,12 +24,17 @@ class MediaPipeRecognitionModel<R extends VisionResult> implements RecognitionMo
     required Stream<R> taskResults,
     required this._toRecognitions,
     required this._disposeTask,
+    this.scoresShareProbability = false,
     AnalysisTimer? timer,
   }) : _timer = timer ?? AnalysisTimer() {
     // MediaPipe exige un abonné aux résultats avant la première image, et
     // n'en accepte qu'un : on s'abonne une fois et on rediffuse.
     _taskSubscription = taskResults.listen(_onTaskResult, onError: _results.addError);
   }
+
+  /// Recopié dans chaque [RecognitionResult] (voir
+  /// [RecognitionResult.scoresShareProbability]).
+  final bool scoresShareProbability;
 
   final LiveStreamSubmit _submit;
   final List<Recognition> Function(R result) _toRecognitions;
@@ -66,6 +71,7 @@ class MediaPipeRecognitionModel<R extends VisionResult> implements RecognitionMo
       RecognitionResult(
         recognitions: _toRecognitions(result),
         analysisTime: timestamp == null ? Duration.zero : _timer.markReceived(timestamp),
+        scoresShareProbability: scoresShareProbability,
       ),
     );
   }

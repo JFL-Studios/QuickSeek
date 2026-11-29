@@ -88,13 +88,21 @@ final class CatalogObject {
   /// Remarque libre (limites connues, calibrage…), sans effet sur la logique.
   final String? note;
 
-  /// La meilleure confiance que [result] accorde à cet objet, 0 si absent.
+  /// La confiance que [result] accorde à cet objet, entre 0 (absent) et 1.
+  ///
+  /// Si plusieurs labels de l'objet sont présents, leurs scores sont
+  /// additionnés quand ils se partagent une probabilité (classifieur : 30 %
+  /// `iPod` + 25 % `cellular telephone` = 55 % Téléphone), sinon le meilleur
+  /// est gardé (détecteur). Voir [RecognitionResult.scoresShareProbability].
   double confidenceIn(RecognitionResult result) {
-    var best = 0.0;
-    for (final recognition in result.recognitions) {
-      if (labels.contains(recognition.label) && recognition.score > best) best = recognition.score;
-    }
-    return best;
+    final scores = [
+      for (final recognition in result.recognitions)
+        if (labels.contains(recognition.label)) recognition.score,
+    ];
+    if (scores.isEmpty) return 0;
+    return result.scoresShareProbability
+        ? scores.fold(0.0, (sum, score) => sum + score).clamp(0.0, 1.0)
+        : scores.reduce((best, score) => score > best ? score : best);
   }
 
   /// Copie avec un autre seuil, pour l'ajuster pendant les essais.
