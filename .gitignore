@@ -61,4 +61,4 @@ Thumbs.db
 *.iws
 .idea/
 .history/
-.claude/settings.local.json
+.claude/
