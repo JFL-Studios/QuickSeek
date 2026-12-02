@@ -39,7 +39,9 @@ jobs:
           channel: stable
           flutter-version: "3.50.1"
           cache: true
-      - run: flutter pub get --enforce-lockfile
+      - name: Install Flutter dependencies
+        working-directory: frontend
+        run: flutter pub get --enforce-lockfile
       - name: Bundle MediaPipe models
         working-directory: frontend
         run: dart run mediapipe_core:bundle_models

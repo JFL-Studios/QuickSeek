@@ -74,9 +74,7 @@ flowchart LR
 
 ```
 QuickSeek/
-├── pubspec.yaml        Dart workspace: the app and the packages share one pubspec.lock
-├── frontend/           the Flutter game app (screens, state, REST/WebSocket client)
-├── game_logic/         object and motion recognition (packages + calibration apps)
+├── frontend/           Flutter game app, on-device recognition modules, and calibration labs
 ├── backend/            Go server: sessions, rounds, scores, WebSocket
 ├── docs/               plans, decisions, design and project status (in French)
 └── .github/workflows/  backend and app CI, Fly.io deployment, release APK
@@ -84,10 +82,9 @@ QuickSeek/
 
 Each part has its own documentation:
 
-- [`game_logic/README.md`](game_logic/README.md): camera, models, object catalog and moves;
+- [`frontend/README.md`](frontend/README.md): the app's code layout, recognition modules, calibration labs and running on a phone;
 - [`backend/README.md`](backend/README.md): server architecture, configuration and deployment;
 - [`backend/docs/api.md`](backend/docs/api.md) (in French): API contract (routes, JSON, WebSocket events, error codes);
-- [`frontend/README.md`](frontend/README.md): the app's code layout and running it on a phone;
 - [`docs/context/DESIGN.md`](docs/context/DESIGN.md) (in French): the "Exploration" visual theme.
 
 ## Getting started
@@ -109,8 +106,8 @@ go run ./cmd/fakeplayer -bots 4 -rounds 2  # full game played by bots
 ### Mobile app
 
 ```bash
-flutter pub get                            # from the repository root (workspace)
 cd frontend
+flutter pub get
 dart run mediapipe_core:bundle_models      # downloads the MediaPipe models (once)
 flutter run --dart-define=API_URL=https://quickseek.fly.dev
 ```

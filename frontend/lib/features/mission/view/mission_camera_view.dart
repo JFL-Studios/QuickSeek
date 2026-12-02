@@ -1,8 +1,8 @@
-import 'package:camera_frames/camera_frames.dart';
+import 'package:quickseek/recognition/camera_frames/camera_frames.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:motion_recognition/motion_recognition.dart';
-import 'package:object_recognition/object_recognition.dart';
+import 'package:quickseek/recognition/motion_recognition/motion_recognition.dart';
+import 'package:quickseek/recognition/object_recognition/object_recognition.dart';
 
 import '../../../core/widgets/widgets.dart';
 import '../../../data/detection/recognition_engine.dart';

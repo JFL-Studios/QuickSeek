@@ -2,22 +2,24 @@
 
 The **QuickSeek** game app ("Exploration" theme, Riverpod + `go_router`), built against the backend contract in [`../backend/docs/api.md`](../backend/docs/api.md) (in French).
 
-The camera recognizes objects and moves on the device with the packages in [`../game_logic/`](../game_logic/README.md), and submits finds automatically. If the camera is unavailable, a button lets the player confirm the objective by hand.
+The camera recognizes objects and moves on the device with MediaPipe (`lib/recognition/`), and submits finds automatically. If the camera is unavailable, a button lets the player confirm the objective by hand.
 
 ---
 
 ## 1. Requirements and development commands
 
 - **Flutter** 3.50 (Dart 3.14)
-- The app is part of the pub workspace at the repository root: run `flutter pub get` from there.
 
 ```bash
-flutter pub get                       # from the repository root
-
 cd frontend
+flutter pub get
 dart run mediapipe_core:bundle_models # downloads the 3 MediaPipe models into assets/mediapipe/ (once)
 flutter analyze                       # static analysis
 flutter test                          # unit and widget tests
+
+# Calibration labs (dev tools, run on a real device in --profile mode)
+flutter run --profile -t lib/main_object_lab.dart
+flutter run --profile -t lib/main_motion_lab.dart
 
 # Regenerate Freezed / JSON files (only if you change lib/data/models/ or game_state.dart)
 dart run build_runner build --delete-conflicting-outputs
@@ -31,6 +33,8 @@ dart run build_runner build --delete-conflicting-outputs
 | --- | --- |
 | `lib/core/` | Theme tokens (`ThemeExtension`, no hard-coded colors in screens), shared widgets, game rules, utilities |
 | `lib/data/` | REST client (Dio), WebSocket with reconnection, models (freezed), local storage, offline completion queue, recognition engine |
+| `lib/recognition/` | On-device camera & MediaPipe modules (`camera_frames`, `object_recognition`, `motion_recognition`) |
+| `lib/labs/` | Standalone calibration UIs for testing object & motion recognition (`main_object_lab.dart`, `main_motion_lab.dart`) |
 | `lib/logic/` | Game state rebuilt by a pure `reduce` function, plus session, game and mission controllers |
 | `lib/features/` | Screens: home, lobby, countdown, mission, results, summit |
 | `lib/l10n/` | Hand-written French and English strings |
