@@ -7,18 +7,13 @@ version: 1.0.0+1
 environment:
   sdk: ^3.10.8
 
-# Résolu avec le workspace de la racine (voir /pubspec.yaml).
-resolution: workspace
-
 dependencies:
   flutter:
     sdk: flutter
-  camera_frames:
-    path: ../game_logic/packages/camera_frames
-  object_recognition:
-    path: ../game_logic/packages/object_recognition
-  motion_recognition:
-    path: ../game_logic/packages/motion_recognition
+  camera: ^0.12.2
+  mediapipe_vision: ^0.5.0
+  sensors_plus: ^7.1.1
+  material_ui: ^1.11.1
 
   flutter_localizations:
     sdk: flutter
@@ -48,6 +43,8 @@ dev_dependencies:
   json_serializable: ^6.14.1
   build_runner: ^2.15.1
   mocktail: ^1.0.5
+  camera_platform_interface: ^2.15.0
+  plugin_platform_interface: ^2.1.7
   integration_test:
     sdk: flutter
 
@@ -57,6 +54,7 @@ flutter:
     - assets/brand/
     - assets/fonts/OFL-BigShouldersDisplay.txt
     - assets/fonts/OFL-Inter.txt
+    - assets/object_catalog.json
     # Modèles MediaPipe, écrits par `dart run mediapipe_core:bundle_models`.
     - assets/mediapipe/
   fonts:
@@ -68,9 +66,10 @@ flutter:
       fonts:
         - asset: assets/fonts/Inter.ttf
 
-# Lu par `dart run mediapipe_core:bundle_models`, lancé depuis frontend/ :
-# télécharge les 3 modèles (SHA-256 vérifié) dans assets/mediapipe/.
+# Réglages des hooks natifs MediaPipe + téléchargement des modèles
+# (`dart run mediapipe_core:bundle_models` écrit les 3 modèles dans assets/mediapipe/).
 hooks:
   user_defines:
     mediapipe_vision:
+      tasks: [object_detector, image_classifier, pose_landmarker]
       models: [object_detector, image_classifier, pose_landmarker]

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:camera_frames/camera_frames.dart';
+import 'package:quickseek/recognition/camera_frames/camera_frames.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:motion_recognition/motion_recognition.dart';
-import 'package:object_recognition/object_recognition.dart';
+import 'package:quickseek/recognition/motion_recognition/motion_recognition.dart';
+import 'package:quickseek/recognition/object_recognition/object_recognition.dart';
 
 import '../../l10n/strings.dart';
 import '../models/mission.dart';
