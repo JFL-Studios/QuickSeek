@@ -1,4 +1,4 @@
-import 'package:camera_frames/camera_frames.dart';
+import 'package:quickseek/recognition/camera_frames/camera_frames.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

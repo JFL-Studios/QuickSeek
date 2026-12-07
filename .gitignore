@@ -1,4 +1,4 @@
-# Repo-wide ignores (frontend/, game_logic/ and the Android/iOS folders keep
+# Repo-wide ignores (frontend/ and the Android/iOS folders keep
 # their own .gitignore for platform-specific files).
 
 # --- Dart / Flutter build output ---------------------------------------------
@@ -61,4 +61,4 @@ Thumbs.db
 *.iws
 .idea/
 .history/
-.claude/settings.local.json
+.claude/

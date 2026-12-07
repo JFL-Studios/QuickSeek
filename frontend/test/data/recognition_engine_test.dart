@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motion_recognition/motion_recognition.dart';
-import 'package:object_recognition/object_recognition.dart';
+import 'package:quickseek/recognition/motion_recognition/motion_recognition.dart';
+import 'package:quickseek/recognition/object_recognition/object_recognition.dart';
 import 'package:quickseek/data/detection/recognition_engine.dart';
 import 'package:quickseek/data/models/mission.dart';
 

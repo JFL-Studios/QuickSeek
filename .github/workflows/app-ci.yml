@@ -3,10 +3,10 @@ name: App CI
 on:
   push:
     branches: [main]
-    paths: ["pubspec.yaml", "pubspec.lock", "frontend/**", "game_logic/**", ".github/workflows/app-ci.yml"]
+    paths: ["frontend/**", ".github/workflows/app-ci.yml"]
   pull_request:
     branches: [main, prod]
-    paths: ["pubspec.yaml", "pubspec.lock", "frontend/**", "game_logic/**", ".github/workflows/app-ci.yml"]
+    paths: ["frontend/**", ".github/workflows/app-ci.yml"]
 
 permissions:
   contents: read
@@ -18,6 +18,9 @@ concurrency:
 jobs:
   app:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -28,15 +31,8 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       # frontend/pubspec.yaml declares assets/mediapipe/ (gitignored): it must exist.
       - name: Bundle MediaPipe models
-        working-directory: frontend
         run: dart run mediapipe_core:bundle_models
-      - name: Analyze frontend and recognition packages
-        run: dart analyze frontend game_logic/packages/camera_frames game_logic/packages/object_recognition game_logic/packages/motion_recognition
+      - name: Analyze frontend
+        run: flutter analyze --no-pub
       - name: Test frontend
-        working-directory: frontend
         run: flutter test --no-pub
-      - name: Test recognition packages
-        run: |
-          (cd game_logic/packages/camera_frames && flutter test --no-pub)
-          (cd game_logic/packages/object_recognition && flutter test --no-pub)
-          (cd game_logic/packages/motion_recognition && flutter test --no-pub)
