@@ -9,8 +9,6 @@
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-3.14-0175C2?logo=dart&logoColor=white)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-on--device-0097A7?logo=google&logoColor=white)
-![Fly.io](https://img.shields.io/badge/Fly.io-deployed-7B3BE2?logo=flydotio&logoColor=white)
 
 Built during the **ASETIN** hackathon (November 2026).
 
@@ -27,8 +25,6 @@ Players join an **expedition** with a 6-character code or a QR code. Each round,
 3. **Find**: as soon as the object is recognized, the phone submits it automatically. The server ranks players by arrival order (100, 75, 50 points, then 25).
 4. **Summit**: podium, fastest find and per-player stats.
 
-No accounts and no history: you pick a nickname, and nothing is kept after the game.
-
 The app is available in French and English.
 
 ## Technical highlights
@@ -41,27 +37,6 @@ The app is available in French and English.
 - **Server-driven UI.** The settings screen is generated from a schema (`GET /v1/settings/schema`), and every server text comes in French and English.
 
 ## Architecture
-
-```mermaid
-flowchart LR
-    subgraph phone["Phone (Flutter)"]
-        cam["camera_frames<br/>shared camera"]
-        obj["object_recognition<br/>ImageNet + COCO"]
-        mot["motion_recognition<br/>Pose Landmarker"]
-        app["QuickSeek app<br/>Riverpod · go_router"]
-        cam --> obj --> app
-        cam --> mot --> app
-    end
-    subgraph server["Go backend (Fly.io)"]
-        api["REST /v1"]
-        ws["WebSocket"]
-        game["game.Session<br/>1 goroutine per game"]
-        api --> game
-        ws --> game
-    end
-    app -- "create, join, submit" --> api
-    ws -- "rounds, scores, state" --> app
-```
 
 | Part | Technologies |
 | --- | --- |
@@ -76,7 +51,6 @@ flowchart LR
 QuickSeek/
 ├── frontend/           Flutter game app, on-device recognition modules, and calibration labs
 ├── backend/            Go server: sessions, rounds, scores, WebSocket
-├── docs/               plans, decisions, design and project status (in French)
 └── .github/workflows/  backend and app CI, Fly.io deployment, release APK
 ```
 
@@ -85,7 +59,6 @@ Each part has its own documentation:
 - [`frontend/README.md`](frontend/README.md): the app's code layout, recognition modules, calibration labs and running on a phone;
 - [`backend/README.md`](backend/README.md): server architecture, configuration and deployment;
 - [`backend/docs/api.md`](backend/docs/api.md) (in French): API contract (routes, JSON, WebSocket events, error codes);
-- [`docs/context/DESIGN.md`](docs/context/DESIGN.md) (in French): the "Exploration" visual theme.
 
 ## Getting started
 
