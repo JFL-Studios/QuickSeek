@@ -1,0 +1,620 @@
+{
+  "missions": [
+    {
+      "id": "m_B7K2Q9M1",
+      "targetId": "bicycle",
+      "pool": "outdoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Vélo",
+        "en": "Bicycle"
+      },
+      "hint": {
+        "fr": "Cherchez un deux-roues garé ou sur la piste cyclable.",
+        "en": "Look for a two-wheeled bike parked nearby or on a bike lane."
+      },
+      "modelClass": "bicycle",
+      "acceptedClasses": ["bike"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_C4N8R3P2",
+      "targetId": "car",
+      "pool": "outdoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Voiture",
+        "en": "Car"
+      },
+      "hint": {
+        "fr": "Repérez une automobile stationnée ou en circulation.",
+        "en": "Spot a parked or passing passenger car."
+      },
+      "modelClass": "car",
+      "acceptedClasses": ["automobile"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_S9T5V2W3",
+      "targetId": "stop_sign",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Panneau STOP",
+        "en": "Stop sign"
+      },
+      "hint": {
+        "fr": "Trouvez le panneau octogonal rouge à une intersection.",
+        "en": "Find the red octagonal sign at a street intersection."
+      },
+      "modelClass": "stop sign",
+      "acceptedClasses": ["stop_sign"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_T6L4X8Y4",
+      "targetId": "traffic_light",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Feu de circulation",
+        "en": "Traffic light"
+      },
+      "hint": {
+        "fr": "Levez les yeux vers un feu tricolore au carrefour.",
+        "en": "Look up for a signal light controlling traffic at a crossing."
+      },
+      "modelClass": "traffic light",
+      "acceptedClasses": ["traffic_light"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_N2B7Z5D5",
+      "targetId": "bench",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Banc",
+        "en": "Bench"
+      },
+      "hint": {
+        "fr": "Cherchez un banc public dans un parc ou sur un trottoir.",
+        "en": "Look for a public bench along a sidewalk or in a park."
+      },
+      "modelClass": "bench",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_U8S3F6G6",
+      "targetId": "bus",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Autobus",
+        "en": "Bus"
+      },
+      "hint": {
+        "fr": "Cadrez un autobus de transport en commun sur la rue.",
+        "en": "Frame a city transit bus or coach on the road."
+      },
+      "modelClass": "bus",
+      "acceptedClasses": ["autobus"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_D3G9H4J7",
+      "targetId": "dog",
+      "pool": "outdoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Chien",
+        "en": "Dog"
+      },
+      "hint": {
+        "fr": "Repérez un chien en promenade avec son maître.",
+        "en": "Spot a dog out for a walk."
+      },
+      "modelClass": "dog",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_F5H2J9K8",
+      "targetId": "fire_hydrant",
+      "pool": "outdoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Borne d'incendie",
+        "en": "Fire hydrant"
+      },
+      "hint": {
+        "fr": "Cherchez une borne-fontaine près du bord du trottoir.",
+        "en": "Look near the street curb for a fire hydrant."
+      },
+      "modelClass": "fire hydrant",
+      "acceptedClasses": ["fire_hydrant", "hydrant"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_P4M6N8Q9",
+      "targetId": "parking_meter",
+      "pool": "outdoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Parcmètre",
+        "en": "Parking meter"
+      },
+      "hint": {
+        "fr": "Trouvez une borne de stationnement sur le trottoir.",
+        "en": "Find a street-side parking meter along parked cars."
+      },
+      "modelClass": "parking meter",
+      "acceptedClasses": ["parking_meter"],
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_K7P3R5T1",
+      "targetId": "cup",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Tasse",
+        "en": "Cup"
+      },
+      "hint": {
+        "fr": "Remplissez le carré central avec une tasse ou un mug.",
+        "en": "Fill the center square with a cup or mug."
+      },
+      "modelClass": "cup",
+      "acceptedClasses": ["coffee mug", "mug"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_W5X8C2V7",
+      "targetId": "phone",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Téléphone",
+        "en": "Phone"
+      },
+      "hint": {
+        "fr": "Cadrez un téléphone cellulaire au centre du carré.",
+        "en": "Frame a cell phone in the center square."
+      },
+      "modelClass": "cellular telephone",
+      "acceptedClasses": ["phone", "cell phone", "cell_phone", "smartphone"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_A6Q4M7N4",
+      "targetId": "laptop",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Ordinateur portable",
+        "en": "Laptop"
+      },
+      "hint": {
+        "fr": "Visez un ordinateur portable ouvert.",
+        "en": "Point at an open laptop."
+      },
+      "modelClass": "laptop",
+      "acceptedClasses": ["notebook", "laptop computer"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_Y4Z6B9D8",
+      "targetId": "keyboard",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Clavier",
+        "en": "Keyboard"
+      },
+      "hint": {
+        "fr": "Cherchez un clavier d'ordinateur.",
+        "en": "Look for a computer keyboard."
+      },
+      "modelClass": "computer keyboard",
+      "acceptedClasses": ["keyboard"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_E3J7T9U6",
+      "targetId": "book",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Livre",
+        "en": "Book"
+      },
+      "hint": {
+        "fr": "Montrez la couverture d'un livre dans le carré central.",
+        "en": "Show the cover of a book inside the center square."
+      },
+      "modelClass": "book jacket",
+      "acceptedClasses": ["book", "comic book"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_R8K2P6S5",
+      "targetId": "backpack",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Sac à dos",
+        "en": "Backpack"
+      },
+      "hint": {
+        "fr": "Cherchez un sac à dos posé par terre ou sur une chaise.",
+        "en": "Look for a backpack on the floor or on a chair."
+      },
+      "modelClass": "backpack",
+      "acceptedClasses": ["rucksack"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_P3N12345",
+      "targetId": "pen",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Stylo",
+        "en": "Pen"
+      },
+      "hint": {
+        "fr": "Cadrez un stylo de près dans le carré central.",
+        "en": "Frame a pen up close inside the center square."
+      },
+      "modelClass": "ballpoint",
+      "acceptedClasses": ["pen", "fountain pen"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_R3M0T3C1",
+      "targetId": "remote",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Télécommande",
+        "en": "Remote control"
+      },
+      "hint": {
+        "fr": "Cherchez près du sofa ou de la télévision.",
+        "en": "Check near the couch or the TV."
+      },
+      "modelClass": "remote control",
+      "acceptedClasses": ["remote"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_TV8S3R4N",
+      "targetId": "tv",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Télévision",
+        "en": "Television"
+      },
+      "hint": {
+        "fr": "Filmez l'écran en entier.",
+        "en": "Capture the whole screen."
+      },
+      "modelClass": "television",
+      "acceptedClasses": ["tv", "monitor", "screen"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_CH41R7X2",
+      "targetId": "chair",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaise",
+        "en": "Chair"
+      },
+      "hint": {
+        "fr": "Filmez la chaise en entier, dossier compris.",
+        "en": "Capture the whole chair, backrest included."
+      },
+      "modelClass": "folding chair",
+      "acceptedClasses": ["chair", "rocking chair", "barber chair"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_SH03K9L4",
+      "targetId": "shoe",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaussure",
+        "en": "Shoe"
+      },
+      "hint": {
+        "fr": "Regardez près de l'entrée.",
+        "en": "Look near the entrance."
+      },
+      "modelClass": "running shoe",
+      "acceptedClasses": ["shoe", "Loafer", "sandal", "clog", "cowboy boot"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_S0CK5V8B",
+      "targetId": "sock",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Chaussette",
+        "en": "Sock"
+      },
+      "hint": {
+        "fr": "Une chaussette seule, bien à plat devant la caméra.",
+        "en": "A single sock, held flat in front of the camera."
+      },
+      "modelClass": "sock",
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_GDR4W6T1",
+      "targetId": "water_bottle",
+      "pool": "indoor",
+      "difficulty": 1,
+      "label": {
+        "fr": "Gourde",
+        "en": "Water bottle"
+      },
+      "hint": {
+        "fr": "Une bouteille d'eau réutilisable.",
+        "en": "A reusable water bottle."
+      },
+      "modelClass": "water bottle",
+      "acceptedClasses": ["water_bottle"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_W4LL3T01",
+      "targetId": "wallet",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Portefeuille",
+        "en": "Wallet"
+      },
+      "hint": {
+        "fr": "Cadrez un portefeuille au centre du carré.",
+        "en": "Frame a wallet in the center square."
+      },
+      "modelClass": "wallet",
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_F0RK5678",
+      "targetId": "fork",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Fourchette",
+        "en": "Fork"
+      },
+      "hint": {
+        "fr": "Trouvez une fourchette devant la caméra.",
+        "en": "Find a fork in front of the camera."
+      },
+      "modelClass": "fork",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_SP00N901",
+      "targetId": "spoon",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Cuillère",
+        "en": "Spoon"
+      },
+      "hint": {
+        "fr": "Trouvez une cuillère devant la caméra.",
+        "en": "Find a spoon in front of the camera."
+      },
+      "modelClass": "spoon",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_SUN6L4S2",
+      "targetId": "sunglasses",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Lunettes de soleil",
+        "en": "Sunglasses"
+      },
+      "hint": {
+        "fr": "Montrez-les de face, branches ouvertes.",
+        "en": "Show them from the front, arms open."
+      },
+      "modelClass": "sunglasses",
+      "acceptedClasses": ["sunglass"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_W4TCH3M7",
+      "targetId": "watch",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Montre",
+        "en": "Watch"
+      },
+      "hint": {
+        "fr": "Montrez le cadran de près.",
+        "en": "Show the watch face up close."
+      },
+      "modelClass": "digital watch",
+      "acceptedClasses": ["watch"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_UMB8R3L5",
+      "targetId": "umbrella",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Parapluie",
+        "en": "Umbrella"
+      },
+      "hint": {
+        "fr": "Ouvert, il est plus facile à reconnaître.",
+        "en": "It is easier to recognize when open."
+      },
+      "modelClass": "umbrella",
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_T01L3T9P",
+      "targetId": "toilet_paper",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Papier de toilette",
+        "en": "Toilet paper"
+      },
+      "hint": {
+        "fr": "Un rouleau, filmé de côté.",
+        "en": "A roll, seen from the side."
+      },
+      "modelClass": "toilet tissue",
+      "acceptedClasses": ["toilet_paper", "toilet paper"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_GMP4D2C6",
+      "targetId": "game_controller",
+      "pool": "indoor",
+      "difficulty": 2,
+      "label": {
+        "fr": "Manette de jeu",
+        "en": "Game controller"
+      },
+      "hint": {
+        "fr": "Une manette de console, tenue à plat.",
+        "en": "A console controller, held flat."
+      },
+      "modelClass": "joystick",
+      "acceptedClasses": ["game_controller", "controller"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_V3S7X4Y2",
+      "targetId": "scissors",
+      "pool": "indoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Ciseaux",
+        "en": "Scissors"
+      },
+      "hint": {
+        "fr": "Trouvez une paire de ciseaux devant la caméra.",
+        "en": "Find a pair of scissors in front of the camera."
+      },
+      "modelClass": "scissors",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_J8M3K5L0",
+      "targetId": "clock",
+      "pool": "indoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Horloge",
+        "en": "Clock"
+      },
+      "hint": {
+        "fr": "Cadrez une horloge au centre du carré.",
+        "en": "Frame a clock in the center square."
+      },
+      "modelClass": "wall clock",
+      "acceptedClasses": ["clock", "analog clock", "digital clock"],
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_H4MM3R8Q",
+      "targetId": "hammer",
+      "pool": "indoor",
+      "difficulty": 3,
+      "label": {
+        "fr": "Marteau",
+        "en": "Hammer"
+      },
+      "hint": {
+        "fr": "Montrez le marteau en entier, tête et manche.",
+        "en": "Show the whole hammer, head and handle."
+      },
+      "modelClass": "hammer",
+      "minConfidence": 0.35
+    },
+    {
+      "id": "m_M67A1B2C",
+      "targetId": "six_seven",
+      "pool": "motion",
+      "difficulty": 1,
+      "label": {
+        "fr": "Mouvement 6-7",
+        "en": "6-7 Gesture"
+      },
+      "hint": {
+        "fr": "Face caméra : alternez rapidement les mains gauche et droite haut/bas (6 fois).",
+        "en": "Facing camera: alternate left and right hands up and down (6 times)."
+      },
+      "modelClass": "six_seven",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_MJJ2D3E4",
+      "targetId": "jumping_jacks",
+      "pool": "motion",
+      "difficulty": 1,
+      "label": {
+        "fr": "5 Jumping jacks",
+        "en": "5 Jumping jacks"
+      },
+      "hint": {
+        "fr": "Reculez pour être visible en entier et faites 5 jumping jacks !",
+        "en": "Step back so your full body is visible and do 5 jumping jacks!"
+      },
+      "modelClass": "jumping_jacks",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_MJMP5F6G",
+      "targetId": "jumps",
+      "pool": "motion",
+      "difficulty": 2,
+      "label": {
+        "fr": "5 Sauts",
+        "en": "5 Jumps"
+      },
+      "hint": {
+        "fr": "Reculez pour être visible en entier et faites 5 sauts sur place !",
+        "en": "Step back so your full body is visible and do 5 jumps!"
+      },
+      "modelClass": "jumps",
+      "minConfidence": 0.5
+    },
+    {
+      "id": "m_MPUP7H8J",
+      "targetId": "push_ups",
+      "pool": "motion",
+      "difficulty": 3,
+      "label": {
+        "fr": "5 Push-ups",
+        "en": "5 Push-ups"
+      },
+      "hint": {
+        "fr": "Placez-vous de profil ou 3/4 et faites 5 push-ups !",
+        "en": "Position yourself sideways or 3/4 and do 5 push-ups!"
+      },
+      "modelClass": "push_ups",
+      "minConfidence": 0.5
+    }
+  ]
+}
